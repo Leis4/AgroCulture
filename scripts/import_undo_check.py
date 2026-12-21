@@ -8,7 +8,9 @@
 3. Невалидный JSON и невалидная форма чата (элемент-строка) отклоняются:
    состояние не меняется, toast «Неверный формат резервной копии», лишней
    записи в undoStack нет.
-4. Диалог импорта сообщает, что действие можно отменить.
+4. Копия больше 1 МБ отклоняется до разбора: состояние и история не меняются,
+   toast «Резервная копия больше 1 МБ».
+5. Диалог импорта сообщает, что действие можно отменить, и лимит 1 МБ.
 
 Отчёт: docs/reports/import_undo.json.
 """
@@ -74,7 +76,12 @@ def main() -> int:
           badChat.chat = ['строка вместо пары'];
           await importData({preventDefault(){}, target:{json:{value: JSON.stringify(badChat)}}});
           const afterBadChat = {name: state.name, undo: undoStack.length - undoLen, toast: lastToast()};
-          return {hint, undoBefore, imported, undone, redone, afterBadJson, afterBadChat, beforeName: before.name};
+          // Превышение лимита 1 МБ отклоняется до JSON.parse.
+          const huge = JSON.stringify(base) + ' '.repeat(1048576);
+          await importData({preventDefault(){}, target:{json:{value: huge}}});
+          const afterHuge = {name: state.name, undo: undoStack.length - undoLen, toast: lastToast(),
+                             bytes: huge.length};
+          return {hint, undoBefore, imported, undone, redone, afterBadJson, afterBadChat, afterHuge, beforeName: before.name};
         }""")
         checks.update(res)
 
@@ -98,6 +105,10 @@ def main() -> int:
             errors.append(f"invalid chat shape accepted: {res['afterBadChat']}")
         if "неверный формат" not in res["afterBadChat"]["toast"].lower():
             errors.append(f"missing error toast for bad chat: {res['afterBadChat']['toast']}")
+        if res["afterHuge"]["name"] != "Импорт" or res["afterHuge"]["undo"] != 0:
+            errors.append(f"oversized backup changed state/undo: {res['afterHuge']}")
+        if "больше 1 мб" not in res["afterHuge"]["toast"].lower():
+            errors.append(f"missing size-limit toast: {res['afterHuge']['toast']}")
         if "отменить" not in res["hint"].lower():
             errors.append(f"import dialog does not mention undo: {res['hint']}")
 
