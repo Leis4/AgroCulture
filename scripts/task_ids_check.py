@@ -13,7 +13,9 @@
   «Всего задач: N · выполнено: X · осталось: Y» после добавления/отметки;
 - фильтр задач «Все / Активные / Выполненные» с aria-pressed: активные
   показывает только невыполненные, выполненные — только отмеченные,
-  «Все» — обе; панель фильтра скрыта при пустом списке.
+  «Все» — обе; панель фильтра скрыта при пустом списке;
+- «Очистить выполненные»: кнопка есть только при наличии отмеченных,
+  подтверждение через модалку, удаление выполненных, undo возвращает их.
 
 Отчёт: docs/reports/task_ids.json.
 """
@@ -75,8 +77,22 @@ def main() -> int:
               pressed
             };
           }
+          const clearBtn = [...document.querySelectorAll('#screen button')].find(b => b.textContent.includes('Очистить выполненные'));
+          clearDoneTasksConfirm();
+          const confirmText = (document.querySelector('#dialog .modal')?.textContent || '');
+          const confirmCancel = [...document.querySelectorAll('#dialog button')].find(b => b.textContent.includes('Отмена'));
+          if (confirmCancel) confirmCancel.click();
+          const afterCancel = {tasks: state.tasks.length, dialog: document.querySelectorAll('#dialog .overlay').length};
+          await clearDoneTasks();
+          const afterClear = {tasks: state.tasks.length, texts: state.tasks.map(t => t.text),
+                              summary: document.getElementById('tasksSummary')?.textContent || '',
+                              clearBtn: !!([...document.querySelectorAll('#screen button')].find(b => b.textContent.includes('Очистить выполненные')))};
+          await undo();
+          const afterUndo = {tasks: state.tasks.length, done: state.tasks.filter(t => t.done).length,
+                             summary: document.getElementById('tasksSummary')?.textContent || ''};
           return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary,
-                  emptyFilter, filterResults,
+                  emptyFilter, filterResults, hasClearBtn: !!clearBtn, confirmText, afterCancel,
+                  afterClear, afterUndo,
                   lenC: state.tasks.find(t => t.id === idC)?.text.length || 0};
         }""")
         checks = res
@@ -90,7 +106,14 @@ def main() -> int:
               and res["emptyFilter"] is False
               and res["filterResults"]["active"] == {"rows": ["Задача A"], "pressed": ["Активные (1)"]}
               and res["filterResults"]["done"] == {"rows": ["XXXXXXXXXXXX"], "pressed": ["Выполненные (1)"]}
-              and res["filterResults"]["all"] == {"rows": ["Задача A", "XXXXXXXXXXXX"], "pressed": ["Все (2)"]})
+              and res["filterResults"]["all"] == {"rows": ["Задача A", "XXXXXXXXXXXX"], "pressed": ["Все (2)"]}
+              and res["hasClearBtn"] and "Будет удалено задач: 1" in res["confirmText"]
+              and res["afterCancel"] == {"tasks": 2, "dialog": 0}
+              and res["afterClear"] == {"tasks": 1, "texts": ["Задача A"],
+                                        "summary": "Всего задач: 1 · выполнено: 0 · осталось: 1",
+                                        "clearBtn": False}
+              and res["afterUndo"] == {"tasks": 2, "done": 1,
+                                       "summary": "Всего задач: 2 · выполнено: 1 · осталось: 1"})
         if not ok:
             errors.append(f"task id/behavior invalid: {res}")
         checks["js_errors"] = errs
