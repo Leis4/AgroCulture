@@ -13,6 +13,9 @@
    строка из кириллицы с raw.length < 1 МБ, но UTF-8 > 1 МБ отклоняется.
 5. Копия ровно 1 МиБ (1 048 576 байт UTF-8) принимается.
 6. Диалог импорта сообщает, что действие можно отменить, и лимит 1 МБ.
+7. Живой счётчик под textarea показывает байты UTF-8 из 1 048 576, при
+   превышении добавляет «превышен лимит 1 МБ» и класс overlimit; при очистке
+   поля текст сбрасывается.
 
 Отчёт: docs/reports/import_undo.json.
 """
@@ -48,6 +51,15 @@ def main() -> int:
           go('settings');
           importDialog();
           const hint = (document.querySelector('#dialog .modal')?.textContent || '');
+          const ta = document.querySelector('#dialog textarea[name="json"]');
+          const sizeState = () => { const el = document.getElementById('importSize');
+            return {text: el?.textContent || '', over: !!el?.classList.contains('overlimit')}; };
+          ta.value = '{"fields":[]}'; ta.dispatchEvent(new Event('input'));
+          const sizeSmall = sizeState();
+          ta.value = 'ж'.repeat(600000); ta.dispatchEvent(new Event('input'));
+          const sizeBig = sizeState();
+          ta.value = ''; ta.dispatchEvent(new Event('input'));
+          const sizeEmpty = sizeState();
           const base = JSON.parse(JSON.stringify(defaults));
           base.name = 'Импорт';
           base.region = 'Импорт-регион';
@@ -100,8 +112,9 @@ def main() -> int:
           const nearBytes = new TextEncoder().encode(near).length;
           await importData({preventDefault(){}, target:{json:{value: near}}});
           const afterNearLimit = {bytes: nearBytes, name: state.name};
-          return {hint, undoBefore, imported, undone, redone, afterBadJson, afterBadChat, afterHuge,
-                  afterCyrillic, afterNearLimit, beforeName: before.name};
+          return {hint, sizeSmall, sizeBig, sizeEmpty, undoBefore, imported, undone, redone,
+                  afterBadJson, afterBadChat, afterHuge, afterCyrillic, afterNearLimit,
+                  beforeName: before.name};
         }""")
         checks.update(res)
 
@@ -138,6 +151,15 @@ def main() -> int:
             errors.append(f"exact 1 MiB backup not accepted: {res['afterNearLimit']}")
         if "отменить" not in res["hint"].lower():
             errors.append(f"import dialog does not mention undo: {res['hint']}")
+        if not (res["sizeSmall"]["text"] == "Размер: 13 / 1 048 576 байт UTF-8"
+                and not res["sizeSmall"]["over"]):
+            errors.append(f"small size hint wrong: {res['sizeSmall']}")
+        if not ("1200000 / 1 048 576 байт UTF-8" in res["sizeBig"]["text"]
+                and "превышен лимит 1 МБ" in res["sizeBig"]["text"]
+                and res["sizeBig"]["over"]):
+            errors.append(f"over-limit size hint wrong: {res['sizeBig']}")
+        if res["sizeEmpty"]["text"] != "" or res["sizeEmpty"]["over"]:
+            errors.append(f"empty size hint not cleared: {res['sizeEmpty']}")
 
         checks["js_errors"] = errs
         errors.extend(f"js: {e}" for e in errs)

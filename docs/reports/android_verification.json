@@ -1,7 +1,7 @@
 {
   "apk": "dist/android/FiduceAgro.apk",
-  "bytes": 6264663,
-  "sha256": "33062dbc87c2e8522d3277981bd8f9d4139297620406c45914d876eda95cbda7",
+  "bytes": 6264727,
+  "sha256": "6b3e226f64145762155efbd78818fdf32ce6394d3a1a911f0822e0d5af4533bd",
   "badging": [
     "package: name='ru.rgau.fiduceagro' versionCode='9000' versionName='0.9.0-rc.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
     "minSdkVersion:'24'",
@@ -32,7 +32,7 @@
   ],
   "internet_permission": false,
   "embedded_version_found": true,
-  "android_asset_sha256": "231355b08e306302774814917223e649349473ba630bce5e473f6b3ffe926aa1",
+  "android_asset_sha256": "cd1353d2747ceae3a0602683947b1f8c69ef8b4f8ae574a59588d586c7ffdd05",
   "android_asset_ui_markers": {
     "mHeroReveal": true,
     "--m-banner": true,
