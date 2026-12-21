@@ -15,6 +15,15 @@ README.md   инструкция запуска + контрольный при�
 .gitignore  чтобы не заливать мусор (target/, кэш и т.д.)
 ```
 
+## База прототипа (Fiduce Agro)
+
+В папке [`fiduce-agro/`](fiduce-agro/) лежит рабочий учебный прототип 0.1 с выбранным референс-дизайном: интерфейс Fiduce Agro (ПК + мобилка), готовые сборки под Windows/Android и их исходники.
+
+- Быстрый запуск на ПК: открыть `fiduce-agro/FiduceAgro.html` в браузере или запустить `fiduce-agro/FiduceAgro.exe`.
+- Android: `fiduce-agro/FiduceAgro.apk` (тестовая самоподписанная сборка).
+- Подробности, формулы, сборка и проверки: [`fiduce-agro/README_RU.md`](fiduce-agro/README_RU.md).
+- Исходники интерфейса: `fiduce-agro/app.html`, `field-art.jpg`, `logo.jpg`, `model.json`; пересборка автономного HTML: `python fiduce-agro/pack.py`.
+
 ## Запуск
 
 Нужен установленный Rust (https://rustup.rs).
