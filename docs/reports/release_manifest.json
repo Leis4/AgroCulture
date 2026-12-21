@@ -2,7 +2,7 @@
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "channel": "release-candidate",
-  "build_time_utc": "2026-12-21T22:12:37+00:00",
+  "build_time_utc": "2026-12-21T22:18:29+00:00",
   "source_base_commit": "46cba4b",
   "source_branch": "overnight/ultimate-lab",
   "platforms": [
@@ -13,33 +13,33 @@
   "artifacts": [
     {
       "path": "dist/windows/FiduceAgro.exe",
-      "bytes": 3282944,
-      "sha256": "ef53e44ca650f02a5cf0b74f5145666e87033b723857ac9ba7f8dd401ea92da1"
+      "bytes": 3286528,
+      "sha256": "dec44a0d2f5deb575686db9493484ce7998ec34f25a67868a6257f63e1873550"
     },
     {
       "path": "dist/android/FiduceAgro.apk",
-      "bytes": 6259799,
-      "sha256": "953d47aa0f8d70ffa9f3ffdb7395c96b28f3ea8c09d53b14cbae5ec52020c5bb"
+      "bytes": 6263143,
+      "sha256": "670f644b74fd4b2dcbf85344207577d1ea1b412d7379e4710a8e1f59b42d3215"
     },
     {
       "path": "dist/desktop/index.html",
-      "bytes": 236979,
-      "sha256": "b9eb599cab9ee36415f29843f5c8d1b1821321998bc7597ba4f5a3668f4b3640"
+      "bytes": 251727,
+      "sha256": "f2d9d4ab3c21fb535a87a71a52734b0cf66d8f95ade58b72a501fabe84e959fb"
     },
     {
       "path": "fiduce-agro/FiduceAgro.html",
-      "bytes": 235919,
-      "sha256": "603aa7230ad84595890e5c2c17b4464d95e0afeb04dca276865ea589c663fd9d"
+      "bytes": 250667,
+      "sha256": "988b84a1d36ab1510269a011f492524335e183968f3964d07214291c946724df"
     },
     {
       "path": "fiduce-agro/FiduceAgro.apk",
-      "bytes": 6259799,
-      "sha256": "953d47aa0f8d70ffa9f3ffdb7395c96b28f3ea8c09d53b14cbae5ec52020c5bb"
+      "bytes": 6263143,
+      "sha256": "670f644b74fd4b2dcbf85344207577d1ea1b412d7379e4710a8e1f59b42d3215"
     },
     {
       "path": "fiduce-agro/app.html",
-      "bytes": 79001,
-      "sha256": "704060a89c2facf349d8960d687299e2fdcd61459f73f708e40c966ef8e3acf9"
+      "bytes": 79923,
+      "sha256": "1b31b6f7a159f7dd95713bbf6ac29e0104ab643abb31e88114699e015170906c"
     },
     {
       "path": "fiduce-agro/model.json",
@@ -56,6 +56,8 @@
     "docs/reports/ui_e2e.json": "PASS",
     "docs/reports/motion_report.json": "PASS",
     "docs/reports/banner_motion.json": "PASS",
+    "docs/reports/a11y_check.json": "PASS",
+    "docs/reports/kb_js.json": "PASS",
     "docs/reports/responsive_qa.json": "PASS",
     "docs/reports/memory_stress.json": "PASS",
     "docs/reports/reference_check.json": "PASS",

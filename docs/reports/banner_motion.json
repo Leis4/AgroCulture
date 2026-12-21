@@ -22,7 +22,7 @@
         "hx": "2.54px",
         "hy": "-1.31px",
         "hs": "1.008",
-        "transform": "matrix(1.00709, 0, 0, 1.00709, 2.25064, -1.16076)"
+        "transform": "matrix(1.00709, 0, 0, 1.00709, 2.25051, -1.1607)"
       }
     },
     "pointer_leave_returns_static": {

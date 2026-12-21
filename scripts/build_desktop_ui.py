@@ -23,6 +23,10 @@ def build(out: pathlib.Path, with_bridge: bool) -> None:
         "data:image/jpeg;base64," + base64.b64encode((SRC / "logo.jpg").read_bytes()).decode(),
     )
     html = html.replace("MODEL_DATA", (SRC / "model.json").read_text(encoding="utf-8"))
+    html = html.replace(
+        "KB_DATA",
+        (ROOT / "knowledge" / "knowledge_base.json").read_text(encoding="utf-8").strip(),
+    )
     if with_bridge:
         bridge = (ROOT / "src" / "ui" / "bridge.js").read_text(encoding="utf-8")
         html = html.replace("<script>", f"<script>{bridge}</script>\n<script>", 1)

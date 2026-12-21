@@ -38,3 +38,15 @@
 - Новый `scripts/a11y_check.py`: 12 экранов × desktop/mobile (24), доступные имена контролов, alt, tabindex, landmarks, тост role=status, модалка aria-modal+label+focus — PASS.
 - Проверки: cargo test 58/58, e2e_ui 20/20, reference 0 px, motion PASS; пересобраны EXE/APK (SHA-256 EXE EF53E44C…, APK 953D47AA…), release_manifest обновлён.
 - Следующий кандидат: история/поиск по чату советника или синхронизация БЗ в JS-фолбэк.
+
+## Автоцикл 01:18 — JS Knowledge Base parity
+- `MODEL_DATA`-подобная подстановка `KB_DATA` в `build_desktop_ui.py`/`pack.py`;
+  `kbNorm`/`kbFind`/`kbAnswer` повторяют Rust-поиск по ключевым фразам с
+  источником/датой/достоверностью/ограничениями; `askForm` использует БЗ до
+  `advice(intent)`, но после явных задач и не перехватывает вопросы с номером поля.
+- Новый `scripts/kb_js_check.py` PASS: 11 статей = 11, NDVI и pH отвечают с
+  источником, числовой вопрос о поле не перехвачен, явная задача добавляется.
+- Проверки: e2e_ui 20/20, reference 0 px, motion/banner/a11y/responsive PASS;
+  пересобраны EXE 3 286 528 Б SHA-256 `DEC44A0D…` и APK 6 263 143 Б
+  SHA-256 `670F644B…`, verify PASS, release_manifest обновлён (22 отчёта).
+- Следующий кандидат: поиск по истории чата советника или экспорт отчёта в файл.

@@ -47,8 +47,9 @@ memory PASS, frame perf PASS, Android verify PASS, Native E2E OK.
    дизайн инкрементального кэша и гибридного профиля описан, но не внедрялся
    без реального профиля 1000+ полей (см. `INCREMENTAL_COMPUTATION.md`,
    `BINARY_ENGINEERING.md`).
-7. **JS-фолбэк (браузерный предпросмотр) не использует БЗ** — она встроена в
-   Rust-ядро; native Windows/Android её используют.
+7. ~~JS-фолбэк не использует БЗ~~ — **исправлено автоциклом 01:18**: БЗ
+   синхронизирована в `app.html` (`KB_DATA`, `kbFind`, `kbAnswer`),
+   `kb_js_check.py` PASS; native и браузерный режимы отвечают одинаково.
 
 ## 3. Что сделано (по направлениям)
 
