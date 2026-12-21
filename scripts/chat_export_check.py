@@ -2,7 +2,7 @@
 
 Проверяет: кнопка «Скачать чат (TXT)» появляется только при непустом чате;
 `chatText()` содержит заголовок, профиль, регион, число сообщений, все вопросы и
-ответы в порядке диалога; `downloadText` вызывается с именем `fiduce-chat.txt`
+ответы в порядке диалога; `downloadText` вызывается с именем `fiduce-chat-YYYYMMDD-HHMM.txt`
 и MIME text/plain; экспорт не мутирует состояние и историю.
 
 Отчёт: docs/reports/chat_export.json.
@@ -45,12 +45,19 @@ def main() -> int:
         page.wait_for_timeout(80)
         res = page.evaluate("""() => {
           const before = JSON.stringify(state.chat);
+          const RealDate = Date;
+          const fixed = new RealDate(2026, 11, 22, 2, 5, 0).getTime();
+          window.Date = class extends RealDate {
+            constructor(...a) { super(...(a.length ? a : [fixed])); }
+            static now() { return fixed; }
+          };
           let captured = null;
           const orig = downloadText;
           window.downloadText = (name, text, type) => { captured = {name, text, type: type || 'text/plain'}; };
           const btn = [...document.querySelectorAll('#screen button')].find(b => b.textContent.includes('Скачать чат (TXT)'));
           if (btn) btn.click();
           window.downloadText = orig;
+          window.Date = RealDate;
           return {button: !!btn, captured, before, after: JSON.stringify(state.chat),
                   shown: document.querySelectorAll('#chatlog .chatpair').length};
         }""")
@@ -58,7 +65,7 @@ def main() -> int:
         text = cap.get("text", "")
         checks["download_invocation"] = {"button": res.get("button"), "name": cap.get("name"), "type": cap.get("type"),
                                          "bytes": len(text.encode("utf-8"))}
-        ok = (res.get("button") and cap.get("name") == "fiduce-chat.txt" and cap.get("type") == "text/plain"
+        ok = (res.get("button") and cap.get("name") == "fiduce-chat-20261222-0205.txt" and cap.get("type") == "text/plain"
               and "Fiduce Agro — история чата" in text and "Профиль:" in text and "Регион:" in text
               and "Сообщений: 2" in text and "1. Вопрос: Что показывает NDVI?" in text
               and "2. Вопрос: Какая кислотность почвы оптимальна?" in text

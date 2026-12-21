@@ -2,7 +2,7 @@
 
 Проверяет: delimiter `;`, BOM UTF-8, CRLF, заголовки колонок, по строке на
 поле, экранирование `;`/кавычек в названии поля, согласованность чисел с
-`calc(f)`, MIME `text/csv;charset=utf-8`, имя `fiduce-fields.csv`, отсутствие
+`calc(f)`, MIME `text/csv;charset=utf-8`, имя `fiduce-fields-YYYYMMDD-HHMM.csv`, отсутствие
 мутации состояния.
 
 Отчёт: docs/reports/fields_export.json.
@@ -37,12 +37,19 @@ def main() -> int:
           save();
           go('reports');
           const before = JSON.stringify(state);
+          const RealDate = Date;
+          const fixed = new RealDate(2026, 11, 22, 2, 5, 0).getTime();
+          window.Date = class extends RealDate {
+            constructor(...a) { super(...(a.length ? a : [fixed])); }
+            static now() { return fixed; }
+          };
           let cap = null;
           const orig = downloadText;
           window.downloadText = (name, text, type) => { cap = {name, text, type}; };
           const btn = [...document.querySelectorAll('#screen button')].find(b => b.textContent.includes('Поля CSV'));
           if (btn) btn.click();
           window.downloadText = orig;
+          window.Date = RealDate;
           return {button: !!btn, cap, same: before === JSON.stringify(state),
                   fields: state.fields.map(f => ({name: f.name, y: calc(f).y, t: calc(f).t}))};
         }""")
@@ -52,7 +59,7 @@ def main() -> int:
         checks["invocation"] = {"button": res.get("button"), "name": cap.get("name"), "type": cap.get("type"),
                                 "bom": raw.startswith("\ufeff"), "crlf": "\r\n" in raw, "rows": len(lines),
                                 "bytes": len(raw.encode("utf-8"))}
-        ok = (res.get("button") and cap.get("name") == "fiduce-fields.csv"
+        ok = (res.get("button") and cap.get("name") == "fiduce-fields-20261222-0205.csv"
               and cap.get("type") == "text/csv;charset=utf-8" and raw.startswith("\ufeff") and "\r\n" in raw
               and len(lines) == 3 and res.get("same"))
         header = lines[0].lstrip("\ufeff") if lines else ""
