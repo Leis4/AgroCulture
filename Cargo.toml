@@ -1,0 +1,7 @@
+[package]
+name = "agro-calculator"
+version = "0.1.0"
+edition = "2021"
+description = "AgroCalculator: ядро на Rust, офлайн-расчёты и интерфейс Fiduce Agro"
+
+[dependencies]

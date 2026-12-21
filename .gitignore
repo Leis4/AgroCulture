@@ -1,0 +1,14 @@
+/target
+**/*.rs.bk
+*.pdb
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local env / temp
+.env
+*.log
+tmp/
