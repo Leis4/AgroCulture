@@ -32,3 +32,9 @@
   security PASS, frame perf PASS (90 Hz, long=0), native E2E `NATIVE_E2E_OK`
   (debug build, CDP 9333), native system perf cold window 66,1 мс.
 - Следующий шаг: финальные отчёты, changelog, commit/push, обновление PR #2.
+
+## Автоцикл 01:10 — Accessibility
+- Добавлены aria-label трём полям ввода (главная, задачи, советник); модальное окно получает aria-label из первого заголовка контента (fallback «Диалоговое окно»).
+- Новый `scripts/a11y_check.py`: 12 экранов × desktop/mobile (24), доступные имена контролов, alt, tabindex, landmarks, тост role=status, модалка aria-modal+label+focus — PASS.
+- Проверки: cargo test 58/58, e2e_ui 20/20, reference 0 px, motion PASS; пересобраны EXE/APK (SHA-256 EXE EF53E44C…, APK 953D47AA…), release_manifest обновлён.
+- Следующий кандидат: история/поиск по чату советника или синхронизация БЗ в JS-фолбэк.

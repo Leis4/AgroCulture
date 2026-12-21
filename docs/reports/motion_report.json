@@ -6,11 +6,11 @@
         {
           "page": "home",
           "animated_cards": 8,
-          "animations_started": 15,
+          "animations_started": 14,
           "counter_values": [
-            "105т",
-            "0,52 т/га",
-            "28га"
+            "92т",
+            "0,46 т/га",
+            "24га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -22,9 +22,9 @@
           "animated_cards": 6,
           "animations_started": 7,
           "counter_values": [
-            "147т",
-            "0,73 т/га",
-            "39га"
+            "219т",
+            "1,09 т/га",
+            "58га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -36,9 +36,9 @@
           "animated_cards": 8,
           "animations_started": 14,
           "counter_values": [
-            "149т",
-            "0,75 т/га",
-            "39га"
+            "222т",
+            "1,11 т/га",
+            "58га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -162,9 +162,9 @@
           "animated_cards": 6,
           "animations_started": 7,
           "counter_values": [
-            "166т",
-            "0,83 т/га",
-            "44га"
+            "130т",
+            "0,65 т/га",
+            "34га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -176,9 +176,9 @@
           "animated_cards": 8,
           "animations_started": 14,
           "counter_values": [
-            "165т",
-            "0,82 т/га",
-            "43га"
+            "106т",
+            "0,53 т/га",
+            "28га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -375,9 +375,9 @@
     },
     "counter_animation": {
       "early": [
-        "183т",
-        "0,92 т/га",
-        "48га"
+        "131т",
+        "0,65 т/га",
+        "34га"
       ],
       "final": [
         "760 т",
