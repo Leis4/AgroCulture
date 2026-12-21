@@ -7,7 +7,7 @@
   "pr": 2,
   "phase": "overnight-ultimate-lab",
   "started_local": "2026-12-22T00:00:00+03:00",
-  "updated_local": "2026-12-22T01:26:36+03:00",
+  "updated_local": "2026-12-22T01:29:47+03:00",
   "status": "continuous_improvement_cycle",
   "completed": [
     "baseline hashes recorded",
@@ -25,7 +25,8 @@
     "a11y: aria-label inputs, modal aria-label from heading, a11y_check.py PASS (24 page checks)",
     "JS KB parity: KB_DATA substitution, kbFind/kbAnswer, kb_js_check.py PASS",
     "advisor chat clear with confirm/cancel/undo + chat_clear_check.py PASS",
-    "advisor chat history search with count/focus + chat_search_check.py PASS"
+    "advisor chat history search with count/focus + chat_search_check.py PASS",
+    "yield_model unit tests: 4000-case calc_field vs field_volume bit parity + full-field test (lib 9 passed)"
   ],
   "next_steps": [
     "name winner for Hackathon; device validation of APK; production signing keys; historical calibration when dataset available"

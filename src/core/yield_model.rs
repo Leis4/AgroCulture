@@ -132,3 +132,71 @@ pub fn average_yield(total_volume: f64, total_area: f64) -> f64 {
         0.0
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::core::model::Field;
+
+    fn sample(base: f64, area: f64, soil: Option<f64>, weather: Option<f64>) -> Field {
+        let mut f = Field::default();
+        f.id = 1;
+        f.name = "Тест".into();
+        f.crop = "Пшеница".into();
+        f.area = area;
+        f.base = base;
+        f.soil = soil;
+        f.weather = weather;
+        f.seed = Some(0.95);
+        f.tech = Some(1.05);
+        f
+    }
+
+    /// После оптимизации calc_field (одно вычисление yield_per_hectare) объём
+    /// и список отсутствующих факторов обязаны бит-в-бит совпадать с field_volume.
+    #[test]
+    fn calc_field_matches_field_volume_on_deterministic_grid() {
+        let mut seed = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = |lo: f64, hi: f64| -> f64 {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let u = (seed >> 11) as f64 / (1u64 << 53) as f64;
+            lo + (hi - lo) * u
+        };
+        for i in 0..4000 {
+            let base = match i % 11 {
+                0 => 0.0,
+                1 => -3.5,
+                2 => f64::NAN,
+                3 => f64::INFINITY,
+                _ => next(0.0, 12.0),
+            };
+            let area = match i % 9 {
+                0 => 0.0,
+                1 => -10.0,
+                2 => f64::NAN,
+                3 => f64::INFINITY,
+                _ => next(0.5, 500.0),
+            };
+            let scenario = if i % 17 == 0 { f64::INFINITY } else { next(0.5, 1.5) };
+            let soil = match i % 5 { 0 => None, _ => Some(next(0.4, 1.6)) };
+            let weather = match i % 7 { 0 => None, 1 => Some(f64::NAN), _ => Some(next(0.4, 1.6)) };
+            let f = sample(base, area, soil, weather);
+            let got = calc_field(&f, scenario);
+            let expected_y = yield_per_hectare(&f, scenario);
+            let expected_t = field_volume(&f, scenario);
+            assert_eq!(got.y.to_bits(), expected_y.to_bits(), "i={i} y");
+            assert_eq!(got.t.to_bits(), expected_t.to_bits(), "i={i} t");
+            assert!(got.t.is_finite() && (0.0..=MAX_YIELD).contains(&got.t), "i={i} bounds");
+            assert_eq!(got.missing, missing_factors(&f), "i={i} missing");
+        }
+    }
+
+    #[test]
+    fn calculator_handles_empty_factor_list_without_allocation_for_full_field() {
+        let f = sample(4.5, 100.0, Some(1.05), Some(0.9));
+        let got = calc_field(&f, 1.0);
+        assert!(got.missing.is_empty());
+        assert!((got.y - 4.5 * 1.05 * 0.9 * 0.95 * 1.05).abs() < 1e-12);
+        assert!((got.t - got.y * 100.0).abs() < 1e-9);
+    }
+}
