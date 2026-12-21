@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "checks": {
+    "absent_when_empty": true,
+    "button": true,
+    "before": {
+      "top": 0,
+      "sh": 1457,
+      "ch": 100
+    },
+    "after": {
+      "top": 1357,
+      "sh": 1457,
+      "ch": 100
+    },
+    "lastVisible": true,
+    "filteredCount": 4,
+    "filteredVisible": true,
+    "js_errors": []
+  },
+  "errors": []
+}

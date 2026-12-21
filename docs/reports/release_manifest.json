@@ -2,7 +2,7 @@
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "channel": "release-candidate",
-  "build_time_utc": "2026-12-21T22:50:47+00:00",
+  "build_time_utc": "2026-12-21T22:55:45+00:00",
   "source_base_commit": "46cba4b",
   "source_branch": "overnight/ultimate-lab",
   "platforms": [
@@ -14,32 +14,32 @@
     {
       "path": "dist/windows/FiduceAgro.exe",
       "bytes": 3287552,
-      "sha256": "29b251e7e36963f4a12ac35a4a8627bc671f6c8c06d6f07cf9a2d10395df6579"
+      "sha256": "ee341e3c398793242fef465969d10489315c3aa030a5b8002286b849c76d789a"
     },
     {
       "path": "dist/android/FiduceAgro.apk",
-      "bytes": 6264343,
-      "sha256": "fc1d111c104b412ac77b431afd896118d4324da486df1d9c50f5d7a0ad96bc94"
+      "bytes": 6264423,
+      "sha256": "e2c1a47ea830af078121976043a5cdd54ff90ba5d991c10ef1b85143b9ebf4cf"
     },
     {
       "path": "dist/desktop/index.html",
-      "bytes": 255636,
-      "sha256": "a31d4f76f40c9831664b13f16addf818d6acca5f27694d34ece958aa4fe46340"
+      "bytes": 256066,
+      "sha256": "fd9de1d4b4f44d20096bf93f0827536e953721a25d6d94d59aeb5f496dab9fde"
     },
     {
       "path": "fiduce-agro/FiduceAgro.html",
-      "bytes": 254576,
-      "sha256": "d43195e6a7d94ac8a7764d31c263ec1d5dc8428ac52dcefb2718c7cc0d9080d6"
+      "bytes": 255006,
+      "sha256": "554adee06ebd7dadc4b4c02c1da9e038686f4b937dc353116fd0df82b5cf04c2"
     },
     {
       "path": "fiduce-agro/FiduceAgro.apk",
-      "bytes": 6264343,
-      "sha256": "fc1d111c104b412ac77b431afd896118d4324da486df1d9c50f5d7a0ad96bc94"
+      "bytes": 6264423,
+      "sha256": "e2c1a47ea830af078121976043a5cdd54ff90ba5d991c10ef1b85143b9ebf4cf"
     },
     {
       "path": "fiduce-agro/app.html",
-      "bytes": 83843,
-      "sha256": "e6bc1d5760f2142eaa05479ddb26103b8ef38c93c68b16a0b3d7cf1761aa3060"
+      "bytes": 84274,
+      "sha256": "34a04ca42f8f03218ba6bc67cd38b5f7f06c3410cd47f981651157168338c184"
     },
     {
       "path": "fiduce-agro/model.json",
@@ -60,6 +60,7 @@
     "docs/reports/kb_js.json": "PASS",
     "docs/reports/chat_clear.json": "PASS",
     "docs/reports/chat_search.json": "PASS",
+    "docs/reports/chat_scroll.json": "PASS",
     "docs/reports/chat_export.json": "PASS",
     "docs/reports/fields_export.json": "PASS",
     "docs/reports/task_ids.json": "PASS",
