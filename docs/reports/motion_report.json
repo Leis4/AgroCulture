@@ -8,9 +8,9 @@
           "animated_cards": 8,
           "animations_started": 15,
           "counter_values": [
-            "104т",
-            "0,52 т/га",
-            "27га"
+            "91т",
+            "0,45 т/га",
+            "24га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -22,9 +22,9 @@
           "animated_cards": 6,
           "animations_started": 7,
           "counter_values": [
-            "86т",
-            "0,43 т/га",
-            "23га"
+            "152т",
+            "0,76 т/га",
+            "40га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -36,9 +36,9 @@
           "animated_cards": 8,
           "animations_started": 14,
           "counter_values": [
-            "166т",
-            "0,83 т/га",
-            "44га"
+            "127т",
+            "0,63 т/га",
+            "33га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -148,8 +148,8 @@
           "animated_cards": 8,
           "animations_started": 13,
           "counter_values": [
-            "103т",
-            "0,51 т/га",
+            "104т",
+            "0,52 т/га",
             "27га"
           ],
           "running_after_820ms": 0,
@@ -162,9 +162,9 @@
           "animated_cards": 6,
           "animations_started": 7,
           "counter_values": [
-            "134т",
-            "0,67 т/га",
-            "35га"
+            "93т",
+            "0,46 т/га",
+            "24га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -176,9 +176,9 @@
           "animated_cards": 8,
           "animations_started": 14,
           "counter_values": [
-            "110т",
-            "0,55 т/га",
-            "29га"
+            "177т",
+            "0,88 т/га",
+            "46га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -375,9 +375,9 @@
     },
     "counter_animation": {
       "early": [
-        "99т",
-        "0,49 т/га",
-        "26га"
+        "188т",
+        "0,94 т/га",
+        "49га"
       ],
       "final": [
         "760 т",
