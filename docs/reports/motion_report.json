@@ -6,11 +6,11 @@
         {
           "page": "home",
           "animated_cards": 8,
-          "animations_started": 9,
+          "animations_started": 13,
           "counter_values": [
-            "156т",
-            "0,78 т/га",
-            "41га"
+            "107т",
+            "0,54 т/га",
+            "28га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -20,11 +20,11 @@
         {
           "page": "fields",
           "animated_cards": 6,
-          "animations_started": 6,
+          "animations_started": 7,
           "counter_values": [
-            "270т",
-            "1,35 т/га",
-            "71га"
+            "76т",
+            "0,38 т/га",
+            "20га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -34,11 +34,11 @@
         {
           "page": "analytics",
           "animated_cards": 8,
-          "animations_started": 8,
+          "animations_started": 14,
           "counter_values": [
-            "194т",
-            "0,95 т/га",
-            "50га"
+            "166т",
+            "0,82 т/га",
+            "43га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -48,7 +48,7 @@
         {
           "page": "scenarios",
           "animated_cards": 7,
-          "animations_started": 7,
+          "animations_started": 11,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -58,7 +58,7 @@
         {
           "page": "tasks",
           "animated_cards": 2,
-          "animations_started": 2,
+          "animations_started": 3,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -68,7 +68,7 @@
         {
           "page": "drones",
           "animated_cards": 3,
-          "animations_started": 3,
+          "animations_started": 4,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -78,7 +78,7 @@
         {
           "page": "reports",
           "animated_cards": 5,
-          "animations_started": 5,
+          "animations_started": 6,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -88,7 +88,7 @@
         {
           "page": "formulas",
           "animated_cards": 5,
-          "animations_started": 5,
+          "animations_started": 6,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -98,7 +98,7 @@
         {
           "page": "assistant",
           "animated_cards": 2,
-          "animations_started": 2,
+          "animations_started": 3,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -107,8 +107,8 @@
         },
         {
           "page": "settings",
-          "animated_cards": 4,
-          "animations_started": 4,
+          "animated_cards": 5,
+          "animations_started": 6,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -117,13 +117,23 @@
         },
         {
           "page": "more",
-          "animated_cards": 2,
-          "animations_started": 2,
+          "animated_cards": 3,
+          "animations_started": 4,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
           "overflow_px": 0,
           "heading": "Ещё"
+        },
+        {
+          "page": "demo",
+          "animated_cards": 5,
+          "animations_started": 6,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Демо-режим"
         }
       ],
       "errors": [],
@@ -136,11 +146,11 @@
         {
           "page": "home",
           "animated_cards": 8,
-          "animations_started": 7,
+          "animations_started": 12,
           "counter_values": [
-            "143т",
-            "0,71 т/га",
-            "38га"
+            "105т",
+            "0,52 т/га",
+            "28га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -150,11 +160,11 @@
         {
           "page": "fields",
           "animated_cards": 6,
-          "animations_started": 6,
+          "animations_started": 7,
           "counter_values": [
-            "104т",
-            "0,52 т/га",
-            "27га"
+            "110т",
+            "0,55 т/га",
+            "29га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -164,11 +174,11 @@
         {
           "page": "analytics",
           "animated_cards": 8,
-          "animations_started": 8,
+          "animations_started": 14,
           "counter_values": [
-            "136т",
-            "0,68 т/га",
-            "36га"
+            "110т",
+            "0,55 т/га",
+            "29га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -178,7 +188,7 @@
         {
           "page": "scenarios",
           "animated_cards": 7,
-          "animations_started": 7,
+          "animations_started": 11,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -188,7 +198,7 @@
         {
           "page": "tasks",
           "animated_cards": 2,
-          "animations_started": 2,
+          "animations_started": 3,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -198,7 +208,7 @@
         {
           "page": "drones",
           "animated_cards": 3,
-          "animations_started": 3,
+          "animations_started": 4,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -208,7 +218,7 @@
         {
           "page": "reports",
           "animated_cards": 5,
-          "animations_started": 5,
+          "animations_started": 6,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -218,7 +228,7 @@
         {
           "page": "formulas",
           "animated_cards": 5,
-          "animations_started": 5,
+          "animations_started": 6,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -228,7 +238,7 @@
         {
           "page": "assistant",
           "animated_cards": 2,
-          "animations_started": 2,
+          "animations_started": 3,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -237,8 +247,8 @@
         },
         {
           "page": "settings",
-          "animated_cards": 4,
-          "animations_started": 4,
+          "animated_cards": 5,
+          "animations_started": 6,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -247,13 +257,23 @@
         },
         {
           "page": "more",
-          "animated_cards": 2,
-          "animations_started": 2,
+          "animated_cards": 3,
+          "animations_started": 4,
           "counter_values": [],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
           "overflow_px": 0,
           "heading": "Ещё"
+        },
+        {
+          "page": "demo",
+          "animated_cards": 5,
+          "animations_started": 6,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Демо-режим"
         }
       ],
       "errors": [],
@@ -329,14 +349,21 @@
         {
           "page": "settings",
           "animations": 0,
-          "cards": 3,
+          "cards": 4,
           "cards_with_motion_class": 0,
           "bad_transitions": 0
         },
         {
           "page": "more",
           "animations": 0,
-          "cards": 1,
+          "cards": 2,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "demo",
+          "animations": 0,
+          "cards": 4,
           "cards_with_motion_class": 0,
           "bad_transitions": 0
         }
@@ -348,9 +375,9 @@
     },
     "counter_animation": {
       "early": [
-        "151т",
-        "0,75 т/га",
-        "40га"
+        "188т",
+        "0,94 т/га",
+        "49га"
       ],
       "final": [
         "760 т",

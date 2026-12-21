@@ -15,12 +15,16 @@ import json
 import math
 import pathlib
 import re
+import sys
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "ml"))
+from normalization import normalize_text, normalize_tokens  # noqa: E402
+
 DATASET = ROOT / "ml" / "datasets" / "advisor_intents_ru.json"
 OUT = ROOT / "fiduce-agro" / "model.json"
 DIM = 2048
@@ -29,11 +33,11 @@ TOKEN_RE = re.compile(r"[а-яa-z0-9]+")
 
 
 def normalize(text: str) -> str:
-    return text.lower().replace("ё", "е")
+    return normalize_text(text)
 
 
 def words(text: str) -> list[str]:
-    return TOKEN_RE.findall(normalize(text))
+    return normalize_tokens(TOKEN_RE.findall(normalize(text)))
 
 
 def features(text: str) -> list[str]:

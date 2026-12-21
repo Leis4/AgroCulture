@@ -128,7 +128,7 @@ def main():
 
     info = s.js("window.AgroNative.info()")
     print("info:", json.dumps(info, ensure_ascii=False))
-    assert info["name"] == "Fiduce Agro" and info["version"] == "0.2.0"
+    assert info["name"] == "Fiduce Agro" and info["version"] == "0.9.0-rc.1"
     assert info["model_samples"] >= 1900 and info.get("model_version") == 2 and "Tauri" in info["runtime"]
 
     ui = s.js(

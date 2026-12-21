@@ -1,0 +1,127 @@
+{
+  "runtime": "Tauri 2 / WebView2 / Rust core (release EXE)",
+  "path_with_spaces_and_cyrillic": "E:\\KARDON_WORK\\temp\\opencode\\Fiduce Agro — тест запуска",
+  "cold_launch": {
+    "window_ready_ms": 304.2,
+    "loaded_observed_after_ms": 3000,
+    "startup_measured": "от старта процесса до появления окна с заголовком «Fiduce Agro»; контент WebView2 догружается асинхронно, замер покоя — через 3 с",
+    "processes": [
+      {
+        "pid": 5020,
+        "name": "FiduceAgro.exe",
+        "rss_mb": 23.8,
+        "private_mb": 5.1
+      },
+      {
+        "pid": 6460,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 113.0,
+        "private_mb": 36.3
+      },
+      {
+        "pid": 3000,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 9.4,
+        "private_mb": 2.5
+      },
+      {
+        "pid": 9188,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 84.0,
+        "private_mb": 129.4
+      },
+      {
+        "pid": 1128,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 33.4,
+        "private_mb": 10.7
+      },
+      {
+        "pid": 4376,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 19.0,
+        "private_mb": 7.1
+      },
+      {
+        "pid": 7700,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 70.2,
+        "private_mb": 32.0
+      }
+    ],
+    "process_count": 7,
+    "total_rss_mb": 352.8,
+    "total_private_mb": 223.1,
+    "idle_cpu_one_core_percent": 2.73,
+    "idle_cpu_all_cores_percent": 0.23,
+    "gpu": {
+      "available": true,
+      "app_gpu_percent": 0.0,
+      "engines_max": {
+        "9188": 0.0
+      }
+    }
+  },
+  "warm_repeat_launch": {
+    "window_ready_ms": 26.5,
+    "loaded_observed_after_ms": 3000,
+    "startup_measured": "от старта процесса до появления окна с заголовком «Fiduce Agro»; контент WebView2 догружается асинхронно, замер покоя — через 3 с",
+    "processes": [
+      {
+        "pid": 4924,
+        "name": "FiduceAgro.exe",
+        "rss_mb": 23.6,
+        "private_mb": 4.8
+      },
+      {
+        "pid": 1632,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 121.3,
+        "private_mb": 37.5
+      },
+      {
+        "pid": 8308,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 9.4,
+        "private_mb": 2.5
+      },
+      {
+        "pid": 7832,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 82.0,
+        "private_mb": 132.0
+      },
+      {
+        "pid": 16248,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 33.5,
+        "private_mb": 10.7
+      },
+      {
+        "pid": 12368,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 19.0,
+        "private_mb": 7.1
+      },
+      {
+        "pid": 15156,
+        "name": "msedgewebview2.exe",
+        "rss_mb": 70.2,
+        "private_mb": 32.0
+      }
+    ],
+    "process_count": 7,
+    "total_rss_mb": 359.0,
+    "total_private_mb": 226.6,
+    "idle_cpu_one_core_percent": 0.39,
+    "idle_cpu_all_cores_percent": 0.03,
+    "gpu": {
+      "available": true,
+      "app_gpu_percent": 0.0,
+      "engines_max": {
+        "7832": 0.0
+      }
+    }
+  },
+  "note": "RSS процессов WebView2 включает общие страницы и может суммироваться с дублированием; Private Working Set — собственные страницы процесса. CPU в покое измерен за 4 с."
+}

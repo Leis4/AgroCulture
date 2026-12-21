@@ -87,12 +87,12 @@
           "page": "formulas",
           "expected": "Формулы",
           "file": "docs/screenshots/desktop/formulas.png",
-          "bytes": 106647,
+          "bytes": 106014,
           "heading": "Формулы и источники",
           "cards": 4,
-          "text": 1693,
+          "text": 1990,
           "overflow": 0,
-          "height": 1159
+          "height": 1188
         },
         {
           "page": "assistant",
@@ -109,10 +109,10 @@
           "page": "settings",
           "expected": "Настройки",
           "file": "docs/screenshots/desktop/settings.png",
-          "bytes": 67882,
+          "bytes": 81938,
           "heading": "Настройки",
-          "cards": 3,
-          "text": 352,
+          "cards": 4,
+          "text": 602,
           "overflow": 0,
           "height": 1000
         },
@@ -120,12 +120,23 @@
           "page": "more",
           "expected": "Ещё",
           "file": "docs/screenshots/desktop/more.png",
-          "bytes": 51640,
+          "bytes": 61740,
           "heading": "Ещё",
-          "cards": 1,
-          "text": 100,
+          "cards": 2,
+          "text": 210,
           "overflow": 0,
           "height": 1000
+        },
+        {
+          "page": "demo",
+          "expected": "Демо-режим",
+          "file": "docs/screenshots/desktop/demo.png",
+          "bytes": 107917,
+          "heading": "Демо-режим",
+          "cards": 4,
+          "text": 1280,
+          "overflow": 0,
+          "height": 1180
         }
       ],
       "chat": {
@@ -223,12 +234,12 @@
           "page": "formulas",
           "expected": "Формулы",
           "file": "docs/screenshots/mobile/formulas.png",
-          "bytes": 51100,
+          "bytes": 50643,
           "heading": "Формулы и источники",
           "cards": 4,
-          "text": 1693,
+          "text": 1990,
           "overflow": 0,
-          "height": 1627
+          "height": 1656
         },
         {
           "page": "assistant",
@@ -245,23 +256,34 @@
           "page": "settings",
           "expected": "Настройки",
           "file": "docs/screenshots/mobile/settings.png",
-          "bytes": 42107,
+          "bytes": 42120,
           "heading": "Настройки",
-          "cards": 3,
-          "text": 352,
+          "cards": 4,
+          "text": 602,
           "overflow": 0,
-          "height": 871
+          "height": 1166
         },
         {
           "page": "more",
           "expected": "Ещё",
           "file": "docs/screenshots/mobile/more.png",
-          "bytes": 25893,
+          "bytes": 35033,
           "heading": "Ещё",
-          "cards": 1,
-          "text": 100,
+          "cards": 2,
+          "text": 210,
           "overflow": 0,
           "height": 844
+        },
+        {
+          "page": "demo",
+          "expected": "Демо-режим",
+          "file": "docs/screenshots/mobile/demo.png",
+          "bytes": 50997,
+          "heading": "Демо-режим",
+          "cards": 4,
+          "text": 1280,
+          "overflow": 0,
+          "height": 1728
         }
       ],
       "chat": {

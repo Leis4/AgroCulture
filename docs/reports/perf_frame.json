@@ -1,0 +1,125 @@
+{
+  "engine": "Chromium headed 159.0.8154.6",
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "viewport": {
+      "w": 1440,
+      "h": 1000,
+      "dpr": 0.9999999719127146
+    },
+    "refresh_hz_measured": 90.0,
+    "frame_budget_ms": 11.11
+  },
+  "sessions": [
+    {
+      "id": "idle_home",
+      "wall_ms": 1807.8,
+      "frames": 159,
+      "avg_interval_ms": 11.18,
+      "fps": 89.4,
+      "p50_interval_ms": 11.1,
+      "p95_interval_ms": 11.2,
+      "p99_interval_ms": 11.3,
+      "max_interval_ms": 22.1,
+      "missed_frames": 1,
+      "missed_frame_pct": 0.63,
+      "long_tasks": 0,
+      "max_long_task_ms": 0
+    },
+    {
+      "id": "page_transitions",
+      "wall_ms": 3581.5,
+      "frames": 306,
+      "avg_interval_ms": 11.62,
+      "fps": 86.1,
+      "p50_interval_ms": 11.1,
+      "p95_interval_ms": 11.3,
+      "p99_interval_ms": 33.4,
+      "max_interval_ms": 88.9,
+      "missed_frames": 4,
+      "missed_frame_pct": 1.31,
+      "long_tasks": 0,
+      "max_long_task_ms": 0
+    },
+    {
+      "id": "analytics_chart",
+      "wall_ms": 1158.8,
+      "frames": 103,
+      "avg_interval_ms": 11.11,
+      "fps": 90,
+      "p50_interval_ms": 11.1,
+      "p95_interval_ms": 11.2,
+      "p99_interval_ms": 11.2,
+      "max_interval_ms": 11.3,
+      "missed_frames": 0,
+      "missed_frame_pct": 0,
+      "long_tasks": 0,
+      "max_long_task_ms": 0
+    },
+    {
+      "id": "scenario_switching",
+      "wall_ms": 2797.7,
+      "frames": 250,
+      "avg_interval_ms": 11.11,
+      "fps": 90,
+      "p50_interval_ms": 11.1,
+      "p95_interval_ms": 11.2,
+      "p99_interval_ms": 11.3,
+      "max_interval_ms": 11.3,
+      "missed_frames": 0,
+      "missed_frame_pct": 0,
+      "long_tasks": 0,
+      "max_long_task_ms": 0
+    },
+    {
+      "id": "modal_open_close",
+      "wall_ms": 1886.7,
+      "frames": 161,
+      "avg_interval_ms": 11.59,
+      "fps": 86.2,
+      "p50_interval_ms": 11.1,
+      "p95_interval_ms": 11.2,
+      "p99_interval_ms": 11.5,
+      "max_interval_ms": 89,
+      "missed_frames": 1,
+      "missed_frame_pct": 0.62,
+      "long_tasks": 0,
+      "max_long_task_ms": 0
+    },
+    {
+      "id": "home_scroll",
+      "wall_ms": 1419.3,
+      "frames": 125,
+      "avg_interval_ms": 11.11,
+      "fps": 90,
+      "p50_interval_ms": 11.1,
+      "p95_interval_ms": 11.2,
+      "p99_interval_ms": 11.2,
+      "max_interval_ms": 11.2,
+      "missed_frames": 0,
+      "missed_frame_pct": 0,
+      "long_tasks": 0,
+      "max_long_task_ms": 0
+    }
+  ],
+  "input_latency": {
+    "click_to_next_frame": {
+      "count": 9,
+      "avg_ms": 11.23,
+      "p50_ms": 11.3,
+      "p95_ms": 11.5,
+      "max_ms": 11.5
+    },
+    "input_to_next_frame": {
+      "count": 10,
+      "avg_ms": 4.6,
+      "p50_ms": 2.7,
+      "p95_ms": 11.5,
+      "max_ms": 11.5
+    }
+  },
+  "js_errors": [],
+  "failures": [],
+  "result": "PASS",
+  "note": "Замер на реальном окне 1440×1000 с аппаратным ускорением; Long Tasks API фиксирует задачи >50 мс."
+}

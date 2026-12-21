@@ -33,3 +33,6 @@ def build(out: pathlib.Path, with_bridge: bool) -> None:
 
 if __name__ == "__main__":
     build(OUT, with_bridge=True)
+    # Автономный офлайн-HTML для браузера/презентации (без Tauri-моста,
+    # работает на встроенном JS-резерве).
+    build(SRC / "FiduceAgro.html", with_bridge=False)

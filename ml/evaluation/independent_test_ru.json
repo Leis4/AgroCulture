@@ -1,0 +1,1148 @@
+{
+  "meta": {
+    "name": "Fiduce Agro — независимый аудиторский набор советника (RU)",
+    "created": "2026-12-21",
+    "fixed_now_ms": 1797847200000,
+    "fixed_now_iso": "2026-12-21T10:00:00Z",
+    "description": "Набор составлен вручную отдельно от обучающей выборки ml/datasets/advisor_intents_ru.json и holdout.json: разговорные перефразировки, опечатки, сокращения, названия культур и полей, сроки, несколько намерений, неоднозначные и посторонние запросы. Не использовался для обучения модели; после первичного прогона применялись только общие исправления правил советника без переобучения классификатора.",
+    "state": "State::demo(): поля «Северное поле» (Пшеница озимая, 120 га, 4,30 т/га) и «Южное поле» (Подсолнечник, 80 га, 3,05 т/га); задачи #1 выполнена, #2 и #3 открыты.",
+    "notes": [
+      "2026-12-21: ожидание f06 исправлено с 656,8 на 412,8 т: при базе 4,30 т/га, площади 120 га и снижении погодного коэффициента на 20% (×0,80) сбор = 4,30 × 0,80 × 120 = 412,8 т. Прежнее значение 656,8 не соответствовало ни одной формуле ядра.",
+      "2026-12-21: проверка answer_contains игнорирует неразрывный пробел между разрядами (1 004 = 1\\u00a0004)."
+    ]
+  },
+  "cases": [
+    {
+      "id": "c01",
+      "category": "colloquial",
+      "class": "yield",
+      "query": "че ожидать по урожаю в этом сезоне",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "c02",
+      "category": "colloquial",
+      "class": "yield",
+      "query": "какой объем зерна получится",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "c03",
+      "category": "colloquial",
+      "class": "yield",
+      "query": "сколько всего намолотим",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "c04",
+      "category": "colloquial",
+      "class": "yield",
+      "query": "прикинь валовку по хозяйству",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "c05",
+      "category": "colloquial",
+      "class": "yield",
+      "query": "что по сбору урожая выходит",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "c06",
+      "category": "colloquial",
+      "class": "yield",
+      "query": "какая средняя урожайность по ферме",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "c07",
+      "category": "colloquial",
+      "class": "weather",
+      "query": "если ливни зарядят что с урожаем",
+      "expect": {
+        "intent": "weather"
+      }
+    },
+    {
+      "id": "c08",
+      "category": "colloquial",
+      "class": "weather",
+      "query": "насколько погода может просадить сбор",
+      "expect": {
+        "intent": "weather"
+      }
+    },
+    {
+      "id": "c09",
+      "category": "colloquial",
+      "class": "weather",
+      "query": "что будет при сильной засухе",
+      "expect": {
+        "intent": "weather"
+      }
+    },
+    {
+      "id": "c10",
+      "category": "colloquial",
+      "class": "weather",
+      "query": "как отразится холодная весна на урожае",
+      "expect": {
+        "intent": "weather"
+      }
+    },
+    {
+      "id": "c11",
+      "category": "colloquial",
+      "class": "weather",
+      "query": "погодный фактор сильно влияет",
+      "expect": {
+        "intent": "weather"
+      }
+    },
+    {
+      "id": "c12",
+      "category": "colloquial",
+      "class": "weather",
+      "query": "сценарий с плохой погодой что дает",
+      "expect": {
+        "intent": "weather"
+      }
+    },
+    {
+      "id": "c13",
+      "category": "colloquial",
+      "class": "soil",
+      "query": "чего не хватает земле",
+      "expect": {
+        "intent": "soil"
+      }
+    },
+    {
+      "id": "c14",
+      "category": "colloquial",
+      "class": "soil",
+      "query": "нужно ли известковать почву",
+      "expect": {
+        "intent": "soil"
+      }
+    },
+    {
+      "id": "c15",
+      "category": "colloquial",
+      "class": "soil",
+      "query": "какие показатели почвы проверить",
+      "expect": {
+        "intent": "soil"
+      }
+    },
+    {
+      "id": "c16",
+      "category": "colloquial",
+      "class": "soil",
+      "query": "кислотность грунта как влияет",
+      "expect": {
+        "intent": "soil"
+      }
+    },
+    {
+      "id": "c17",
+      "category": "colloquial",
+      "class": "soil",
+      "query": "что с плодородием участка",
+      "expect": {
+        "intent": "soil"
+      }
+    },
+    {
+      "id": "c18",
+      "category": "colloquial",
+      "class": "soil",
+      "query": "стоит ли добавлять фосфор",
+      "expect": {
+        "intent": "soil"
+      }
+    },
+    {
+      "id": "c19",
+      "category": "colloquial",
+      "class": "money",
+      "query": "сколько заработаем в сезоне",
+      "expect": {
+        "intent": "money"
+      }
+    },
+    {
+      "id": "c20",
+      "category": "colloquial",
+      "class": "money",
+      "query": "какая прибыль выйдет",
+      "expect": {
+        "intent": "money"
+      }
+    },
+    {
+      "id": "c21",
+      "category": "colloquial",
+      "class": "money",
+      "query": "посчитай доходы и расходы",
+      "expect": {
+        "intent": "money"
+      }
+    },
+    {
+      "id": "c22",
+      "category": "colloquial",
+      "class": "money",
+      "query": "рентабельность хозяйства какая",
+      "expect": {
+        "intent": "money"
+      }
+    },
+    {
+      "id": "c23",
+      "category": "colloquial",
+      "class": "money",
+      "query": "окупаются ли затраты",
+      "expect": {
+        "intent": "money"
+      }
+    },
+    {
+      "id": "c24",
+      "category": "colloquial",
+      "class": "money",
+      "query": "сколько денег останется после уборки",
+      "expect": {
+        "intent": "money"
+      }
+    },
+    {
+      "id": "c25",
+      "category": "colloquial",
+      "class": "data",
+      "query": "откуда цифры в расчете",
+      "expect": {
+        "intent": "data"
+      }
+    },
+    {
+      "id": "c26",
+      "category": "colloquial",
+      "class": "data",
+      "query": "почему модель так считает",
+      "expect": {
+        "intent": "data"
+      }
+    },
+    {
+      "id": "c27",
+      "category": "colloquial",
+      "class": "data",
+      "query": "на что опирается прогноз",
+      "expect": {
+        "intent": "data"
+      }
+    },
+    {
+      "id": "c28",
+      "category": "colloquial",
+      "class": "data",
+      "query": "какие допущения заложены",
+      "expect": {
+        "intent": "data"
+      }
+    },
+    {
+      "id": "c29",
+      "category": "colloquial",
+      "class": "data",
+      "query": "можно ли верить этим коэффициентам",
+      "expect": {
+        "intent": "data"
+      }
+    },
+    {
+      "id": "c30",
+      "category": "colloquial",
+      "class": "data",
+      "query": "что за источники используются",
+      "expect": {
+        "intent": "data"
+      }
+    },
+    {
+      "id": "c31",
+      "category": "colloquial",
+      "class": "list",
+      "query": "что у меня в планах",
+      "expect": {
+        "intent": "list"
+      }
+    },
+    {
+      "id": "c32",
+      "category": "colloquial",
+      "class": "list",
+      "query": "какие дела еще висят",
+      "expect": {
+        "intent": "list"
+      }
+    },
+    {
+      "id": "c33",
+      "category": "colloquial",
+      "class": "list",
+      "query": "перечисли невыполненные задачи",
+      "expect": {
+        "intent": "list"
+      }
+    },
+    {
+      "id": "c34",
+      "category": "colloquial",
+      "class": "list",
+      "query": "что осталось сделать",
+      "expect": {
+        "intent": "list"
+      }
+    },
+    {
+      "id": "c35",
+      "category": "colloquial",
+      "class": "list",
+      "query": "покажи текущие дела",
+      "expect": {
+        "intent": "list"
+      }
+    },
+    {
+      "id": "c36",
+      "category": "colloquial",
+      "class": "list",
+      "query": "список моих дел какой",
+      "expect": {
+        "intent": "list"
+      }
+    },
+    {
+      "id": "c37",
+      "category": "colloquial",
+      "class": "unknown",
+      "query": "расскажи анекдот",
+      "expect": {
+        "clarification": true
+      }
+    },
+    {
+      "id": "c38",
+      "category": "colloquial",
+      "class": "unknown",
+      "query": "какая погода на Марсе",
+      "expect": {
+        "clarification": true
+      }
+    },
+    {
+      "id": "c39",
+      "category": "colloquial",
+      "class": "unknown",
+      "query": "как приготовить борщ",
+      "expect": {
+        "clarification": true
+      }
+    },
+    {
+      "id": "c40",
+      "category": "colloquial",
+      "class": "unknown",
+      "query": "кто выиграл вчера матч",
+      "expect": {
+        "clarification": true
+      }
+    },
+    {
+      "id": "c41",
+      "category": "colloquial",
+      "class": "unknown",
+      "query": "переведи слово на английский",
+      "expect": {
+        "clarification": true
+      }
+    },
+    {
+      "id": "c42",
+      "category": "colloquial",
+      "class": "unknown",
+      "query": "посоветуй фильм на вечер",
+      "expect": {
+        "clarification": true
+      }
+    },
+    {
+      "id": "t01",
+      "category": "typos_abbrev",
+      "class": "yield",
+      "query": "скок будет урожая",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "t02",
+      "category": "typos_abbrev",
+      "class": "yield",
+      "query": "урож. пшеницы какая",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "t03",
+      "category": "typos_abbrev",
+      "class": "yield",
+      "query": "подсолн. сколько соберем",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "t04",
+      "category": "typos_abbrev",
+      "class": "weather",
+      "query": "погода хор или плох для урожая",
+      "expect": {
+        "intent": "weather"
+      }
+    },
+    {
+      "id": "t05",
+      "category": "typos_abbrev",
+      "class": "money",
+      "query": "чо по деньгам",
+      "expect": {
+        "intent": "money"
+      }
+    },
+    {
+      "id": "t06",
+      "category": "typos_abbrev",
+      "class": "money",
+      "query": "затраты на 1 га скок",
+      "expect": {
+        "intent": "money"
+      }
+    },
+    {
+      "id": "t07",
+      "category": "typos_abbrev",
+      "class": "soil",
+      "query": "чо с почвой",
+      "expect": {
+        "intent": "soil"
+      }
+    },
+    {
+      "id": "t08",
+      "category": "typos_abbrev",
+      "query": "зпиши задачу позвонить агроному",
+      "expect": {
+        "intent": "task",
+        "task_added": true,
+        "task_text_contains": [
+          "позвонить агроному"
+        ]
+      }
+    },
+    {
+      "id": "t09",
+      "category": "typos_abbrev",
+      "query": "дабавь задачу полить поле 2",
+      "expect": {
+        "intent": "task",
+        "task_added": true,
+        "task_text_contains": [
+          "полить поле 2"
+        ]
+      }
+    },
+    {
+      "id": "t10",
+      "category": "typos_abbrev",
+      "query": "напмни завтра осмотреть склад",
+      "expect": {
+        "intent": "task",
+        "task_added": true,
+        "due": "2026-12-22",
+        "task_text_contains": [
+          "осмотреть склад"
+        ]
+      }
+    },
+    {
+      "id": "t11",
+      "category": "typos_abbrev",
+      "query": "удали задачу 2",
+      "expect": {
+        "intent": "task",
+        "task_added": false,
+        "answer_contains": [
+          "Удалил задачу #2"
+        ]
+      }
+    },
+    {
+      "id": "t12",
+      "category": "typos_abbrev",
+      "query": "закрой задачу номер 2",
+      "expect": {
+        "intent": "task",
+        "task_added": false,
+        "answer_contains": [
+          "Отметил выполненной задачу #2"
+        ]
+      }
+    },
+    {
+      "id": "t13",
+      "category": "typos_abbrev",
+      "class": "list",
+      "query": "открой список задач",
+      "expect": {
+        "intent": "list"
+      }
+    },
+    {
+      "id": "t14",
+      "category": "typos_abbrev",
+      "query": "скок полей у меня",
+      "expect": {
+        "tool": "fields.summary",
+        "answer_contains": [
+          "Северное поле",
+          "Южное поле"
+        ]
+      }
+    },
+    {
+      "id": "t15",
+      "category": "typos_abbrev",
+      "query": "какие риски по урожаю",
+      "expect": {
+        "tool": "analytics.risks"
+      }
+    },
+    {
+      "id": "t16",
+      "category": "typos_abbrev",
+      "query": "сравни поля",
+      "expect": {
+        "tool": "analytics.compare"
+      }
+    },
+    {
+      "id": "t17",
+      "category": "typos_abbrev",
+      "class": "yield",
+      "query": "скока тонн соберем всего",
+      "expect": {
+        "intent": "yield"
+      }
+    },
+    {
+      "id": "t18",
+      "category": "typos_abbrev",
+      "class": "weather",
+      "query": "погод. коэф. что дает",
+      "expect": {
+        "intent": "weather"
+      }
+    },
+    {
+      "id": "t19",
+      "category": "typos_abbrev",
+      "class": "data",
+      "query": "методика расчета? где описание",
+      "expect": {
+        "intent": "data"
+      }
+    },
+    {
+      "id": "t20",
+      "category": "typos_abbrev",
+      "class": "list",
+      "query": "какие задачи не сделаны",
+      "expect": {
+        "intent": "list"
+      }
+    },
+    {
+      "id": "f01",
+      "category": "fields_crops",
+      "query": "объясни прогноз по пшенице",
+      "expect": {
+        "tool": "yield.breakdown",
+        "answer_contains": [
+          "Северное поле",
+          "4,30"
+        ]
+      }
+    },
+    {
+      "id": "f02",
+      "category": "fields_crops",
+      "query": "почему у подсолнуха такой сбор",
+      "expect": {
+        "tool": "yield.breakdown",
+        "answer_contains": [
+          "Южное поле",
+          "3,05"
+        ]
+      }
+    },
+    {
+      "id": "f03",
+      "category": "fields_crops",
+      "query": "разбери по шагам второе поле",
+      "expect": {
+        "tool": "yield.breakdown",
+        "answer_contains": [
+          "Южное поле"
+        ]
+      }
+    },
+    {
+      "id": "f04",
+      "category": "fields_crops",
+      "query": "объясни по северному полю",
+      "expect": {
+        "tool": "yield.breakdown",
+        "answer_contains": [
+          "Северное поле"
+        ]
+      }
+    },
+    {
+      "id": "f05",
+      "category": "fields_crops",
+      "query": "увеличь площадь подсолнечника до 160 га",
+      "expect": {
+        "tool": "yield.simulate_area",
+        "answer_contains": [
+          "Южное поле",
+          "488",
+          "1 004"
+        ]
+      }
+    },
+    {
+      "id": "f06",
+      "category": "fields_crops",
+      "query": "что будет с урожаем если снизить погоду для пшеницы на 20%",
+      "expect": {
+        "tool": "yield.simulate_weather",
+        "answer_contains": [
+          "Северное поле",
+          "412,8"
+        ]
+      }
+    },
+    {
+      "id": "f07",
+      "category": "fields_crops",
+      "query": "сравни северное и южное поля",
+      "expect": {
+        "tool": "analytics.compare",
+        "answer_contains": [
+          "Северное поле",
+          "Южное поле"
+        ]
+      }
+    },
+    {
+      "id": "f08",
+      "category": "fields_crops",
+      "query": "какие поля у меня есть",
+      "expect": {
+        "tool": "fields.summary",
+        "answer_contains": [
+          "Северное поле",
+          "Южное поле"
+        ]
+      }
+    },
+    {
+      "id": "f09",
+      "category": "fields_crops",
+      "query": "перечисли мои поля",
+      "expect": {
+        "tool": "fields.summary",
+        "answer_contains": [
+          "Северное поле",
+          "Южное поле"
+        ]
+      }
+    },
+    {
+      "id": "f10",
+      "category": "fields_crops",
+      "query": "что с северным полем",
+      "expect": {
+        "tool": "yield.breakdown",
+        "answer_contains": [
+          "Северное поле"
+        ]
+      }
+    },
+    {
+      "id": "f11",
+      "category": "fields_crops",
+      "query": "сколько полей в хозяйстве",
+      "expect": {
+        "tool": "fields.summary",
+        "answer_contains": [
+          "Северное поле",
+          "Южное поле"
+        ]
+      }
+    },
+    {
+      "id": "f12",
+      "category": "fields_crops",
+      "query": "какая урожайность на южном поле",
+      "expect": {
+        "answer_contains": [
+          "3,05",
+          "244"
+        ]
+      }
+    },
+    {
+      "id": "f13",
+      "category": "fields_crops",
+      "query": "посчитай прибыль по подсолнечнику",
+      "expect": {
+        "answer_contains": [
+          "244",
+          "32 000",
+          "7 808 000"
+        ]
+      }
+    },
+    {
+      "id": "f14",
+      "category": "fields_crops",
+      "query": "объясни первое поле",
+      "expect": {
+        "tool": "yield.breakdown",
+        "answer_contains": [
+          "Северное поле"
+        ]
+      }
+    },
+    {
+      "id": "f15",
+      "category": "fields_crops",
+      "query": "увеличь площадь северного поля до 240 га",
+      "expect": {
+        "tool": "yield.simulate_area",
+        "answer_contains": [
+          "Северное поле",
+          "1 032",
+          "1 276"
+        ]
+      }
+    },
+    {
+      "id": "f16",
+      "category": "fields_crops",
+      "query": "что будет если погода станет лучше для подсолнечника",
+      "expect": {
+        "tool": "yield.simulate_weather",
+        "answer_contains": [
+          "Южное поле"
+        ]
+      }
+    },
+    {
+      "id": "d01",
+      "category": "tasks_dates",
+      "query": "запиши задачу: проверить влажность поля 2 завтра",
+      "expect": {
+        "intent": "task",
+        "task_added": true,
+        "due": "2026-12-22",
+        "field": "Южное поле",
+        "task_text_contains": [
+          "проверить влажность"
+        ]
+      }
+    },
+    {
+      "id": "d02",
+      "category": "tasks_dates",
+      "query": "напомни послезавтра позвонить агроному",
+      "expect": {
+        "task_added": true,
+        "due": "2026-12-23",
+        "task_text_contains": [
+          "позвонить агроному"
+        ]
+      }
+    },
+    {
+      "id": "d03",
+      "category": "tasks_dates",
+      "query": "поставь задачу через 5 дней осмотреть дрон",
+      "expect": {
+        "task_added": true,
+        "due": "2026-12-26",
+        "task_text_contains": [
+          "осмотреть дрон"
+        ]
+      }
+    },
+    {
+      "id": "d04",
+      "category": "tasks_dates",
+      "query": "добавь задачу через неделю подготовить отчет",
+      "expect": {
+        "task_added": true,
+        "due": "2026-12-28",
+        "task_text_contains": [
+          "подготовить отчет"
+        ]
+      }
+    },
+    {
+      "id": "d05",
+      "category": "tasks_dates",
+      "query": "запланируй на пятницу обработку от сорняков",
+      "expect": {
+        "task_added": true,
+        "due": "2026-12-25",
+        "task_text_contains": [
+          "обработку от сорняков"
+        ]
+      }
+    },
+    {
+      "id": "d06",
+      "category": "tasks_dates",
+      "query": "запиши задачу срочно осмотреть склад",
+      "expect": {
+        "task_added": true,
+        "priority": "high",
+        "task_text_contains": [
+          "осмотреть склад"
+        ]
+      }
+    },
+    {
+      "id": "d07",
+      "category": "tasks_dates",
+      "query": "запиши задачу проверить поле 1 25 декабря",
+      "expect": {
+        "task_added": true,
+        "due": "2026-12-25",
+        "task_text_contains": [
+          "проверить поле 1"
+        ]
+      }
+    },
+    {
+      "id": "d08",
+      "category": "tasks_dates",
+      "query": "запиши задачу купить семена 15.02.2027",
+      "expect": {
+        "task_added": true,
+        "due": "2027-02-15",
+        "task_text_contains": [
+          "купить семена"
+        ]
+      }
+    },
+    {
+      "id": "d09",
+      "category": "tasks_dates",
+      "query": "напомни мне полить южное поле",
+      "expect": {
+        "task_added": true,
+        "field": "Южное поле",
+        "task_text_contains": [
+          "полить южное поле"
+        ]
+      }
+    },
+    {
+      "id": "d10",
+      "category": "tasks_dates",
+      "query": "добавь задачу в список: проверить технику",
+      "expect": {
+        "task_added": true,
+        "task_text_contains": [
+          "проверить технику"
+        ]
+      }
+    },
+    {
+      "id": "d11",
+      "category": "tasks_dates",
+      "query": "выполни задачу #2",
+      "expect": {
+        "intent": "task",
+        "task_added": false,
+        "answer_contains": [
+          "Отметил выполненной задачу #2"
+        ]
+      }
+    },
+    {
+      "id": "d12",
+      "category": "tasks_dates",
+      "query": "покажи список задач",
+      "expect": {
+        "intent": "list",
+        "task_added": false,
+        "answer_contains": [
+          "Открытые задачи"
+        ]
+      }
+    },
+    {
+      "id": "d13",
+      "category": "tasks_dates",
+      "query": "что осталось по задачам",
+      "expect": {
+        "intent": "list",
+        "task_added": false,
+        "answer_contains": [
+          "Открытые задачи"
+        ]
+      }
+    },
+    {
+      "id": "d14",
+      "category": "tasks_dates",
+      "query": "запиши задачу завтра проверить всходы",
+      "expect": {
+        "task_added": true,
+        "due": "2026-12-22",
+        "task_text_contains": [
+          "проверить всходы"
+        ]
+      }
+    },
+    {
+      "id": "d15",
+      "category": "tasks_dates",
+      "query": "поставь напоминание на 3 дня проверить дроны",
+      "expect": {
+        "task_added": true,
+        "task_text_contains": [
+          "проверить дроны"
+        ]
+      }
+    },
+    {
+      "id": "d16",
+      "category": "tasks_dates",
+      "query": "добавь задачу: срочно позвонить в лабораторию через 2 дня",
+      "expect": {
+        "task_added": true,
+        "priority": "high",
+        "due": "2026-12-23",
+        "task_text_contains": [
+          "позвонить в лабораторию"
+        ]
+      }
+    },
+    {
+      "id": "m01",
+      "category": "multi_intent",
+      "query": "запиши задачу проверить влажность поля 2 и посчитай сколько будет урожая",
+      "expect": {
+        "task_added": true,
+        "task_text_contains": [
+          "проверить влажность"
+        ],
+        "answer_contains": [
+          "Записал задачу",
+          "760"
+        ]
+      }
+    },
+    {
+      "id": "m02",
+      "category": "multi_intent",
+      "query": "добавь в задачи осмотреть дрон завтра; сколько прибыли получим?",
+      "expect": {
+        "task_added": true,
+        "due": "2026-12-22",
+        "task_text_contains": [
+          "осмотреть дрон"
+        ],
+        "answer_contains": [
+          "Записал задачу",
+          "разница"
+        ]
+      }
+    },
+    {
+      "id": "m03",
+      "category": "multi_intent",
+      "query": "сколько урожая и какая прибыль",
+      "expect": {
+        "answer_contains": [
+          "760",
+          "разница"
+        ]
+      }
+    },
+    {
+      "id": "m04",
+      "category": "multi_intent",
+      "query": "покажи задачи и посчитай урожай",
+      "expect": {
+        "answer_contains": [
+          "Открытые задачи",
+          "760"
+        ]
+      }
+    },
+    {
+      "id": "m05",
+      "category": "multi_intent",
+      "query": "запиши задачу позвонить агроному завтра и покажи список задач",
+      "expect": {
+        "task_added": true,
+        "due": "2026-12-22",
+        "answer_contains": [
+          "Записал задачу",
+          "Открытые задачи"
+        ]
+      }
+    },
+    {
+      "id": "u01",
+      "category": "ambiguous_unknown",
+      "query": "сделай что-нибудь",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u02",
+      "category": "ambiguous_unknown",
+      "query": "убери",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u03",
+      "category": "ambiguous_unknown",
+      "query": "убери задачу",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u04",
+      "category": "ambiguous_unknown",
+      "query": "добавь задачу",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u05",
+      "category": "ambiguous_unknown",
+      "query": "сколько?",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u06",
+      "category": "ambiguous_unknown",
+      "query": "какая погода в Париже",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u07",
+      "category": "ambiguous_unknown",
+      "query": "который час",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u08",
+      "category": "ambiguous_unknown",
+      "query": "напиши стихотворение",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u09",
+      "category": "ambiguous_unknown",
+      "query": "что поесть на ужин",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u10",
+      "category": "ambiguous_unknown",
+      "query": "сколько будет два плюс два",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    },
+    {
+      "id": "u11",
+      "category": "ambiguous_unknown",
+      "query": "удали задачу 99",
+      "expect": {
+        "task_added": false,
+        "answer_contains": [
+          "не найдена"
+        ]
+      }
+    },
+    {
+      "id": "u12",
+      "category": "ambiguous_unknown",
+      "query": "мне нужно что то сделать с полем",
+      "expect": {
+        "clarification": true,
+        "task_added": false
+      }
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 //!   agro-cli check            — три обязательные проверки на учебном примере
 //!   agro-cli evaluate         — JSON производного результата для примера
 //!   agro-cli ask "вопрос"     — ответ локального советника
+//!   agro-cli eval-json FILE   — пакетная оценка советника по JSON-набору запросов
 //!   agro-cli bench            — микро-замеры ядра (без внешних зависимостей)
 
 use agro_calculator::core::advisor::ask;
@@ -12,7 +13,20 @@ use agro_calculator::core::checks::three_checks;
 use agro_calculator::core::engine::evaluate;
 use agro_calculator::core::ml::{classify, model_samples};
 use agro_calculator::core::model::State;
+use serde::Deserialize;
+use serde_json::json;
 use std::time::Instant;
+
+#[derive(Deserialize)]
+struct EvalCase {
+    query: String,
+    #[serde(default)]
+    now_ms: Option<u64>,
+}
+
+/// 2026-12-21 10:00:00 UTC — фиксированная точка отсчёта для воспроизводимых
+/// проверок сроков задач в независимом наборе.
+const EVAL_NOW_MS: u64 = 1_797_847_200_000;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -59,9 +73,57 @@ fn main() {
             println!("intent: {} | tool: {}", reply.intent, reply.tool);
             println!("{}", reply.answer);
         }
+        Some("eval-json") => {
+            let Some(path) = args.get(1) else {
+                eprintln!("использование: agro-cli eval-json <файл.json>");
+                std::process::exit(2);
+            };
+            let raw = match std::fs::read_to_string(path) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("не удалось прочитать {}: {e}", path);
+                    std::process::exit(1);
+                }
+            };
+            let cases: Vec<EvalCase> = match serde_json::from_str(&raw) {
+                Ok(c) => c,
+                Err(e) => {
+                    eprintln!("некорректный JSON: {e}");
+                    std::process::exit(1);
+                }
+            };
+            let base = State::demo();
+            let mut rows = Vec::with_capacity(cases.len());
+            for case in &cases {
+                let reply = ask(&base, &case.query, case.now_ms.unwrap_or(EVAL_NOW_MS));
+                let classification = reply.classification.as_ref().map(|c| {
+                    json!({
+                        "intent": c.intent,
+                        "top_intent": c.top_intent,
+                        "confidence": c.confidence,
+                        "thresholded": c.thresholded,
+                    })
+                });
+                rows.push(json!({
+                    "query": case.query,
+                    "intent": reply.intent,
+                    "tool": reply.tool,
+                    "answer": reply.answer,
+                    "task_added": reply.task_added,
+                    "clarification": reply.clarification,
+                    "classification": classification,
+                    "entities": reply.entities,
+                    "tasks": reply.state.tasks,
+                }));
+            }
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&rows).unwrap_or_else(|_| "[]".into())
+            );
+        }
         Some("bench") => bench(),
         Some("--help") | Some("-h") => {
-            println!("agro-cli [check|evaluate|ask <вопрос>|bench]");
+            println!("agro-cli [check|evaluate|ask <вопрос>|eval-json <файл>|bench]");
         }
         Some(other) => {
             eprintln!("неизвестная команда: {other}");

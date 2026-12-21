@@ -1,6 +1,6 @@
 [package]
 name = "fiduce-agro-desktop"
-version = "0.2.0"
+version = "0.9.0-rc.1"
 edition = "2021"
 description = "Fiduce Agro: автономное Windows-приложение (Tauri 2 + WebView2 + Rust-ядро)"
 

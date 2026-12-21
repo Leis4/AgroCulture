@@ -7,7 +7,7 @@
     "holdout_macro_f1": 0.8545,
     "holdout_errors": 16,
     "approx_model_bytes": 45000,
-    "cv_seconds": 1.18
+    "cv_seconds": 1.35
   },
   "linear_svm_word_char_sklearn": {
     "train_samples": 1920,
@@ -27,6 +27,6 @@
     "holdout_macro_f1": 0.975,
     "holdout_errors": 3,
     "approx_model_bytes": 294600,
-    "cv_seconds": 1.3
+    "cv_seconds": 1.23
   }
 }

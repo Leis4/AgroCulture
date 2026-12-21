@@ -2,7 +2,7 @@
 //! инструменты расчёта. Все числа берутся из Rust-ядра, а не из шаблонов.
 
 use crate::core::analytics::{field_breakdown, risks};
-use crate::core::economics::farm_economics;
+use crate::core::economics::{farm_economics, field_economics};
 use crate::core::format::fmt_ru;
 use crate::core::ml::{classify, model, Classification};
 use crate::core::model::{ChatMsg, Field, State, Task};
@@ -127,6 +127,15 @@ fn number_tokens(s: &str) -> Vec<NumToken> {
     out
 }
 
+/// Два знака после запятой без отбрасывания нуля (для коэффициентов и ставок).
+fn fmt2(v: f64) -> String {
+    if !v.is_finite() {
+        return "0,00".into();
+    }
+    let s = format!("{:.2}", v);
+    s.replace('.', ",")
+}
+
 fn signed_ru(v: f64, digits: usize) -> String {
     if v >= 0.0 {
         format!("+{}", fmt_ru(v, digits))
@@ -167,16 +176,48 @@ fn contains_any(hay: &str, needles: &[&str]) -> bool {
     needles.iter().any(|n| hay.contains(n))
 }
 
-/// Поиск поля по упоминанию: «поле 2», «второго поля», название поля.
+fn crop_aliases(crop_lower: &str) -> Vec<&'static str> {
+    if crop_lower.contains("пшениц") {
+        vec!["пшениц", "пшен", "озим"]
+    } else if crop_lower.contains("подсолн") {
+        vec!["подсолн", "подсолнух"]
+    } else if crop_lower.contains("ячмен") {
+        vec!["ячмен", "ячм"]
+    } else if crop_lower.contains("кукуруз") {
+        vec!["кукуруз"]
+    } else if crop_lower.contains("рапс") {
+        vec!["рапс"]
+    } else {
+        vec![]
+    }
+}
+
+fn crop_mentioned(crop: &str, lower: &str) -> bool {
+    let crop_lower = crop.to_lowercase().replace('ё', "е");
+    let aliases = crop_aliases(&crop_lower);
+    if !aliases.is_empty() {
+        return aliases.iter().any(|a| lower.contains(a));
+    }
+    let first = crop_lower.split_whitespace().next().unwrap_or("");
+    let stem: String = first.chars().take(5).collect();
+    stem.chars().count() >= 4 && lower.contains(&stem)
+}
+
+/// Поиск поля по упоминанию: «поле 2», «второго поля», название поля
+/// (включая падежные формы вроде «северному полю») или культура («пшеница»).
 pub fn find_field(state: &State, lower: &str) -> Option<usize> {
-    // Поле по названию.
+    // 1. Поле по точному названию.
+    let mut name_exact = Vec::new();
     for (i, f) in state.fields.iter().enumerate() {
-        let name = f.name.to_lowercase();
+        let name = f.name.to_lowercase().replace('ё', "е");
         if !name.is_empty() && lower.contains(&name) {
-            return Some(i);
+            name_exact.push(i);
         }
     }
-    // «поле N» / «поля N» / «полю N» / «полем N» / «поля №N».
+    if !name_exact.is_empty() {
+        return Some(name_exact[0]);
+    }
+    // 2. «поле N» / «поля N» / «полю N» / «полем N» / «поля №N».
     let words: Vec<&str> = lower
         .split(|c: char| !(c.is_alphanumeric() || c == '№'))
         .filter(|w| !w.is_empty())
@@ -194,7 +235,7 @@ pub fn find_field(state: &State, lower: &str) -> Option<usize> {
             }
         }
     }
-    // Порядковые: «первого поля», «второе поле» и т.п.
+    // 3. Порядковые: «первого поля», «второе поле» и т.п.
     let ordinals = [
         ("перв", 0usize),
         ("втор", 1),
@@ -209,7 +250,69 @@ pub fn find_field(state: &State, lower: &str) -> Option<usize> {
             }
         }
     }
+    // 4. Падежные формы названия поля: «северному», «южного» и т.п.
+    let mut name_forms = Vec::new();
+    for (i, f) in state.fields.iter().enumerate() {
+        let name = f.name.to_lowercase().replace('ё', "е");
+        for token in name
+            .split(|c: char| !c.is_alphabetic() && !c.is_ascii_digit())
+            .filter(|t| !t.is_empty())
+        {
+            if token.chars().count() < 4
+                || matches!(token, "поле" | "поля" | "полю" | "полем" | "участок" | "номер")
+            {
+                continue;
+            }
+            let stem: String = token.chars().take(4).collect();
+            if stem.chars().count() >= 3 && lower.contains(&stem) {
+                name_forms.push(i);
+                break;
+            }
+        }
+    }
+    if name_forms.len() == 1 {
+        return Some(name_forms[0]);
+    }
+    // 5. Упоминание культуры (единственное совпадение; иначе неоднозначно).
+    let crop_matches: Vec<usize> = state
+        .fields
+        .iter()
+        .enumerate()
+        .filter(|(_, f)| crop_mentioned(&f.crop, lower))
+        .map(|(i, _)| i)
+        .collect();
+    if crop_matches.len() == 1 {
+        return Some(crop_matches[0]);
+    }
     None
+}
+
+/// Расстояние Левенштейна не больше 1 (для устойчивости к опечаткам в командах).
+fn edit_distance_le1(a: &str, b: &str) -> bool {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    if a.len().abs_diff(b.len()) > 1 {
+        return false;
+    }
+    if a.len() == b.len() {
+        return a.iter().zip(&b).filter(|(x, y)| x != y).count() <= 1;
+    }
+    let (short, long) = if a.len() < b.len() { (&a, &b) } else { (&b, &a) };
+    let mut i = 0;
+    let mut j = 0;
+    let mut skipped = false;
+    while i < short.len() && j < long.len() {
+        if short[i] == long[j] {
+            i += 1;
+            j += 1;
+        } else if skipped {
+            return false;
+        } else {
+            skipped = true;
+            j += 1;
+        }
+    }
+    true
 }
 
 fn strip_task_prefix(original: &str) -> Option<String> {
@@ -240,12 +343,32 @@ fn strip_task_prefix(original: &str) -> Option<String> {
         .to_lowercase()
         .trim_matches(|c: char| !c.is_alphabetic())
         .to_string();
-    if !COMMANDS.contains(&first_clean.as_str()) {
+    // Опечатку в команде принимаем только рядом с явным маркером задачи
+    // («зпиши задачу …», «напмни завтра …»), иначе «напиши стихотворение»
+    // ошибочно превращалось бы в задачу.
+    let word_list: Vec<&str> = words.collect();
+    let has_task_marker = word_list.iter().take(3).any(|w| {
+        let bare = w
+            .to_lowercase()
+            .trim_matches(|c: char| !c.is_alphabetic())
+            .to_string();
+        matches!(
+            bare.as_str(),
+            "задачу" | "задача" | "задачи" | "задач" | "дело" | "дела" | "работу" | "напоминание"
+        )
+    });
+    let typo_command = first_clean.chars().count() >= 5
+        && COMMANDS
+            .iter()
+            .any(|c| edit_distance_le1(&first_clean, c));
+    let is_command = COMMANDS.contains(&first_clean.as_str())
+        || (typo_command && (has_task_marker || first_clean.starts_with("напом") || first_clean.starts_with("напм")));
+    if !is_command {
         return None;
     }
     let mut search_from = trimmed.find(first).map(|i| i + first.len()).unwrap_or(0);
     let mut rest_start = search_from;
-    for word in words {
+    for word in word_list {
         let low = word.to_lowercase();
         let bare =
             low.trim_matches(|c: char| c == ':' || c == '—' || c == '-' || c == ',' || c == '.');
@@ -317,28 +440,171 @@ fn parse_due_and_priority(
             break;
         }
     }
-    // «через N дней/дня/день».
+    // «через N дней/дня/неделю/месяц» (цифрами или словами: «через три дня»).
     if due.is_none() {
         if let Some(pos) = lower.find("через") {
-            let tail = &lower[pos + "через".len()..];
-            if let Some(tok) = number_tokens(tail).first() {
-                let days = tok.value.round() as i64;
-                if days >= 0 {
-                    due = Some(iso_add_days(today_iso, days));
-                    let after_num = tail[tok.end..].trim_start();
-                    let unit_len: usize = after_num
-                        .chars()
-                        .take_while(|c| c.is_alphabetic())
-                        .map(|c| c.len_utf8())
-                        .sum();
-                    remove_spans.push((
-                        pos,
-                        pos + "через".len()
-                            + tok.end
-                            + (tail[tok.end..].len() - after_num.len())
-                            + unit_len,
-                    ));
+            let clen = "через".len();
+            let tail_raw = &lower[pos + clen..];
+            let lead_ws = tail_raw.len() - tail_raw.trim_start().len();
+            let tail = tail_raw.trim_start();
+            let (amount, num_len): (i64, usize) = if tail
+                .chars()
+                .next()
+                .map(|c| c.is_ascii_digit())
+                .unwrap_or(false)
+            {
+                match number_tokens(tail).first() {
+                    Some(tok) => (tok.value.round() as i64, tok.end),
+                    None => (-1, 0),
                 }
+            } else {
+                let word: String = tail.chars().take_while(|c| c.is_alphabetic()).collect();
+                let word_len = word.len();
+                let numeric = match word.as_str() {
+                    "один" | "одну" | "одна" => Some(1),
+                    "два" | "две" | "пару" => Some(2),
+                    "три" => Some(3),
+                    "четыре" => Some(4),
+                    "пять" => Some(5),
+                    "шесть" => Some(6),
+                    "семь" => Some(7),
+                    "восемь" => Some(8),
+                    "девять" => Some(9),
+                    "десять" => Some(10),
+                    _ => None,
+                };
+                match numeric {
+                    Some(n) => (n, word_len),
+                    // «через неделю» = через 1 неделю (слово-единица без числа).
+                    None if !word.is_empty() => (1, 0),
+                    None => (-1, 0),
+                }
+            };
+            if amount > 0 {
+                let after_num_raw = &tail[num_len..];
+                let ws2 = after_num_raw.len() - after_num_raw.trim_start().len();
+                let after = after_num_raw.trim_start();
+                let unit: String = after.chars().take_while(|c| c.is_alphabetic()).collect();
+                let unit_len = unit.len();
+                let days = if unit.starts_with("недел") {
+                    amount * 7
+                } else if unit.starts_with("месяц") {
+                    amount * 30
+                } else if unit.starts_with("дн") || unit.starts_with("ден") {
+                    amount
+                } else {
+                    -1
+                };
+                if days >= 0 && unit_len > 0 {
+                    due = Some(iso_add_days(today_iso, days));
+                    let end = pos + clen + lead_ws + num_len + ws2 + unit_len;
+                    remove_spans.push((pos, end));
+                }
+            }
+        }
+    }
+    // Ближайший день недели: «на пятницу», «в среду», «до понедельника».
+    if due.is_none() {
+        let weekdays: [(&str, i64); 7] = [
+            ("понедельник", 0),
+            ("вторник", 1),
+            ("сред", 2),
+            ("четверг", 3),
+            ("пятниц", 4),
+            ("суббот", 5),
+            ("воскресен", 6),
+        ];
+        for (stem, wd) in weekdays {
+            if let Some(pos) = lower.find(stem) {
+                let before = lower[..pos].trim_end();
+                let has_prep = ["на", "во", "в", "к", "до"]
+                    .iter()
+                    .any(|p| before == *p || before.ends_with(&format!(" {p}")));
+                if !has_prep {
+                    continue;
+                }
+                let y = today_iso.get(0..4).and_then(|s| s.parse::<i64>().ok()).unwrap_or(season);
+                let m = today_iso.get(5..7).and_then(|s| s.parse::<u32>().ok()).unwrap_or(1);
+                let d = today_iso.get(8..10).and_then(|s| s.parse::<u32>().ok()).unwrap_or(1);
+                let today_wd = (days_from_civil(y, m, d) + 3).rem_euclid(7);
+                let delta = (wd - today_wd).rem_euclid(7);
+                due = Some(iso_add_days(today_iso, delta));
+                let word_len: usize = lower[pos..]
+                    .chars()
+                    .take_while(|c| c.is_alphabetic())
+                    .map(|c| c.len_utf8())
+                    .sum();
+                let mut start = pos;
+                let before_raw = &lower[..pos];
+                for prep in ["на ", "во ", "в ", "к ", "до "] {
+                    if before_raw.ends_with(prep) {
+                        start = pos - prep.len();
+                        break;
+                    }
+                }
+                remove_spans.push((start, pos + word_len));
+                break;
+            }
+        }
+    }
+    // Дата «25 декабря», «1 мая» (день + месяц словом), год — ближайший будущий.
+    if due.is_none() {
+        let months: [(&str, u32); 13] = [
+            ("январ", 1),
+            ("феврал", 2),
+            ("март", 3),
+            ("апрел", 4),
+            ("май", 5),
+            ("мая", 5),
+            ("июн", 6),
+            ("июл", 7),
+            ("август", 8),
+            ("сентябр", 9),
+            ("октябр", 10),
+            ("ноябр", 11),
+            ("декабр", 12),
+        ];
+        let mut spans: Vec<(usize, usize, String)> = Vec::new();
+        let mut cursor = 0usize;
+        for tok in lower.split_whitespace() {
+            if let Some(rel) = lower[cursor..].find(tok) {
+                let start = cursor + rel;
+                let end = start + tok.len();
+                spans.push((start, end, tok.to_string()));
+                cursor = end;
+            }
+        }
+        for pair in spans.windows(2) {
+            let day_raw = &pair[0].2;
+            if day_raw.is_empty() || !day_raw.chars().all(|c| c.is_ascii_digit()) {
+                continue;
+            }
+            let Ok(day) = day_raw.parse::<u32>() else { continue };
+            if !(1..=31).contains(&day) {
+                continue;
+            }
+            let month_tok = pair[1]
+                .2
+                .trim_matches(|c: char| !c.is_alphabetic());
+            if let Some((_, month)) = months
+                .iter()
+                .find(|(stem, _)| month_tok == *stem || month_tok.starts_with(stem))
+            {
+                let y0 = today_iso.get(0..4).and_then(|s| s.parse::<i64>().ok()).unwrap_or(season);
+                let mut y = y0;
+                let candidate = format!("{:04}-{:02}-{:02}", y, month, day);
+                if candidate.as_str() < today_iso {
+                    y += 1;
+                }
+                due = Some(format!("{:04}-{:02}-{:02}", y, month, day));
+                let mut start = pair[0].0;
+                if lower[..start].ends_with("до ") {
+                    start -= "до ".len();
+                } else if lower[..start].ends_with("к ") {
+                    start -= "к ".len();
+                }
+                remove_spans.push((start, pair[1].1));
+                break;
             }
         }
     }
@@ -456,14 +722,14 @@ fn explain_field(state: &State, idx: usize, lower: &str) -> String {
         "Поле «{}» ({}): база {} т/га. По шагам: почва ×{}, погода ×{}, сорт ×{}, агротехника ×{}; сценарий «{}» ×{}. Итог: {} т/га, сбор {} т.",
         f.name,
         f.crop,
-        fmt_ru(b.base_yield, 2),
-        fmt_ru(b.steps[0].effective, 2),
-        fmt_ru(b.steps[1].effective, 2),
-        fmt_ru(b.steps[2].effective, 2),
-        fmt_ru(b.steps[3].effective, 2),
+        fmt2(b.base_yield),
+        fmt2(b.steps[0].effective),
+        fmt2(b.steps[1].effective),
+        fmt2(b.steps[2].effective),
+        fmt2(b.steps[3].effective),
         crate::core::scenarios::scenario_name(scenario),
-        fmt_ru(scenario, 2),
-        fmt_ru(b.final_yield, 2),
+        fmt2(scenario),
+        fmt2(b.final_yield),
         fmt_ru(b.volume, 2)
     )];
     if scenario == BASE {
@@ -494,6 +760,14 @@ fn explain_field(state: &State, idx: usize, lower: &str) -> String {
 }
 
 fn area_change_answer(state: &State, lower: &str) -> Option<String> {
+    // «Затраты на 1 га» или «цена за гектар» — это экономика, а не изменение площади.
+    if contains_any(
+        lower,
+        &["затрат", "издержк", "себестоимост", "выручк", "прибыл", "цен", "доход", "расход"],
+    ) && !lower.contains("площад")
+    {
+        return None;
+    }
     if !lower.contains("площад") && !contains_any(lower, &["гектар", " га"]) {
         return None;
     }
@@ -539,26 +813,30 @@ fn weather_change_answer(state: &State, lower: &str) -> Option<String> {
     ) {
         return None;
     }
-    if !contains_any(
+    // Численный сценарий только при явном изменении/проценте. Общие вопросы
+    // «что будет при засухе» должны получать обычный погодный ответ.
+    let explicit_change = contains_any(
         lower,
         &[
             "уменьш",
             "сниз",
             "увелич",
-            "меньше",
-            "больше",
-            "рост",
-            "при",
-            "если",
-            "что будет",
-            "что произойд",
+            "подними",
+            "поднять",
+            "меньше на",
+            "больше на",
+            "рост на",
+            "лучше",
+            "хуже",
         ],
-    ) {
+    );
+    let pct_raw = percent_value(lower);
+    if !explicit_change && pct_raw.is_none() {
         return None;
     }
-    let pct = percent_value(lower).unwrap_or(10.0).min(100.0);
-    let decreasing = contains_any(lower, &["уменьш", "сниз", "меньше", "засух", "дожд"]);
-    let increasing = contains_any(lower, &["увелич", "больше", "рост"]);
+    let pct = pct_raw.unwrap_or(10.0).min(100.0);
+    let decreasing = contains_any(lower, &["уменьш", "сниз", "меньше", "засух", "дожд", "хуже"]);
+    let increasing = contains_any(lower, &["увелич", "больше", "рост", "лучше"]);
     let factor = if decreasing && !increasing {
         1.0 - pct / 100.0
     } else if increasing && !decreasing {
@@ -685,6 +963,164 @@ fn fields_list_answer(state: &State) -> String {
         lines.push(line);
     }
     lines.join("\n")
+}
+
+fn field_yield_answer(state: &State, idx: usize) -> String {
+    let f = &state.fields[idx];
+    let y = calc_field(f, BASE);
+    let mut out = format!(
+        "Поле «{}» ({}): урожайность {} т/га, сбор {} т с {} га (база {} т/га).",
+        f.name,
+        f.crop,
+        fmt_ru(y.y, 2),
+        fmt_ru(y.t, 2),
+        fmt_ru(f.area, 2),
+        fmt_ru(f.base, 2)
+    );
+    if !y.missing.is_empty() {
+        let names: Vec<&str> = y.missing.iter().map(|k| factor_label(k)).collect();
+        out.push_str(&format!(
+            " Нет данных: {} — принято нейтральное значение 1,00.",
+            names.join(", ")
+        ));
+    }
+    out
+}
+
+fn field_money_answer(state: &State, idx: usize) -> String {
+    let f = &state.fields[idx];
+    let y = calc_field(f, BASE);
+    let e = field_economics(f, BASE);
+    format!(
+        "Поле «{}» ({}): сбор {} т; выручка {} ₽, затраты {} ₽, разница {} ₽ (цена {} ₽/т, издержки {} ₽/га, площадь {} га).",
+        f.name,
+        f.crop,
+        fmt_ru(y.t, 2),
+        fmt_ru(e.revenue, 2),
+        fmt_ru(e.cost, 2),
+        fmt_ru(e.profit, 2),
+        fmt_ru(f.price, 2),
+        fmt_ru(f.cost, 2),
+        fmt_ru(f.area, 2)
+    )
+}
+
+/// Короткий запрос без предметного содержания («сколько?», «какой?»):
+/// советник должен задать уточняющий вопрос, а не угадывать намерение.
+fn is_underspecified(lower: &str) -> bool {
+    let tokens: Vec<&str> = lower
+        .split(|c: char| !c.is_alphabetic())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let stop = [
+        "пожалуйста", "скажи", "подскажи", "мне", "а", "ну", "вот", "это", "по", "на",
+        "в", "и", "с", "ли", "же", "бы", "то", "у", "меня", "нам", "надо", "нужно",
+        "можно", "сколько", "какой", "какая", "какие", "каков", "какова", "что", "где",
+        "когда", "почему", "зачем", "как", "чего", "чей", "чья",
+    ];
+    let content = tokens.iter().filter(|w| !stop.contains(w)).count();
+    content == 0
+}
+
+/// Есть ли в запросе признаки списка задач/плана (а не просто слово «сделать»).
+fn looks_like_task_list(lower: &str) -> bool {
+    let tokens: Vec<&str> = lower
+        .split(|c: char| !c.is_alphabetic())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let mentions = tokens.iter().any(|w| {
+        w.starts_with("задач")
+            || matches!(*w, "дела" | "дело" | "дел" | "планах" | "плане" | "планы")
+            || w.starts_with("напомин")
+    });
+    mentions
+        || contains_any(
+            lower,
+            &["осталось", "невыполн", "открыт", "активн", "текущ", "в планах", "в плане"],
+        )
+}
+
+fn weather_context(lower: &str) -> bool {
+    contains_any(
+        lower,
+        &[
+            "урожа", "урожай", "сбор", "посев", "поле", "поля", "полю", "полем", "сезон",
+            "озимы", "пшениц", "подсолн", "сценари", "коэффициент погод", "коэф",
+        ],
+    )
+}
+
+/// Вопрос о погоде вне агроконтекста («какая погода на Марсе») — не наша задача.
+fn weather_out_of_domain(lower: &str) -> bool {
+    if contains_any(lower, &["марс", "париж", "лондон", "токио", "нью-йорк", "бангкок"]) {
+        return true;
+    }
+    contains_any(
+        lower,
+        &[
+            "какая погода",
+            "погода на",
+            "погода в",
+            "прогноз погоды",
+            "будет ли дождь",
+            "будет дождь",
+            "нужен зонт",
+        ],
+    ) && !weather_context(lower)
+}
+
+/// Аккуратный доменный фолбэк, когда компактный классификатор не уверен:
+/// только по явным предметным словам, без догадок о посторонних темах.
+fn domain_intent_fallback(lower: &str) -> Option<&'static str> {
+    let meta = contains_any(
+        lower,
+        &[
+            "источник", "методик", "допущен", "коэффициент", "цифр", "модел", "точность",
+            "можно ли верить", "стоит ли верить", "верить ли", "верить этим", "верить коэф",
+            "доверять", "надёжн", "надежн", "данные", "данных", "расчет", "расчёт",
+        ],
+    );
+    if meta {
+        return Some("data");
+    }
+    if contains_any(
+        lower,
+        &[
+            "погод", "дожд", "ливн", "засух", "мороз", "холод", "жар", "осадк", "климат",
+            "весн", "ливень", "сценар",
+        ],
+    ) && weather_context(lower)
+    {
+        return Some("weather");
+    }
+    if contains_any(
+        lower,
+        &[
+            "прибыл", "выручк", "затрат", "издержк", "доход", "расход", "рентабель",
+            "окуп", "деньг", "заработ", "финанс", "себестоимост", "маржа", "экономик",
+        ],
+    ) {
+        return Some("money");
+    }
+    if contains_any(
+        lower,
+        &[
+            "почв", "грунт", "плодород", "удобрен", "азот", "фосфор", "калий", "кислот",
+            "извест", "гумус", "агрохим",
+        ],
+    ) {
+        return Some("soil");
+    }
+    if contains_any(
+        lower,
+        &[
+            "урожа", "урожай", "сбор", "валов", "валовк", "намолот", "тонн", "зерн",
+            "урожайност",
+        ],
+    ) {
+        return Some("yield");
+    }
+    None
 }
 
 /// Главная точка входа советника. `question` — исходный текст пользователя,
@@ -888,7 +1324,84 @@ fn resolve_task_for_command<'a>(
     Err(hint)
 }
 
+/// Есть ли в части составного запроса самостоятельное предметное намерение.
+fn clause_has_cue(clause: &str) -> bool {
+    let l = clause.trim().to_lowercase().replace('ё', "е");
+    if l.split_whitespace().count() < 2 {
+        return false;
+    }
+    let starts_command = [
+        "запиши", "добавь", "создай", "поставь", "запланируй", "напомни", "зпиши", "дабавь",
+        "напмни", "покажи", "выведи", "перечисли", "посчитай", "рассчитай", "сравни", "объясни",
+    ]
+    .iter()
+    .any(|c| l.starts_with(c));
+    starts_command
+        || contains_any(
+            &l,
+            &[
+                "задач", "напомин", "дел", "урожа", "урожай", "сбор", "валов", "тонн",
+                "прибыл", "выручк", "затрат", "издержк", "рентабель", "деньг", "погод",
+                "засух", "дожд", "почв", "удобрен", "риск", "сравн", "источник", "коэффициент",
+            ],
+        )
+}
+
+/// Делит составной запрос на два самостоятельных намерения. Разделитель «и»
+/// принимается только если обе части содержат предметные слова, поэтому
+/// «пшеница и подсолнечник» или «запиши задачу проверить влажность и осмотреть
+/// поле» не разрезаются.
+fn split_multi_intent(question: &str) -> Option<(String, String)> {
+    let lower = question.to_lowercase().replace('ё', "е");
+    if let Some(pos) = question.find(';') {
+        let left = question[..pos].trim();
+        let right = question[pos + 1..].trim();
+        if clause_has_cue(left) && clause_has_cue(right) {
+            return Some((left.to_string(), right.to_string()));
+        }
+    }
+    let mut from = 0usize;
+    while let Some(rel) = lower[from..].find(" и ") {
+        let pos = from + rel;
+        let left = question[..pos].trim();
+        let right = question[pos + 3..].trim();
+        if clause_has_cue(left) && clause_has_cue(right) {
+            return Some((left.to_string(), right.to_string()));
+        }
+        from = pos + 3;
+    }
+    None
+}
+
+/// Главная точка входа советника. Составные запросы («покажи задачи и посчитай
+/// урожай») выполняются последовательно над одним состоянием, ответы
+/// объединяются; одиночный запрос обрабатывается `ask_impl`.
 pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
+    if let Some((left, right)) = split_multi_intent(question) {
+        let initial_chat = state.chat.clone();
+        let r1 = ask_impl(state, &left, now_ms);
+        let mut out = ask_impl(&r1.state, &right, now_ms);
+        out.answer = format!("{}\n\n{}", r1.answer, out.answer);
+        out.intent = "multi".into();
+        out.tool = "multi".into();
+        out.task_added = r1.task_added || out.task_added;
+        out.clarification = r1.clarification || out.clarification;
+        out.entities = extract_entities(state, question, now_ms);
+        out.state.chat = initial_chat;
+        out.state.chat.push(ChatMsg {
+            q: question.trim().to_string(),
+            a: out.answer.clone(),
+        });
+        let len = out.state.chat.len();
+        if len > TASK_MAX_HISTORY {
+            out.state.chat.drain(0..len - TASK_MAX_HISTORY);
+        }
+        return out;
+    }
+    ask_impl(state, question, now_ms)
+}
+
+fn ask_impl(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
     let now = now_ms_or_system(now_ms);
     let today = iso_date_from_ms(now);
     let q = question.trim();
@@ -999,21 +1512,35 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
                 .split(|c: char| !c.is_alphabetic())
                 .any(|w| prefixes.iter().any(|p| w.starts_with(p)))
         };
+        let tokens: Vec<&str> = lower
+            .split(|c: char| !c.is_alphabetic())
+            .filter(|w| !w.is_empty())
+            .collect();
+        let mentions_task_words = tokens.iter().any(|w| {
+            w.starts_with("задач")
+                || matches!(*w, "дела" | "дело" | "дел" | "планах" | "плане" | "планы")
+                || w.starts_with("напомин")
+        });
         let is_delete =
             word_starts(&["удали", "убери", "сотри", "отмени"]) && lower.contains("задач");
-        let is_done = word_starts(&[
+        let is_complete = word_starts(&[
             "выполни",
             "заверши",
             "закрой",
             "отметь",
             "сделано",
-            "верни",
-            "открой",
-            "переоткрой",
-        ]) && lower.contains("задач");
-        let is_list = intent == "list"
-            || (word_starts(&["покажи", "список", "перечисли", "выведи", "какие", "что"])
-                && (lower.contains("задач") || lower.contains("дел") || lower.contains("напомин")));
+        ]);
+        let is_reopen = word_starts(&["верни", "переоткрой"])
+            || (word_starts(&["открой"]) && parse_task_id(&lower).is_some());
+        let is_done = (is_complete || is_reopen) && lower.contains("задач");
+        let list_verbs = word_starts(&["покажи", "список", "перечисли", "выведи", "какие", "что"]);
+        let list_context = mentions_task_words
+            || contains_any(&lower, &["осталось", "невыполн", "открыт", "активн", "текущ"]);
+        // Класс list от ML-модели принимаем только при явных словах задачи/плана:
+        // иначе «что с северным полем» ошибочно открывало список задач.
+        let is_list = (intent == "list" && looks_like_task_list(&lower))
+            || (list_verbs && mentions_task_words)
+            || (intent == "list" && list_context && mentions_task_words);
         if is_delete || is_done {
             let explicit_id = parse_task_id(&lower);
             match resolve_task_for_command(&working, &lower, explicit_id) {
@@ -1055,6 +1582,33 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
         }
     }
 
+    // 1c. Погода вне агроконтекста и слишком короткие запросы — уточняем,
+    // а не подставляем шаблон.
+    if answer.is_none() && weather_out_of_domain(&lower) {
+        intent = "unknown".into();
+        tool = "advisor.clarify".into();
+        clarification = true;
+        answer = Some("Я локальный агропомощник Fiduce Agro: прогноз погоды по городам и другим планетам не входит в мои данные. Спросите о погодном сценарии для ваших полей, например: «Как погода влияет на урожай?».".into());
+    }
+    if answer.is_none()
+        && (is_underspecified(&lower)
+            || (contains_any(&lower, &["сделать", "сделай", "сделать?"])
+                && contains_any(&lower, &["с полем", "с полями", "что то", "что-нибудь", "нибудь"])
+                && !contains_any(
+                    &lower,
+                    &[
+                        "урожа", "урожай", "сбор", "почв", "погод", "засух", "дожд", "прибыл",
+                        "выручк", "затрат", "издержк", "рентабель", "деньг", "риск", "сравн",
+                        "задач", "напомин", "список", "коэффициент", "источник", "объясни",
+                    ],
+                )))
+    {
+        intent = "unknown".into();
+        tool = "advisor.clarify".into();
+        clarification = true;
+        answer = Some("Уточните, пожалуйста: речь об урожае, экономике, погоде, почве, данных, задачах или списке дел? Например: «Сколько прибыли у первого поля?» или «Запиши задачу: осмотреть поле 1 завтра».".into());
+    }
+
     // 2. Аналитические инструменты (детерминированные, с числами из ядра).
     if answer.is_none() {
         if let Some(a) = area_change_answer(state, &lower) {
@@ -1063,13 +1617,36 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
             answer = Some(a);
         }
     }
+    if answer.is_none() {
+        if let Some(a) = weather_change_answer(state, &contextual) {
+            intent = "weather_change".into();
+            tool = "yield.simulate_weather".into();
+            answer = Some(a);
+        }
+    }
+    let field_idx = find_field(state, &lower);
+    let asks_explain = contains_any(
+        &lower,
+        &["почему", "объясни", "откуда", "разбери", "по шагам", "из чего", "покажи расчет"],
+    );
+    // Вопрос о методике/источниках/коэффициентах без привязки к полю — это
+    // класс data, а не разбор конкретного участка.
+    let meta_question = field_idx.is_none()
+        && contains_any(
+            &lower,
+            &[
+                "модел", "методик", "допущен", "источник", "коэффициент", "цифр",
+                "можно ли верить", "стоит ли верить", "верить ли", "верить этим",
+                "верить коэф", "доверять", "данн", "откуда",
+            ],
+        );
     if answer.is_none()
-        && (contains_any(&lower, &["почему", "объясни", "откуда"])
-            || (contains_any(&lower, &["прогноз", "урожайност", "сбор"])
-                && find_field(state, &lower).is_some()
-                && !contains_any(&lower, &["сколько", "какой", "какова", "каков"])))
+        && asks_explain
+        && !meta_question
+        && (field_idx.is_some()
+            || contains_any(&lower, &["урожа", "урожай", "сбор", "прогноз", "урожайност"]))
     {
-        if let Some(i) = find_field(state, &lower) {
+        if let Some(i) = field_idx {
             intent = "explain".into();
             tool = "yield.breakdown".into();
             answer = Some(explain_field(state, i, &lower));
@@ -1087,12 +1664,40 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
                 answer = Some(a);
             }
         }
+    } else if answer.is_none()
+        && field_idx.is_some()
+        && contains_any(&lower, &["что с ", "что по "])
+    {
+        let i = field_idx.unwrap();
+        intent = "explain".into();
+        tool = "yield.breakdown".into();
+        answer = Some(explain_field(state, i, &lower));
     }
-    if answer.is_none() {
-        if let Some(a) = weather_change_answer(state, &contextual) {
-            intent = "weather_change".into();
-            tool = "yield.simulate_weather".into();
-            answer = Some(a);
+    // 2b. Вопросы по конкретному полю: урожайность/сбор и экономика поля.
+    if answer.is_none() && field_idx.is_some() && !meta_question {
+        let i = field_idx.unwrap();
+        let asks_money_field = contains_any(
+            &lower,
+            &[
+                "прибыл", "выручк", "затрат", "издержк", "рентабель", "окуп", "доход",
+                "расход", "деньг", "заработ", "себестоимост", "маржа", "экономик", "цен",
+            ],
+        );
+        let asks_yield_field = contains_any(
+            &lower,
+            &[
+                "урожа", "урожай", "урожайност", "сбор", "валов", "намолот", "тонн", "зерн",
+                "прогноз",
+            ],
+        );
+        if asks_money_field {
+            intent = "money".into();
+            tool = "economics.field".into();
+            answer = Some(field_money_answer(state, i));
+        } else if asks_yield_field {
+            intent = "yield".into();
+            tool = "yield.field".into();
+            answer = Some(field_yield_answer(state, i));
         }
     }
     if answer.is_none()
@@ -1129,9 +1734,18 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
                 "опиши пол",
                 "расскажи о пол",
                 "какие поля",
+                "какие у меня поля",
                 "список пол",
                 "покажи поля",
                 "данные по пол",
+                "перечисли мои поля",
+                "перечисли поля",
+                "мои поля",
+                "сколько пол",
+                "скок пол",
+                "полей у меня",
+                "полей в хозяйстве",
+                "поля в хозяйстве",
             ],
         )
     {
@@ -1140,20 +1754,37 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
         answer = Some(fields_list_answer(state));
     }
 
-    // 3. Если инструменты не сработали — классификация ML-моделью и шаблонный ответ.
+    // 3. Если инструменты не сработали — классификация ML-моделью, при
+    // неуверенности аккуратный доменный фолбэк по явным предметным словам.
     if answer.is_none() {
         let cls = &contextual_classification;
         intent = cls.intent.clone();
         if cls.thresholded || intent == "unknown" {
-            let pct = (cls.confidence * 100.0).round() as i64;
+            if let Some(fb) = domain_intent_fallback(&lower) {
+                intent = fb.to_string();
+                tool = format!("advisor.{}", intent.as_str());
+                answer = Some(advice_text(&working, &intent));
+            } else {
+                let pct = (cls.confidence * 100.0).round() as i64;
+                intent = "unknown".into();
+                tool = "advisor.clarify".into();
+                clarification = true;
+                answer = Some(format!(
+                    "Я локальный помощник Fiduce Agro и не уверен, что понял запрос (уверенность {}%). Уточните, пожалуйста: речь об урожае, экономике, погоде, почве, данных, задачах или списке дел? Например: «Сколько прибыли у первого поля?» или «Запиши задачу: осмотреть поле 1 завтра».",
+                    pct
+                ));
+            }
+        } else if intent == "list" && !looks_like_task_list(&lower) {
             intent = "unknown".into();
             tool = "advisor.clarify".into();
             clarification = true;
-            answer = Some(format!(
-                "Я локальный помощник Fiduce Agro и не уверен, что понял запрос (уверенность {}%). Уточните, пожалуйста: речь об урожае, экономике, погоде, почве, данных, задачах или списке дел? Например: «Сколько прибыли у первого поля?» или «Запиши задачу: осмотреть поле 1 завтра».",
-                pct
-            ));
+            answer = Some("Уточните, пожалуйста: речь об урожае, экономике, погоде, почве, данных, задачах или списке дел? Например: «Сколько прибыли у первого поля?» или «Запиши задачу: осмотреть поле 1 завтра».".into());
         } else {
+            // Явные предметные слова важнее случайной ошибки компактной модели
+            // (например, «показатели почвы» → soil, «верить коэффициентам» → data).
+            if let Some(fb) = domain_intent_fallback(&contextual) {
+                intent = fb.to_string();
+            }
             tool = format!("advisor.{}", intent.as_str());
             if intent == "task" {
                 tool = "tasks.clarify".into();

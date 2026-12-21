@@ -14,11 +14,15 @@ import math
 import pathlib
 import re
 import statistics
+import sys
 import time
 
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "ml"))
+from normalization import normalize_text, normalize_tokens  # noqa: E402
+
 MODEL = ROOT / "fiduce-agro" / "model.json"
 HOLDOUT = ROOT / "ml" / "evaluation" / "holdout.json"
 TRAIN = ROOT / "ml" / "datasets" / "advisor_intents_ru.json"
@@ -35,9 +39,8 @@ def fnv1a32(feature: str) -> int:
 
 
 def features(text: str) -> list[str]:
-    text = text.lower().replace("ё", "е")
     out: list[str] = []
-    for word in TOKEN_RE.findall(text):
+    for word in normalize_tokens(TOKEN_RE.findall(normalize_text(text))):
         out.append("w:" + word)
         padded = " " + word + " "
         for i in range(len(padded) - 2):

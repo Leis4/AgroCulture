@@ -1,0 +1,32 @@
+{
+  "apk": "dist/android/FiduceAgro.apk",
+  "bytes": 6232743,
+  "sha256": "351ff04934a0579ddb63e465bc71b69c11a6703f989726dd4925ed4054513c46",
+  "badging": [
+    "package: name='ru.rgau.fiduceagro' versionCode='9000' versionName='0.9.0-rc.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "minSdkVersion:'24'",
+    "targetSdkVersion:'36'",
+    "uses-permission: name='ru.rgau.fiduceagro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'",
+    "native-code: 'arm64-v8a'"
+  ],
+  "apksigner_verifies": true,
+  "signature_schemes": {
+    "Verified using v1 scheme (JAR signing)": "false",
+    "Verified using v2 scheme (APK Signature Scheme v2)": "true",
+    "Verified using v3 scheme (APK Signature Scheme v3)": "false",
+    "Verified using v3.1 scheme (APK Signature Scheme v3.1)": "false",
+    "Verified using v4 scheme (APK Signature Scheme v4)": "false"
+  },
+  "certificate": [
+    "Signer #1 certificate DN: CN=Fiduce Agro Demo, OU=Competition, O=Fiduce Agro, L=Krasnodar, C=RU",
+    "Signer #1 certificate SHA-256 digest: 9eae5ff50137e1db1b0d48fb2a8130c40dd29b9904b34004dd37cece0a326668"
+  ],
+  "embedded_version_found": true,
+  "embedded_ui_strings_check": "not_verifiable_as_plain_string (ассеты Tauri сжаты; сборка APK пересобирает UI из fiduce-agro/app.html до упаковки)",
+  "internet_permission": false,
+  "ui_asset_sha256": "562f715d2c44f02f58d994ca4f0264bc4514b8dfda38fb677da5b0a3a985b5a8",
+  "ui_asset_mtime_utc": "2026-12-21T20:45:05.929594+00:00",
+  "apk_mtime_utc": "2026-12-21T20:45:49.323384+00:00",
+  "ui_built_before_apk": true,
+  "signing_note": "Демонстрационный самоподписанный ключ; пароль не хранится в репозитории."
+}

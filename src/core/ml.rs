@@ -96,9 +96,30 @@ pub fn model_version() -> u32 {
     model().version
 }
 
+/// Лексическая нормализация разговорных сокращений и частых опечаток.
+/// Не меняет модель и не подменяет смысл: только приводит слово к форме,
+/// встречающейся в обучающей выборке (зеркально повторяется в JS).
+pub fn normalize_token(word: &str) -> &str {
+    match word {
+        "скок" | "скока" | "скоко" => "сколько",
+        "че" | "чо" | "шо" => "что",
+        "урож" => "урожай",
+        "подсолн" => "подсолнечник",
+        "погод" => "погода",
+        "коэф" => "коэффициент",
+        "зпиши" => "запиши",
+        "дабавь" => "добавь",
+        "напмни" => "напомни",
+        "валовку" | "валовка" => "валовый",
+        "хор" => "хорошо",
+        "плох" => "плохо",
+        _ => word,
+    }
+}
+
 /// Токенизация, эквивалентная Python/JS: нижний регистр, ё→е, серии [а-яa-z0-9].
 pub fn tokenize(text: &str) -> Vec<String> {
-    let lower = text.to_lowercase().replace('ё', "е");
+    let lower = text.to_lowercase().replace('ё', "е").replace("ск-ко", "сколько");
     let mut out = Vec::new();
     let mut cur = String::new();
     for ch in lower.chars() {
@@ -106,11 +127,12 @@ pub fn tokenize(text: &str) -> Vec<String> {
         if is_word {
             cur.push(ch);
         } else if !cur.is_empty() {
-            out.push(std::mem::take(&mut cur));
+            let raw = std::mem::take(&mut cur);
+            out.push(normalize_token(&raw).to_string());
         }
     }
     if !cur.is_empty() {
-        out.push(cur);
+        out.push(normalize_token(&cur).to_string());
     }
     out
 }

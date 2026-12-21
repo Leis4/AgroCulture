@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 HTML = ROOT / "fiduce-agro" / "FiduceAgro.html"
 OUT = ROOT / "docs" / "reports" / "motion_report.json"
 
-PAGES = ["home", "fields", "analytics", "scenarios", "tasks", "drones", "reports", "formulas", "assistant", "settings", "more"]
+PAGES = ["home", "fields", "analytics", "scenarios", "tasks", "drones", "reports", "formulas", "assistant", "settings", "more", "demo"]
 
 PROBE = """async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -105,7 +105,7 @@ def main() -> int:
         reduced = page.evaluate(
             """() => {
               const out = { pages: [], errors: [] };
-              for (const p of ['home','fields','analytics','scenarios','tasks','drones','reports','formulas','assistant','settings','more']) {
+              for (const p of ['home','fields','analytics','scenarios','tasks','drones','reports','formulas','assistant','settings','more','demo']) {
                 go(p);
                 const anims = document.getAnimations().length;
                 const cards = [...document.querySelectorAll('#screen .card')];

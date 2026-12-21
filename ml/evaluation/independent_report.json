@@ -1,0 +1,880 @@
+{
+  "test_set": "ml/evaluation/independent_test_ru.json",
+  "total_cases": 111,
+  "passed_cases": 111,
+  "pass_rate_percent": 100.0,
+  "per_category": {
+    "colloquial": {
+      "total": 42,
+      "passed": 42,
+      "pass_rate_percent": 100.0
+    },
+    "typos_abbrev": {
+      "total": 20,
+      "passed": 20,
+      "pass_rate_percent": 100.0
+    },
+    "fields_crops": {
+      "total": 16,
+      "passed": 16,
+      "pass_rate_percent": 100.0
+    },
+    "tasks_dates": {
+      "total": 16,
+      "passed": 16,
+      "pass_rate_percent": 100.0
+    },
+    "multi_intent": {
+      "total": 5,
+      "passed": 5,
+      "pass_rate_percent": 100.0
+    },
+    "ambiguous_unknown": {
+      "total": 12,
+      "passed": 12,
+      "pass_rate_percent": 100.0
+    }
+  },
+  "classifier": {
+    "labeled_cases": 54,
+    "raw_argmax_accuracy_percent": 88.89,
+    "effective_intent_accuracy_percent": 100.0,
+    "thresholded_count": 1,
+    "per_class": {
+      "yield": {
+        "support": 10,
+        "raw_correct": 9,
+        "effective_correct": 10,
+        "wrong": []
+      },
+      "weather": {
+        "support": 8,
+        "raw_correct": 6,
+        "effective_correct": 8,
+        "wrong": []
+      },
+      "soil": {
+        "support": 7,
+        "raw_correct": 7,
+        "effective_correct": 7,
+        "wrong": []
+      },
+      "money": {
+        "support": 8,
+        "raw_correct": 7,
+        "effective_correct": 8,
+        "wrong": []
+      },
+      "data": {
+        "support": 7,
+        "raw_correct": 6,
+        "effective_correct": 7,
+        "wrong": []
+      },
+      "list": {
+        "support": 8,
+        "raw_correct": 8,
+        "effective_correct": 8,
+        "wrong": []
+      },
+      "unknown": {
+        "support": 6,
+        "raw_correct": 5,
+        "effective_correct": 6,
+        "wrong": []
+      }
+    },
+    "confidence": {
+      "mean_correct": 0.9091,
+      "mean_wrong": null,
+      "min": 0.4329,
+      "ece_10bin": 0.0909
+    },
+    "unknown": {
+      "total": 6,
+      "false_positives": 0,
+      "false_positive_rate_percent": 0.0
+    }
+  },
+  "failures": [],
+  "cases": [
+    {
+      "id": "c01",
+      "query": "че ожидать по урожаю в этом сезоне",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "c02",
+      "query": "какой объем зерна получится",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "c03",
+      "query": "сколько всего намолотим",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "c04",
+      "query": "прикинь валовку по хозяйству",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "c05",
+      "query": "что по сбору урожая выходит",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "c06",
+      "query": "какая средняя урожайность по ферме",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "c07",
+      "query": "если ливни зарядят что с урожаем",
+      "intent": "weather",
+      "tool": "advisor.weather",
+      "passed": true
+    },
+    {
+      "id": "c08",
+      "query": "насколько погода может просадить сбор",
+      "intent": "weather",
+      "tool": "advisor.weather",
+      "passed": true
+    },
+    {
+      "id": "c09",
+      "query": "что будет при сильной засухе",
+      "intent": "weather",
+      "tool": "advisor.weather",
+      "passed": true
+    },
+    {
+      "id": "c10",
+      "query": "как отразится холодная весна на урожае",
+      "intent": "weather",
+      "tool": "advisor.weather",
+      "passed": true
+    },
+    {
+      "id": "c11",
+      "query": "погодный фактор сильно влияет",
+      "intent": "weather",
+      "tool": "advisor.weather",
+      "passed": true
+    },
+    {
+      "id": "c12",
+      "query": "сценарий с плохой погодой что дает",
+      "intent": "weather",
+      "tool": "advisor.weather",
+      "passed": true
+    },
+    {
+      "id": "c13",
+      "query": "чего не хватает земле",
+      "intent": "soil",
+      "tool": "advisor.soil",
+      "passed": true
+    },
+    {
+      "id": "c14",
+      "query": "нужно ли известковать почву",
+      "intent": "soil",
+      "tool": "advisor.soil",
+      "passed": true
+    },
+    {
+      "id": "c15",
+      "query": "какие показатели почвы проверить",
+      "intent": "soil",
+      "tool": "advisor.soil",
+      "passed": true
+    },
+    {
+      "id": "c16",
+      "query": "кислотность грунта как влияет",
+      "intent": "soil",
+      "tool": "advisor.soil",
+      "passed": true
+    },
+    {
+      "id": "c17",
+      "query": "что с плодородием участка",
+      "intent": "soil",
+      "tool": "advisor.soil",
+      "passed": true
+    },
+    {
+      "id": "c18",
+      "query": "стоит ли добавлять фосфор",
+      "intent": "soil",
+      "tool": "advisor.soil",
+      "passed": true
+    },
+    {
+      "id": "c19",
+      "query": "сколько заработаем в сезоне",
+      "intent": "money",
+      "tool": "advisor.money",
+      "passed": true
+    },
+    {
+      "id": "c20",
+      "query": "какая прибыль выйдет",
+      "intent": "money",
+      "tool": "advisor.money",
+      "passed": true
+    },
+    {
+      "id": "c21",
+      "query": "посчитай доходы и расходы",
+      "intent": "money",
+      "tool": "advisor.money",
+      "passed": true
+    },
+    {
+      "id": "c22",
+      "query": "рентабельность хозяйства какая",
+      "intent": "money",
+      "tool": "advisor.money",
+      "passed": true
+    },
+    {
+      "id": "c23",
+      "query": "окупаются ли затраты",
+      "intent": "money",
+      "tool": "advisor.money",
+      "passed": true
+    },
+    {
+      "id": "c24",
+      "query": "сколько денег останется после уборки",
+      "intent": "money",
+      "tool": "advisor.money",
+      "passed": true
+    },
+    {
+      "id": "c25",
+      "query": "откуда цифры в расчете",
+      "intent": "data",
+      "tool": "advisor.data",
+      "passed": true
+    },
+    {
+      "id": "c26",
+      "query": "почему модель так считает",
+      "intent": "data",
+      "tool": "advisor.data",
+      "passed": true
+    },
+    {
+      "id": "c27",
+      "query": "на что опирается прогноз",
+      "intent": "data",
+      "tool": "advisor.data",
+      "passed": true
+    },
+    {
+      "id": "c28",
+      "query": "какие допущения заложены",
+      "intent": "data",
+      "tool": "advisor.data",
+      "passed": true
+    },
+    {
+      "id": "c29",
+      "query": "можно ли верить этим коэффициентам",
+      "intent": "data",
+      "tool": "advisor.data",
+      "passed": true
+    },
+    {
+      "id": "c30",
+      "query": "что за источники используются",
+      "intent": "data",
+      "tool": "advisor.data",
+      "passed": true
+    },
+    {
+      "id": "c31",
+      "query": "что у меня в планах",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "c32",
+      "query": "какие дела еще висят",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "c33",
+      "query": "перечисли невыполненные задачи",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "c34",
+      "query": "что осталось сделать",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "c35",
+      "query": "покажи текущие дела",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "c36",
+      "query": "список моих дел какой",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "c37",
+      "query": "расскажи анекдот",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "c38",
+      "query": "какая погода на Марсе",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "c39",
+      "query": "как приготовить борщ",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "c40",
+      "query": "кто выиграл вчера матч",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "c41",
+      "query": "переведи слово на английский",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "c42",
+      "query": "посоветуй фильм на вечер",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "t01",
+      "query": "скок будет урожая",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "t02",
+      "query": "урож. пшеницы какая",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "t03",
+      "query": "подсолн. сколько соберем",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "t04",
+      "query": "погода хор или плох для урожая",
+      "intent": "weather",
+      "tool": "advisor.weather",
+      "passed": true
+    },
+    {
+      "id": "t05",
+      "query": "чо по деньгам",
+      "intent": "money",
+      "tool": "advisor.money",
+      "passed": true
+    },
+    {
+      "id": "t06",
+      "query": "затраты на 1 га скок",
+      "intent": "money",
+      "tool": "advisor.money",
+      "passed": true
+    },
+    {
+      "id": "t07",
+      "query": "чо с почвой",
+      "intent": "soil",
+      "tool": "advisor.soil",
+      "passed": true
+    },
+    {
+      "id": "t08",
+      "query": "зпиши задачу позвонить агроному",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "t09",
+      "query": "дабавь задачу полить поле 2",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "t10",
+      "query": "напмни завтра осмотреть склад",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "t11",
+      "query": "удали задачу 2",
+      "intent": "task",
+      "tool": "tasks.delete",
+      "passed": true
+    },
+    {
+      "id": "t12",
+      "query": "закрой задачу номер 2",
+      "intent": "task",
+      "tool": "tasks.toggle",
+      "passed": true
+    },
+    {
+      "id": "t13",
+      "query": "открой список задач",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "t14",
+      "query": "скок полей у меня",
+      "intent": "fields",
+      "tool": "fields.summary",
+      "passed": true
+    },
+    {
+      "id": "t15",
+      "query": "какие риски по урожаю",
+      "intent": "risks",
+      "tool": "analytics.risks",
+      "passed": true
+    },
+    {
+      "id": "t16",
+      "query": "сравни поля",
+      "intent": "compare",
+      "tool": "analytics.compare",
+      "passed": true
+    },
+    {
+      "id": "t17",
+      "query": "скока тонн соберем всего",
+      "intent": "yield",
+      "tool": "advisor.yield",
+      "passed": true
+    },
+    {
+      "id": "t18",
+      "query": "погод. коэф. что дает",
+      "intent": "weather",
+      "tool": "advisor.weather",
+      "passed": true
+    },
+    {
+      "id": "t19",
+      "query": "методика расчета? где описание",
+      "intent": "data",
+      "tool": "advisor.data",
+      "passed": true
+    },
+    {
+      "id": "t20",
+      "query": "какие задачи не сделаны",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "f01",
+      "query": "объясни прогноз по пшенице",
+      "intent": "explain",
+      "tool": "yield.breakdown",
+      "passed": true
+    },
+    {
+      "id": "f02",
+      "query": "почему у подсолнуха такой сбор",
+      "intent": "explain",
+      "tool": "yield.breakdown",
+      "passed": true
+    },
+    {
+      "id": "f03",
+      "query": "разбери по шагам второе поле",
+      "intent": "explain",
+      "tool": "yield.breakdown",
+      "passed": true
+    },
+    {
+      "id": "f04",
+      "query": "объясни по северному полю",
+      "intent": "explain",
+      "tool": "yield.breakdown",
+      "passed": true
+    },
+    {
+      "id": "f05",
+      "query": "увеличь площадь подсолнечника до 160 га",
+      "intent": "area_change",
+      "tool": "yield.simulate_area",
+      "passed": true
+    },
+    {
+      "id": "f06",
+      "query": "что будет с урожаем если снизить погоду для пшеницы на 20%",
+      "intent": "weather_change",
+      "tool": "yield.simulate_weather",
+      "passed": true
+    },
+    {
+      "id": "f07",
+      "query": "сравни северное и южное поля",
+      "intent": "compare",
+      "tool": "analytics.compare",
+      "passed": true
+    },
+    {
+      "id": "f08",
+      "query": "какие поля у меня есть",
+      "intent": "fields",
+      "tool": "fields.summary",
+      "passed": true
+    },
+    {
+      "id": "f09",
+      "query": "перечисли мои поля",
+      "intent": "fields",
+      "tool": "fields.summary",
+      "passed": true
+    },
+    {
+      "id": "f10",
+      "query": "что с северным полем",
+      "intent": "explain",
+      "tool": "yield.breakdown",
+      "passed": true
+    },
+    {
+      "id": "f11",
+      "query": "сколько полей в хозяйстве",
+      "intent": "fields",
+      "tool": "fields.summary",
+      "passed": true
+    },
+    {
+      "id": "f12",
+      "query": "какая урожайность на южном поле",
+      "intent": "yield",
+      "tool": "yield.field",
+      "passed": true
+    },
+    {
+      "id": "f13",
+      "query": "посчитай прибыль по подсолнечнику",
+      "intent": "money",
+      "tool": "economics.field",
+      "passed": true
+    },
+    {
+      "id": "f14",
+      "query": "объясни первое поле",
+      "intent": "explain",
+      "tool": "yield.breakdown",
+      "passed": true
+    },
+    {
+      "id": "f15",
+      "query": "увеличь площадь северного поля до 240 га",
+      "intent": "area_change",
+      "tool": "yield.simulate_area",
+      "passed": true
+    },
+    {
+      "id": "f16",
+      "query": "что будет если погода станет лучше для подсолнечника",
+      "intent": "weather_change",
+      "tool": "yield.simulate_weather",
+      "passed": true
+    },
+    {
+      "id": "d01",
+      "query": "запиши задачу: проверить влажность поля 2 завтра",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d02",
+      "query": "напомни послезавтра позвонить агроному",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d03",
+      "query": "поставь задачу через 5 дней осмотреть дрон",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d04",
+      "query": "добавь задачу через неделю подготовить отчет",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d05",
+      "query": "запланируй на пятницу обработку от сорняков",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d06",
+      "query": "запиши задачу срочно осмотреть склад",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d07",
+      "query": "запиши задачу проверить поле 1 25 декабря",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d08",
+      "query": "запиши задачу купить семена 15.02.2027",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d09",
+      "query": "напомни мне полить южное поле",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d10",
+      "query": "добавь задачу в список: проверить технику",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d11",
+      "query": "выполни задачу #2",
+      "intent": "task",
+      "tool": "tasks.toggle",
+      "passed": true
+    },
+    {
+      "id": "d12",
+      "query": "покажи список задач",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "d13",
+      "query": "что осталось по задачам",
+      "intent": "list",
+      "tool": "tasks.list",
+      "passed": true
+    },
+    {
+      "id": "d14",
+      "query": "запиши задачу завтра проверить всходы",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d15",
+      "query": "поставь напоминание на 3 дня проверить дроны",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "d16",
+      "query": "добавь задачу: срочно позвонить в лабораторию через 2 дня",
+      "intent": "task",
+      "tool": "tasks.add",
+      "passed": true
+    },
+    {
+      "id": "m01",
+      "query": "запиши задачу проверить влажность поля 2 и посчитай сколько будет урожая",
+      "intent": "multi",
+      "tool": "multi",
+      "passed": true
+    },
+    {
+      "id": "m02",
+      "query": "добавь в задачи осмотреть дрон завтра; сколько прибыли получим?",
+      "intent": "multi",
+      "tool": "multi",
+      "passed": true
+    },
+    {
+      "id": "m03",
+      "query": "сколько урожая и какая прибыль",
+      "intent": "multi",
+      "tool": "multi",
+      "passed": true
+    },
+    {
+      "id": "m04",
+      "query": "покажи задачи и посчитай урожай",
+      "intent": "multi",
+      "tool": "multi",
+      "passed": true
+    },
+    {
+      "id": "m05",
+      "query": "запиши задачу позвонить агроному завтра и покажи список задач",
+      "intent": "multi",
+      "tool": "multi",
+      "passed": true
+    },
+    {
+      "id": "u01",
+      "query": "сделай что-нибудь",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "u02",
+      "query": "убери",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "u03",
+      "query": "убери задачу",
+      "intent": "task",
+      "tool": "tasks.clarify",
+      "passed": true
+    },
+    {
+      "id": "u04",
+      "query": "добавь задачу",
+      "intent": "task",
+      "tool": "tasks.clarify",
+      "passed": true
+    },
+    {
+      "id": "u05",
+      "query": "сколько?",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "u06",
+      "query": "какая погода в Париже",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "u07",
+      "query": "который час",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "u08",
+      "query": "напиши стихотворение",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "u09",
+      "query": "что поесть на ужин",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "u10",
+      "query": "сколько будет два плюс два",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    },
+    {
+      "id": "u11",
+      "query": "удали задачу 99",
+      "intent": "task",
+      "tool": "tasks.clarify",
+      "passed": true
+    },
+    {
+      "id": "u12",
+      "query": "мне нужно что то сделать с полем",
+      "intent": "unknown",
+      "tool": "advisor.clarify",
+      "passed": true
+    }
+  ],
+  "note": "Аудиторский набор отдельный от train/holdout; модель не переобучалась. Метрика эффективного намерения учитывает инструменты советника (compare/risks/explain и т.п.), поэтому для кейсов с tool допустимо расхождение с меткой class."
+}

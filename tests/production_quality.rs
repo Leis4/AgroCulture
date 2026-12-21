@@ -4,7 +4,7 @@ use agro_calculator::core::advisor::{ask, extract_entities};
 use agro_calculator::core::checks::three_checks;
 use agro_calculator::core::economics::{farm_economics, field_economics};
 use agro_calculator::core::engine::evaluate;
-use agro_calculator::core::ml::classify;
+use agro_calculator::core::ml::{classify, tokenize};
 use agro_calculator::core::model::{Field, State};
 use agro_calculator::core::scenarios::{BAD, BASE, GOOD};
 use agro_calculator::core::storage::{Storage, MAX_STATE_BYTES};
@@ -620,4 +620,77 @@ fn open_tasks_are_consistent_after_advisor_commands() {
     let list = ask(&r.state, "какие задачи открыты", now);
     assert_eq!(list.intent, "list");
     assert!(list.answer.contains("Открытые задачи"));
+}
+
+
+#[test]
+fn tokenizer_matches_js_parity_fixture() {
+    let fixture: serde_json::Value =
+        serde_json::from_str(include_str!("../ml/evaluation/tokenizer_parity.json")).unwrap();
+    for case in fixture["cases"].as_array().unwrap() {
+        let input = case["input"].as_str().unwrap();
+        let expected: Vec<String> = case["tokens"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(tokenize(input), expected, "вход: {input}");
+    }
+}
+
+#[test]
+fn advisor_handles_colloquial_fields_multi_intent_and_ambiguous_requests() {
+    let now = 1_797_847_200_000u64;
+    let demo = State::demo();
+
+    // Разговорные формы и опечатки приводятся к предметному намерению.
+    let r = ask(&demo, "прикинь валовку по хозяйству", now);
+    assert_eq!(r.intent, "yield");
+    assert!(r.answer.contains("760"));
+    let r = ask(&demo, "чо по деньгам", now);
+    assert_eq!(r.intent, "money");
+    let r = ask(&demo, "если ливни зарядят что с урожаем", now);
+    assert_eq!(r.intent, "weather");
+    let r = ask(&demo, "что будет при сильной засухе", now);
+    assert_eq!(r.intent, "weather", "общий вопрос не должен быть численным сценарием");
+
+    // Падежи и культуры находят нужное поле, ответ содержит числа ядра.
+    let r = ask(&demo, "какая урожайность на южном поле", now);
+    assert_eq!(r.intent, "yield");
+    assert!(r.answer.contains("Южное поле") && r.answer.contains("3,05"));
+    let r = ask(&demo, "посчитай прибыль по подсолнечнику", now);
+    assert_eq!(r.intent, "money");
+    assert!(r.answer.contains("244") && r.answer.contains("7\u{a0}808\u{a0}000"));
+    let r = ask(&demo, "объясни прогноз по пшенице", now);
+    assert_eq!(r.tool, "yield.breakdown");
+    assert!(r.answer.contains("Северное поле") && r.answer.contains("4,30"));
+
+    // Численный погодный сценарий использует формулу ядра: 4,30 × 0,80 × 120 = 412,8 т.
+    let r = ask(&demo, "что будет с урожаем если снизить погоду для пшеницы на 20%", now);
+    assert_eq!(r.tool, "yield.simulate_weather");
+    assert!(r.answer.contains("412,8"), "{}", r.answer);
+
+    // Составной запрос выполняет оба действия над одним состоянием.
+    let r = ask(&demo, "запиши задачу проверить влажность поля 2 и посчитай сколько будет урожая", now);
+    assert_eq!(r.intent, "multi");
+    assert!(r.task_added);
+    assert!(r.answer.contains("Записал задачу") && r.answer.contains("760"));
+    assert!(r.state.tasks.iter().any(|t| t.text.contains("проверить влажность")));
+
+    // Опечатка в команде без маркера задачи не создаёт задачу.
+    let r = ask(&demo, "напиши стихотворение", now);
+    assert!(!r.task_added);
+    assert!(r.clarification);
+    let r = ask(&demo, "зпиши задачу позвонить агроному", now);
+    assert!(r.task_added && r.answer.contains("позвонить агроному"));
+    let r = ask(&demo, "напмни завтра осмотреть склад", now);
+    assert!(r.task_added && r.state.tasks.last().unwrap().due.as_deref() == Some("2026-12-22"));
+
+    // Уточнение вместо выдумки для неполных и посторонних вопросов.
+    for q in ["сколько?", "сделай что-нибудь", "какая погода на Марсе"] {
+        let r = ask(&demo, q, now);
+        assert!(r.clarification, "{q}: {}", r.answer);
+        assert!(!r.task_added, "{q}");
+    }
 }
