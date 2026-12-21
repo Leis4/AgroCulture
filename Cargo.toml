@@ -1,7 +1,24 @@
 [package]
 name = "agro-calculator"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "AgroCalculator: ядро на Rust, офлайн-расчёты и интерфейс Fiduce Agro"
+description = "Fiduce Agro: Rust-ядро прогнозирования урожайности, экономики и локальный ML-советник"
+
+[lib]
+name = "agro_calculator"
+path = "src/lib.rs"
+
+[[bin]]
+name = "agro-cli"
+path = "src/main.rs"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
