@@ -10,7 +10,10 @@
 - toggleTask(id третьей) переключает ровно одну;
 - текст обрезается до 300 символов; пустой текст не добавляется;
 - на экране «Задачи» сводка скрыта при пустом списке и показывает
-  «Всего задач: N · выполнено: X · осталось: Y» после добавления/отметки.
+  «Всего задач: N · выполнено: X · осталось: Y» после добавления/отметки;
+- фильтр задач «Все / Активные / Выполненные» с aria-pressed: активные
+  показывает только невыполненные, выполненные — только отмеченные,
+  «Все» — обе; панель фильтра скрыта при пустом списке.
 
 Отчёт: docs/reports/task_ids.json.
 """
@@ -41,6 +44,7 @@ def main() -> int:
           state.tasks = []; save();
           go('tasks');
           const emptySummary = !!document.getElementById('tasksSummary');
+          const emptyFilter = !!document.getElementById('screen').querySelector('[role="group"][aria-label="Фильтр задач"]');
           const realNow = Date.now;
           Date.now = () => 1800000000000;
           let empty = false, addedA = false;
@@ -62,7 +66,17 @@ def main() -> int:
           const done = state.tasks.map(t => ({text: t.text.slice(0, 12), done: t.done}));
           go('tasks');
           const summary = document.getElementById('tasksSummary')?.textContent || '';
+          const filterResults = {};
+          for (const f of ['active', 'done', 'all']) {
+            setTaskFilter(f);
+            const pressed = [...document.querySelectorAll('#screen button[aria-pressed="true"]')].map(b => b.textContent);
+            filterResults[f] = {
+              rows: [...document.querySelectorAll('#screen .taskrow label')].map(l => l.textContent.slice(0, 12)),
+              pressed
+            };
+          }
           return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary,
+                  emptyFilter, filterResults,
                   lenC: state.tasks.find(t => t.id === idC)?.text.length || 0};
         }""")
         checks = res
@@ -72,7 +86,11 @@ def main() -> int:
               and len(res["done"]) == 2 and res["done"][0]["done"] is False
               and res["done"][1]["done"] is True and res["lenC"] == 300
               and res["emptySummary"] is False
-              and res["summary"] == "Всего задач: 2 · выполнено: 1 · осталось: 1")
+              and res["summary"] == "Всего задач: 2 · выполнено: 1 · осталось: 1"
+              and res["emptyFilter"] is False
+              and res["filterResults"]["active"] == {"rows": ["Задача A"], "pressed": ["Активные (1)"]}
+              and res["filterResults"]["done"] == {"rows": ["XXXXXXXXXXXX"], "pressed": ["Выполненные (1)"]}
+              and res["filterResults"]["all"] == {"rows": ["Задача A", "XXXXXXXXXXXX"], "pressed": ["Все (2)"]})
         if not ok:
             errors.append(f"task id/behavior invalid: {res}")
         checks["js_errors"] = errs

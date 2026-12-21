@@ -26,6 +26,34 @@
     ],
     "summary": "Всего задач: 2 · выполнено: 1 · осталось: 1",
     "emptySummary": false,
+    "emptyFilter": false,
+    "filterResults": {
+      "active": {
+        "rows": [
+          "Задача A"
+        ],
+        "pressed": [
+          "Активные (1)"
+        ]
+      },
+      "done": {
+        "rows": [
+          "XXXXXXXXXXXX"
+        ],
+        "pressed": [
+          "Выполненные (1)"
+        ]
+      },
+      "all": {
+        "rows": [
+          "Задача A",
+          "XXXXXXXXXXXX"
+        ],
+        "pressed": [
+          "Все (2)"
+        ]
+      }
+    },
     "lenC": 300,
     "js_errors": []
   },
