@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "checks": {
+    "first_lines": [
+      "FIDUCE AGRO — отчёт",
+      "Дата формирования: 22.12.2026 02:47",
+      "Краснодарский край, сезон 2026"
+    ],
+    "has_all_sections": {
+      "region": true,
+      "fields": true,
+      "total": true,
+      "scenarios": true,
+      "checks": true,
+      "limits": true
+    },
+    "modal_matches": true,
+    "download": {
+      "name": "fiduce-report-20261222-0247.txt",
+      "same_text": true
+    },
+    "js_errors": []
+  },
+  "errors": []
+}
