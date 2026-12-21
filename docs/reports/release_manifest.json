@@ -2,7 +2,7 @@
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "channel": "release-candidate",
-  "build_time_utc": "2026-12-21T22:22:12+00:00",
+  "build_time_utc": "2026-12-21T22:26:36+00:00",
   "source_base_commit": "46cba4b",
   "source_branch": "overnight/ultimate-lab",
   "platforms": [
@@ -14,32 +14,32 @@
     {
       "path": "dist/windows/FiduceAgro.exe",
       "bytes": 3286528,
-      "sha256": "5e64483a54a279892f4838f34ceb274f4c8758c5a4784a4607d411d66a3aad9e"
+      "sha256": "083b28d8d5bd3a016170426c23d4b9cbb683ba7ec4785993c74d4f02f0061371"
     },
     {
       "path": "dist/android/FiduceAgro.apk",
-      "bytes": 6263319,
-      "sha256": "f0ddca4462e047ff577a2f46ec30e3e06e27ee2172de25bef0e8887efd056806"
+      "bytes": 6263575,
+      "sha256": "aa3a5627fa8bd4acf9bef12c63ff92422f0eb15d98890e583862615ce5abd8c2"
     },
     {
       "path": "dist/desktop/index.html",
-      "bytes": 252566,
-      "sha256": "ba7902bd7616351cb2ab45af8c8812d2006bb282d2a1dbf0f0acf5e27d21fe83"
+      "bytes": 253482,
+      "sha256": "a6692476895b93c8be02bfac838f71ef89c85294d4812aae61f517be80f7b19d"
     },
     {
       "path": "fiduce-agro/FiduceAgro.html",
-      "bytes": 251506,
-      "sha256": "cdd41d97f8c14b0caefb60db341579bd8a8d9ad004ebbb208d79d581f1b55034"
+      "bytes": 252422,
+      "sha256": "3dcb1b55483c201893467fcff95f7edb057b5a33a508f660763ba9e05da1a876"
     },
     {
       "path": "fiduce-agro/FiduceAgro.apk",
-      "bytes": 6263319,
-      "sha256": "f0ddca4462e047ff577a2f46ec30e3e06e27ee2172de25bef0e8887efd056806"
+      "bytes": 6263575,
+      "sha256": "aa3a5627fa8bd4acf9bef12c63ff92422f0eb15d98890e583862615ce5abd8c2"
     },
     {
       "path": "fiduce-agro/app.html",
-      "bytes": 80764,
-      "sha256": "0918ed4b62eb1e4fe23c24711c9bf948aaa9c7261957ae84ee342d74f80284dd"
+      "bytes": 81683,
+      "sha256": "0efa1541d213c16c86e93bb0f4d5287e4359d7ef07f0d6cfc5c0469d23abdb1c"
     },
     {
       "path": "fiduce-agro/model.json",
@@ -59,6 +59,7 @@
     "docs/reports/a11y_check.json": "PASS",
     "docs/reports/kb_js.json": "PASS",
     "docs/reports/chat_clear.json": "PASS",
+    "docs/reports/chat_search.json": "PASS",
     "docs/reports/responsive_qa.json": "PASS",
     "docs/reports/memory_stress.json": "PASS",
     "docs/reports/reference_check.json": "PASS",
