@@ -13,7 +13,11 @@ pub fn report_text(state: &State) -> String {
     lines.push(format!("{}, сезон {}", state.region, state.season));
     lines.push(format!(
         "Данные: {}",
-        if state.demo { "учебные" } else { "введённые пользователем" }
+        if state.demo {
+            "учебные"
+        } else {
+            "введённые пользователем"
+        }
     ));
     let mut total = 0.0;
     let mut area = 0.0;
@@ -32,7 +36,11 @@ pub fn report_text(state: &State) -> String {
         ));
     }
     let avg = if area > 0.0 { total / area } else { 0.0 };
-    lines.push(format!("Всего: {} т; средняя {} т/га", fmt_ru(total, 2), fmt_ru(avg, 2)));
+    lines.push(format!(
+        "Всего: {} т; средняя {} т/га",
+        fmt_ru(total, 2),
+        fmt_ru(avg, 2)
+    ));
     let sc = all_scenarios(&state.fields);
     let base = sc
         .iter()
@@ -59,7 +67,11 @@ pub fn report_text(state: &State) -> String {
             c.input,
             c.expected,
             c.actual,
-            if c.ok { "пройдена" } else { "не пройдена" }
+            if c.ok {
+                "пройдена"
+            } else {
+                "не пройдена"
+            }
         ));
     }
     lines.push(

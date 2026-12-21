@@ -54,7 +54,11 @@ pub fn check_area_doubling(field: &Field) -> CheckResult {
     CheckResult {
         id: "area_doubling".into(),
         name: "Удвоение площади".into(),
-        input: format!("{} → {} га", fmt_ru(field.area, 2), fmt_ru(field.area.max(0.0) * 2.0, 2)),
+        input: format!(
+            "{} → {} га",
+            fmt_ru(field.area, 2),
+            fmt_ru(field.area.max(0.0) * 2.0, 2)
+        ),
         expected: format!("{} т/га; {} т", fmt_ru(a.y, 2), fmt_ru(a.t * 2.0, 2)),
         actual: format!("{} т/га; {} т", fmt_ru(doubled.y, 2), fmt_ru(doubled.t, 2)),
         ok,
@@ -68,7 +72,18 @@ pub fn check_missing_factor(field: &Field) -> CheckResult {
     missing_field.soil = None;
     let missing = calc_field(&missing_field, 1.0);
     let has_warning = missing.missing.iter().any(|k| k == "soil");
-    let ok = has_warning && (missing.y - calc_field(&Field { soil: Some(1.0), ..missing_field.clone() }, 1.0).y).abs() < 1e-8;
+    let ok = has_warning
+        && (missing.y
+            - calc_field(
+                &Field {
+                    soil: Some(1.0),
+                    ..missing_field.clone()
+                },
+                1.0,
+            )
+            .y)
+            .abs()
+            < 1e-8;
     CheckResult {
         id: "missing_factor".into(),
         name: "Отсутствующий фактор".into(),

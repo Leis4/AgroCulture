@@ -106,11 +106,7 @@ pub fn farm_economics(fields: &[Field], scenario: f64) -> Economics {
     }
     e.p = e.r - e.c;
     e.y = average_yield(e.t, e.a);
-    e.profitability = if e.c > 0.0 {
-        e.p / e.c * 100.0
-    } else {
-        0.0
-    };
+    e.profitability = if e.c > 0.0 { e.p / e.c * 100.0 } else { 0.0 };
     e
 }
 

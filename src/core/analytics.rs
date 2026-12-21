@@ -3,7 +3,7 @@
 
 use crate::core::economics::field_economics;
 use crate::core::model::{Field, State};
-use crate::core::scenarios::{BASE, BAD, GOOD};
+use crate::core::scenarios::{BAD, BASE, GOOD};
 use crate::core::validation::validate_state;
 use crate::core::yield_model::{calc_field, coefficient, factor_label, yield_per_hectare, FACTORS};
 use serde::{Deserialize, Serialize};
@@ -41,7 +41,11 @@ pub struct FieldBreakdown {
 
 /// Последовательное (цепное) разложение мультипликативной модели.
 pub fn field_breakdown(f: &Field, scenario: f64) -> FieldBreakdown {
-    let base = if f.base.is_finite() { f.base.max(0.0) } else { 0.0 };
+    let base = if f.base.is_finite() {
+        f.base.max(0.0)
+    } else {
+        0.0
+    };
     let mut current = base;
     let mut steps = Vec::new();
     for k in FACTORS {
@@ -215,7 +219,10 @@ pub fn risks(state: &State) -> Vec<RiskItem> {
             out.push(RiskItem {
                 code: "zero_cost".into(),
                 severity: "medium".into(),
-                message: format!("Поле «{}»: издержки не заданы — экономика неполная.", f.name),
+                message: format!(
+                    "Поле «{}»: издержки не заданы — экономика неполная.",
+                    f.name
+                ),
                 field_id: Some(f.id),
             });
         }
@@ -223,7 +230,10 @@ pub fn risks(state: &State) -> Vec<RiskItem> {
             out.push(RiskItem {
                 code: "extreme_value".into(),
                 severity: "high".into(),
-                message: format!("Поле «{}»: экстремальные входные значения — проверьте единицы измерения.", f.name),
+                message: format!(
+                    "Поле «{}»: экстремальные входные значения — проверьте единицы измерения.",
+                    f.name
+                ),
                 field_id: Some(f.id),
             });
         }
@@ -239,7 +249,9 @@ pub fn risks(state: &State) -> Vec<RiskItem> {
         }
     }
     for issue in validate_state(state) {
-        if issue.severity == "error" && !matches!(issue.code.as_str(), "ndvi_range" | "extreme_factor") {
+        if issue.severity == "error"
+            && !matches!(issue.code.as_str(), "ndvi_range" | "extreme_factor")
+        {
             out.push(RiskItem {
                 code: format!("validation_{}", issue.code),
                 severity: "high".into(),

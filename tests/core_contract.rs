@@ -48,7 +48,11 @@ fn check1_two_fields_different_crops() {
     assert!(approx(total.c, 8_880_000.0, 1e-6));
     assert!(approx(total.p, 7_184_000.0, 1e-6));
     let checks = three_checks(&s);
-    assert!(checks[0].ok, "проверка №1 должна проходить: {:?}", checks[0]);
+    assert!(
+        checks[0].ok,
+        "проверка №1 должна проходить: {:?}",
+        checks[0]
+    );
     assert_eq!(checks[0].id, "two_fields");
     assert_eq!(checks[0].actual, "760 т; 2 культуры");
 }
@@ -89,7 +93,9 @@ fn check3_missing_factor_defaults_to_one_and_warns() {
     assert!(approx(r.y, 4.3, 1e-12));
     assert!(approx(r.t, 516.0, 1e-9));
     let issues = validate_field(&f);
-    assert!(issues.iter().any(|i| i.code == "missing_factor" && i.severity == "warning"));
+    assert!(issues
+        .iter()
+        .any(|i| i.code == "missing_factor" && i.severity == "warning"));
     let d = evaluate(&s);
     assert!(d.limitations.contains("учебными"));
 }
@@ -138,7 +144,9 @@ fn zero_area_yields_zero_volume_and_zero_average() {
     assert_eq!(e.t, 0.0);
     assert_eq!(e.a, 0.0);
     assert_eq!(e.y, 0.0);
-    assert!(validate_field(&s.fields[0]).iter().any(|i| i.code == "zero_area"));
+    assert!(validate_field(&s.fields[0])
+        .iter()
+        .any(|i| i.code == "zero_area"));
 }
 
 #[test]
@@ -283,7 +291,9 @@ fn derived_serialization_has_expected_shape() {
     let checks = v["checks"].as_array().unwrap();
     assert_eq!(checks.len(), 3);
     assert!(checks.iter().all(|c| c["ok"].as_bool().unwrap()));
-    for key in ["yield", "weather", "soil", "money", "data", "list", "unknown"] {
+    for key in [
+        "yield", "weather", "soil", "money", "data", "list", "unknown",
+    ] {
         assert!(v["advice"][key].is_string(), "нет advice[{key}]");
     }
     // Advice должны совпадать с текстами прототипа (визуальный регресс).
@@ -295,9 +305,19 @@ fn derived_serialization_has_expected_shape() {
         .as_str()
         .unwrap()
         .contains("16\u{00A0}064\u{00A0}000 ₽"));
-    assert!(v["limitations"].as_str().unwrap().contains("NDVI не входит в формулу"));
-    assert!(v["report"].as_str().unwrap().contains("FIDUCE AGRO — отчёт"));
-    assert!(v["risks"].as_array().unwrap().iter().any(|r| r["code"] == "weather_sensitivity"));
+    assert!(v["limitations"]
+        .as_str()
+        .unwrap()
+        .contains("NDVI не входит в формулу"));
+    assert!(v["report"]
+        .as_str()
+        .unwrap()
+        .contains("FIDUCE AGRO — отчёт"));
+    assert!(v["risks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|r| r["code"] == "weather_sensitivity"));
 }
 
 #[test]
@@ -316,7 +336,10 @@ fn model_is_embedded_and_loaded() {
     assert!(model_samples() >= 84, "samples={}", model_samples());
     assert!(model().vocab.len() > 50);
     assert!(model().classes.len() >= 7);
-    assert_eq!(tokenize("Сколько УРОЖАЯ, ёлка!"), vec!["сколько", "урожая", "елка"]);
+    assert_eq!(
+        tokenize("Сколько УРОЖАЯ, ёлка!"),
+        vec!["сколько", "урожая", "елка"]
+    );
 }
 
 #[test]
@@ -351,7 +374,11 @@ fn advisor_task_parses_due_date_priority_and_field() {
     let tomorrow = format!("{:04}-{:02}-{:02}", y, m, day);
     assert_eq!(days_from_civil(y, m, day), d as i64 + 1);
 
-    let r = ask(&State::demo(), "Запиши задачу: срочно проверить влажность почвы поля 2 завтра", now);
+    let r = ask(
+        &State::demo(),
+        "Запиши задачу: срочно проверить влажность почвы поля 2 завтра",
+        now,
+    );
     assert!(r.task_added);
     assert_eq!(r.intent, "task");
     let task = r.state.tasks.last().unwrap();
@@ -371,8 +398,15 @@ fn advisor_task_simple_matches_prototype() {
     assert!(r.task_added);
     let task = r.state.tasks.last().unwrap();
     assert_eq!(task.text, "проверить влажность поля 2");
-    assert!(r.state.tasks.iter().any(|t| t.text == "проверить влажность поля 2"));
-    assert_eq!(r.answer, "Записал задачу: проверить влажность поля 2 — поле «Южное поле»");
+    assert!(r
+        .state
+        .tasks
+        .iter()
+        .any(|t| t.text == "проверить влажность поля 2"));
+    assert_eq!(
+        r.answer,
+        "Записал задачу: проверить влажность поля 2 — поле «Южное поле»"
+    );
 }
 
 #[test]
@@ -382,7 +416,10 @@ fn advisor_area_change_uses_rust_math() {
     assert!(r.answer.contains("1\u{00A0}276 т"));
     assert!(r.answer.contains("1\u{00A0}032 т"));
     assert!(r.answer.contains("4,3 т/га"));
-    assert!(!r.answer.contains("1\u{00A0}276 т вместо 1\u{00A0}276 т"), "должно быть реальное изменение");
+    assert!(
+        !r.answer.contains("1\u{00A0}276 т вместо 1\u{00A0}276 т"),
+        "должно быть реальное изменение"
+    );
 }
 
 #[test]
@@ -451,7 +488,10 @@ fn advisor_unknown_and_task_prefix_edge_cases() {
 
     let r = demo_ask("Запиши задачу: проверить влажность почвы");
     assert!(r.task_added);
-    assert_eq!(r.state.tasks.last().unwrap().text, "проверить влажность почвы");
+    assert_eq!(
+        r.state.tasks.last().unwrap().text,
+        "проверить влажность почвы"
+    );
 
     let r = demo_ask("Напомни мне завтра подготовить отчёт");
     assert!(r.task_added);
@@ -460,7 +500,10 @@ fn advisor_unknown_and_task_prefix_edge_cases() {
 
     let r = demo_ask("Запиши задачу: проверить влажность 23.12.2026");
     assert!(r.task_added);
-    assert_eq!(r.state.tasks.last().unwrap().due.as_deref(), Some("2026-12-23"));
+    assert_eq!(
+        r.state.tasks.last().unwrap().due.as_deref(),
+        Some("2026-12-23")
+    );
     assert_eq!(r.state.tasks.last().unwrap().text, "проверить влажность");
 }
 
@@ -529,7 +572,10 @@ fn storage_missing_file_returns_demo_and_corrupt_is_preserved() {
 fn migration_from_v1_adds_schema_and_defaults() {
     let mut v1: serde_json::Value = serde_json::to_value(State::demo()).unwrap();
     v1.as_object_mut().unwrap().remove("schema_version");
-    v1["fields"][0].as_object_mut().unwrap().remove("fixed_cost");
+    v1["fields"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("fixed_cost");
     let parsed: State = serde_json::from_value(v1).unwrap();
     // Отсутствующие поля получают безопасные значения по умолчанию.
     assert_eq!(parsed.fields[0].fixed_cost, 0.0);

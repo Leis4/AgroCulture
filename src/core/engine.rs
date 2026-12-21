@@ -14,7 +14,7 @@ use crate::core::economics::{farm_economics, Economics};
 use crate::core::ml::model;
 use crate::core::model::State;
 use crate::core::reports::report_text;
-use crate::core::scenarios::{scenario_key, BASE, BAD, GOOD};
+use crate::core::scenarios::{scenario_key, BAD, BASE, GOOD};
 use crate::core::validation::{validate_state, Issue};
 use crate::core::yield_model::{calc_field, factor_label, FieldYield};
 use serde::{Deserialize, Serialize};
@@ -58,10 +58,7 @@ pub fn limitations_text(state: &State) -> String {
     let missing = if rows.is_empty() {
         "Пустых коэффициентов нет; это не подтверждает точность.".to_string()
     } else {
-        format!(
-            "Отсутствующие факторы: {}. Принято 1,00.",
-            rows.join("; ")
-        )
+        format!("Отсутствующие факторы: {}. Принято 1,00.", rows.join("; "))
     };
     format!(
         "Коэффициенты являются учебными экспертными допущениями, не калиброваны на полевых измерениях. NDVI не входит в формулу. {} Уточните агрохимический анализ, осадки, сорт и историю урожайности.",
@@ -104,7 +101,11 @@ pub fn evaluate(state: &State) -> EngineDerived {
                 None
             } else {
                 let names: Vec<&str> = m.iter().map(|k| factor_label(k)).collect();
-                Some(format!("Поле «{}»: нет данных ({}). Принято 1,00.", f.name, names.join(", ")))
+                Some(format!(
+                    "Поле «{}»: нет данных ({}). Принято 1,00.",
+                    f.name,
+                    names.join(", ")
+                ))
             }
         })
         .collect();
@@ -121,7 +122,11 @@ pub fn evaluate(state: &State) -> EngineDerived {
         advice,
         limitations,
         sensitivity: sensitivity(&state.fields),
-        breakdown: state.fields.iter().map(|f| field_breakdown(f, BASE)).collect(),
+        breakdown: state
+            .fields
+            .iter()
+            .map(|f| field_breakdown(f, BASE))
+            .collect(),
         crops: crop_summary(&state.fields, BASE),
         risks: risks(state),
         chart: forecast_chart(&state.fields),

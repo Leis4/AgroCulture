@@ -1,0 +1,67 @@
+{
+  "samples_in_model": 168,
+  "vocab_size": 216,
+  "holdout_total": 34,
+  "correct": 30,
+  "accuracy_percent": 88.24,
+  "per_class": {
+    "task": {
+      "correct": 4,
+      "total": 4
+    },
+    "yield": {
+      "correct": 4,
+      "total": 4
+    },
+    "weather": {
+      "correct": 4,
+      "total": 4
+    },
+    "soil": {
+      "correct": 4,
+      "total": 4
+    },
+    "money": {
+      "correct": 3,
+      "total": 4
+    },
+    "data": {
+      "correct": 3,
+      "total": 4
+    },
+    "list": {
+      "correct": 4,
+      "total": 4
+    },
+    "unknown": {
+      "correct": 4,
+      "total": 6
+    }
+  },
+  "errors": [
+    {
+      "expected": "money",
+      "got": "unknown",
+      "query": "какая будет выручка с полей"
+    },
+    {
+      "expected": "data",
+      "got": "unknown",
+      "query": "на чем основана модель"
+    },
+    {
+      "expected": "unknown",
+      "got": "yield",
+      "query": "расскажи анекдот"
+    },
+    {
+      "expected": "unknown",
+      "got": "task",
+      "query": "напиши стих про осень"
+    }
+  ],
+  "latency_ms": {
+    "mean": 0.0191,
+    "p95": 0.0261
+  }
+}

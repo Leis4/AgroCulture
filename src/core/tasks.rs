@@ -54,8 +54,9 @@ pub fn open_tasks(state: &State) -> Vec<&Task> {
     state.tasks.iter().filter(|t| !t.done).collect()
 }
 
-pub fn tasks_for_field<'a>(state: &'a State, field_id: u64) -> Vec<&'a Task> {
-    state.tasks
+pub fn tasks_for_field(state: &State, field_id: u64) -> Vec<&Task> {
+    state
+        .tasks
         .iter()
         .filter(|t| t.field_id == Some(field_id))
         .collect()

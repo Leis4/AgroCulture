@@ -92,11 +92,20 @@ fn bench() {
 
     let t0 = Instant::now();
     for i in 0..10_000u32 {
-        let _ = ask(&state, "Запиши задачу: проверить влажность поля 2 завтра", 1_700_000_000_000 + i as u64);
+        let _ = ask(
+            &state,
+            "Запиши задачу: проверить влажность поля 2 завтра",
+            1_700_000_000_000 + i as u64,
+        );
     }
     let ask_ms = t0.elapsed().as_secs_f64() * 1000.0 / 10_000.0;
 
     println!("evaluate(2 поля): {:.4} мс/вызов (acc={:.1})", full, acc);
-    println!("ML classify:      {:.4} мс/вызов (samples={}, hits={})", ml_ms, model_samples(), count);
+    println!(
+        "ML classify:      {:.4} мс/вызов (samples={}, hits={})",
+        ml_ms,
+        model_samples(),
+        count
+    );
     println!("advisor ask:      {:.4} мс/вызов", ask_ms);
 }

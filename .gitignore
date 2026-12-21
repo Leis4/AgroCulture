@@ -2,6 +2,19 @@
 **/*.rs.bk
 *.pdb
 
+# Tauri: генерируемые схемы и собранный фронтенд
+platforms/windows/gen/
+platforms/android/.gradle/
+platforms/android/build/
+platforms/android/app/build/
+platforms/android/local.properties
+dist/
+docs/design-reference/current/
+
+# Python
+__pycache__/
+*.pyc
+
 # IDE / OS
 .idea/
 .vscode/

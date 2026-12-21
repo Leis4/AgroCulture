@@ -94,7 +94,9 @@ fn number_tokens(s: &str) -> Vec<NumToken> {
     while i < bytes.len() {
         if bytes[i].is_ascii_digit() {
             let start = i;
-            while i < bytes.len() && (bytes[i].is_ascii_digit() || bytes[i] == b'.' || bytes[i] == b',') {
+            while i < bytes.len()
+                && (bytes[i].is_ascii_digit() || bytes[i] == b'.' || bytes[i] == b',')
+            {
                 i += 1;
             }
             let raw: String = s[start..i].chars().filter(|c| *c != '%').collect();
@@ -137,7 +139,8 @@ fn number_after_keyword(lower: &str, keyword: &str) -> Option<f64> {
 fn percent_value(lower: &str) -> Option<f64> {
     for t in number_tokens(lower) {
         let tail = lower[t.end..].trim_start();
-        if tail.starts_with('%') || tail.starts_with("процент") || tail.starts_with("проц") {
+        if tail.starts_with('%') || tail.starts_with("процент") || tail.starts_with("проц")
+        {
             return Some(t.value);
         }
     }
@@ -163,12 +166,14 @@ pub fn find_field(state: &State, lower: &str) -> Option<usize> {
         .filter(|w| !w.is_empty())
         .collect();
     for (i, w) in words.iter().enumerate() {
-        if w.starts_with("пол") && (w.starts_with("поле") || w.starts_with("поля") || w.starts_with("полю") || w.starts_with("полем") || w.starts_with("поля")) {
-            if i + 1 < words.len() {
-                if let Ok(n) = words[i + 1].trim_start_matches('№').parse::<u64>() {
-                    if let Some(pos) = state.fields.iter().position(|f| f.id == n) {
-                        return Some(pos);
-                    }
+        if ["поле", "поля", "полю", "полем"]
+            .iter()
+            .any(|p| w.starts_with(p))
+            && i + 1 < words.len()
+        {
+            if let Ok(n) = words[i + 1].trim_start_matches('№').parse::<u64>() {
+                if let Some(pos) = state.fields.iter().position(|f| f.id == n) {
+                    return Some(pos);
                 }
             }
         }
@@ -193,15 +198,32 @@ pub fn find_field(state: &State, lower: &str) -> Option<usize> {
 
 fn strip_task_prefix(original: &str) -> Option<String> {
     const COMMANDS: [&str; 8] = [
-        "запиши", "добавь", "создай", "поставь", "запланируй", "напомни", "записать", "добавить",
+        "запиши",
+        "добавь",
+        "создай",
+        "поставь",
+        "запланируй",
+        "напомни",
+        "записать",
+        "добавить",
     ];
     const FILLERS: [&str; 8] = [
-        "мне", "задачу", "дело", "работу", "напоминание", "пожалуйста", "новую", "новое",
+        "мне",
+        "задачу",
+        "дело",
+        "работу",
+        "напоминание",
+        "пожалуйста",
+        "новую",
+        "новое",
     ];
     let trimmed = original.trim();
     let mut words = trimmed.split_whitespace();
     let first = words.next()?;
-    let first_clean = first.to_lowercase().trim_matches(|c: char| !c.is_alphabetic()).to_string();
+    let first_clean = first
+        .to_lowercase()
+        .trim_matches(|c: char| !c.is_alphabetic())
+        .to_string();
     if !COMMANDS.contains(&first_clean.as_str()) {
         return None;
     }
@@ -209,7 +231,8 @@ fn strip_task_prefix(original: &str) -> Option<String> {
     let mut rest_start = search_from;
     for word in words {
         let low = word.to_lowercase();
-        let bare = low.trim_matches(|c: char| c == ':' || c == '—' || c == '-' || c == ',' || c == '.');
+        let bare =
+            low.trim_matches(|c: char| c == ':' || c == '—' || c == '-' || c == ',' || c == '.');
         let is_filler = bare.is_empty()
             || FILLERS.contains(&bare)
             || matches!(bare, "в" | "список" | "дела" | "работу" | "задачи");
@@ -230,7 +253,9 @@ fn strip_task_prefix(original: &str) -> Option<String> {
     }
     let rest = trimmed[rest_start..]
         .trim()
-        .trim_start_matches(|c: char| c == ':' || c == '—' || c == '-' || c == ',' || c.is_whitespace())
+        .trim_start_matches(|c: char| {
+            c == ':' || c == '—' || c == '-' || c == ',' || c.is_whitespace()
+        })
         .trim();
     if rest.is_empty() {
         None
@@ -290,7 +315,13 @@ fn parse_due_and_priority(
                         .take_while(|c| c.is_alphabetic())
                         .map(|c| c.len_utf8())
                         .sum();
-                    remove_spans.push((pos, pos + "через".len() + tok.end + (tail[tok.end..].len() - after_num.len()) + unit_len));
+                    remove_spans.push((
+                        pos,
+                        pos + "через".len()
+                            + tok.end
+                            + (tail[tok.end..].len() - after_num.len())
+                            + unit_len,
+                    ));
                 }
             }
         }
@@ -309,12 +340,18 @@ fn parse_due_and_priority(
                     let day = parts[0].parse::<u32>().ok();
                     let month = parts[1].parse::<u32>().ok();
                     let year = if parts.len() == 3 {
-                        parts[2].parse::<i64>().ok().map(|y| if y < 100 { 2000 + y } else { y })
+                        parts[2]
+                            .parse::<i64>()
+                            .ok()
+                            .map(|y| if y < 100 { 2000 + y } else { y })
                     } else {
                         Some(season)
                     };
                     if let (Some(d), Some(m), Some(y)) = (day, month, year) {
-                        if (1..=31).contains(&d) && (1..=12).contains(&m) && (2000..=2100).contains(&y) {
+                        if (1..=31).contains(&d)
+                            && (1..=12).contains(&m)
+                            && (2000..=2100).contains(&y)
+                        {
                             due = Some(format!("{:04}-{:02}-{:02}", y, m, d));
                             remove_spans.push((start, start + tok.len()));
                             break;
@@ -326,7 +363,7 @@ fn parse_due_and_priority(
     }
 
     // Удаляем найденные фрагменты срока/приоритета из текста задачи (с конца).
-    remove_spans.sort_by(|a, b| b.0.cmp(&a.0));
+    remove_spans.sort_by_key(|s| std::cmp::Reverse(s.0));
     for (start, end) in remove_spans {
         if end <= text.len() && text.is_char_boundary(start) && text.is_char_boundary(end) {
             text.replace_range(start..end, " ");
@@ -480,10 +517,26 @@ fn area_change_answer(state: &State, lower: &str) -> Option<String> {
 }
 
 fn weather_change_answer(state: &State, lower: &str) -> Option<String> {
-    if !contains_any(lower, &["осад", "погод", "засух", "дожд", "коэффициент погод"]) {
+    if !contains_any(
+        lower,
+        &["осад", "погод", "засух", "дожд", "коэффициент погод"],
+    ) {
         return None;
     }
-    if !contains_any(lower, &["уменьш", "сниз", "увелич", "меньше", "больше", "рост", "при", "что будет", "что произойд"]) {
+    if !contains_any(
+        lower,
+        &[
+            "уменьш",
+            "сниз",
+            "увелич",
+            "меньше",
+            "больше",
+            "рост",
+            "при",
+            "что будет",
+            "что произойд",
+        ],
+    ) {
         return None;
     }
     let pct = percent_value(lower).unwrap_or(10.0).min(100.0);
@@ -607,7 +660,10 @@ fn fields_list_answer(state: &State) -> String {
         );
         if !y.missing.is_empty() {
             let names: Vec<&str> = y.missing.iter().map(|k| factor_label(k)).collect();
-            line.push_str(&format!(" Нет данных: {} (принято 1,00).", names.join(", ")));
+            line.push_str(&format!(
+                " Нет данных: {} (принято 1,00).",
+                names.join(", ")
+            ));
         }
         lines.push(line);
     }
@@ -631,7 +687,11 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
     // 1. Явная команда создать задачу.
     if let Some(raw_rest) = strip_task_prefix(q) {
         let (text, due, priority) = parse_due_and_priority(&raw_rest, &today, state.season);
-        let final_text = if text.is_empty() { raw_rest.clone() } else { text };
+        let final_text = if text.is_empty() {
+            raw_rest.clone()
+        } else {
+            text
+        };
         let field_id = find_field(state, &final_text.to_lowercase().replace('ё', "е"))
             .map(|i| state.fields[i].id);
         let task = Task {
@@ -653,7 +713,11 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
         if let Some(p) = &priority {
             a.push_str(&format!(
                 " (приоритет: {})",
-                if p == "high" { "высокий" } else { "низкий" }
+                if p == "high" {
+                    "высокий"
+                } else {
+                    "низкий"
+                }
             ));
         }
         if let Some(fid) = field_id {
@@ -674,7 +738,9 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
     }
     if answer.is_none()
         && (contains_any(&lower, &["почему", "объясни", "откуда"])
-            || (contains_any(&lower, &["прогноз", "урожайност", "сбор"]) && find_field(state, &lower).is_some() && !contains_any(&lower, &["сколько", "какой", "какова", "каков"])))
+            || (contains_any(&lower, &["прогноз", "урожайност", "сбор"])
+                && find_field(state, &lower).is_some()
+                && !contains_any(&lower, &["сколько", "какой", "какова", "каков"])))
     {
         if let Some(i) = find_field(state, &lower) {
             intent = "explain".into();
@@ -702,17 +768,46 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
             answer = Some(a);
         }
     }
-    if answer.is_none() && contains_any(&lower, &["риск", "проблем", "ограничен", "слаб", "что проверить", "фактор риска"]) {
+    if answer.is_none()
+        && contains_any(
+            &lower,
+            &[
+                "риск",
+                "проблем",
+                "ограничен",
+                "слаб",
+                "что проверить",
+                "фактор риска",
+            ],
+        )
+    {
         intent = "risks".into();
         tool = "analytics.risks".into();
         answer = Some(risk_answer(state));
     }
-    if answer.is_none() && contains_any(&lower, &["сравни", "сравнен", "разниц между пол", "какое поле"]) {
+    if answer.is_none()
+        && contains_any(
+            &lower,
+            &["сравни", "сравнен", "разниц между пол", "какое поле"],
+        )
+    {
         intent = "compare".into();
         tool = "analytics.compare".into();
         answer = Some(compare_answer(state));
     }
-    if answer.is_none() && contains_any(&lower, &["опиши пол", "расскажи о пол", "какие поля", "список пол", "покажи поля", "данные по пол"]) {
+    if answer.is_none()
+        && contains_any(
+            &lower,
+            &[
+                "опиши пол",
+                "расскажи о пол",
+                "какие поля",
+                "список пол",
+                "покажи поля",
+                "данные по пол",
+            ],
+        )
+    {
         intent = "fields".into();
         tool = "fields.summary".into();
         answer = Some(fields_list_answer(state));
@@ -722,7 +817,14 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
     if answer.is_none() {
         let cls = classify(q);
         intent = cls.intent.clone();
-        tool = format!("advisor.{}", if intent == "unknown" { "fallback" } else { intent.as_str() });
+        tool = format!(
+            "advisor.{}",
+            if intent == "unknown" {
+                "fallback"
+            } else {
+                intent.as_str()
+            }
+        );
         if intent == "task" {
             answer = Some("Уточните действие: «Запиши задачу: проверить поле 1».".into());
         } else if intent == "list" {
@@ -766,7 +868,10 @@ pub fn model_ready() -> bool {
 
 /// Суммарная урожайность (используется в тестах).
 pub fn total_yield(fields: &[Field]) -> f64 {
-    fields.iter().map(|f| yield_per_hectare(f, BASE) * f.area.max(0.0)).sum()
+    fields
+        .iter()
+        .map(|f| yield_per_hectare(f, BASE) * f.area.max(0.0))
+        .sum()
 }
 
 /// Факторы, доступные советнику (для документации).

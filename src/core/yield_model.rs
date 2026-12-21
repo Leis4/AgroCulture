@@ -44,7 +44,11 @@ fn effective(v: Option<f64>) -> f64 {
 
 /// Урожайность поля при сценарии `scenario` (0.8 / 1.0 / 1.15).
 pub fn yield_per_hectare(f: &Field, scenario: f64) -> f64 {
-    let base = if f.base.is_finite() { f.base.max(0.0) } else { 0.0 };
+    let base = if f.base.is_finite() {
+        f.base.max(0.0)
+    } else {
+        0.0
+    };
     let mut y = base;
     for k in FACTORS {
         y *= effective(coefficient(f, k));
@@ -54,7 +58,11 @@ pub fn yield_per_hectare(f: &Field, scenario: f64) -> f64 {
 
 /// Валовой сбор поля: урожайность × неотрицательная площадь.
 pub fn field_volume(f: &Field, scenario: f64) -> f64 {
-    let area = if f.area.is_finite() { f.area.max(0.0) } else { 0.0 };
+    let area = if f.area.is_finite() {
+        f.area.max(0.0)
+    } else {
+        0.0
+    };
     yield_per_hectare(f, scenario) * area
 }
 
