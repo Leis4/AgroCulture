@@ -21,6 +21,20 @@
       "visible": 2,
       "text": ""
     },
+    "highlight": {
+      "marks": 4,
+      "markText": [
+        "NDVI",
+        "NDVI",
+        "NDVI",
+        "NDVI"
+      ],
+      "visibleUserText": [
+        "Что показывает NDVI?"
+      ],
+      "fullText": 556
+    },
+    "highlight_cleared": 0,
     "keeps_focus_while_typing": {
       "tag": "INPUT",
       "id": "chatSearch"

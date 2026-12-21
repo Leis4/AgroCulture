@@ -7,7 +7,7 @@
   "pr": 2,
   "phase": "overnight-ultimate-lab",
   "started_local": "2026-12-22T00:00:00+03:00",
-  "updated_local": "2026-12-22T01:47:02+03:00",
+  "updated_local": "2026-12-22T01:50:47+03:00",
   "status": "continuous_improvement_cycle",
   "completed": [
     "baseline hashes recorded",
@@ -29,7 +29,8 @@
     "yield_model unit tests: 4000-case calc_field vs field_volume bit parity + full-field test (lib 9 passed)",
     "advisor chat TXT export + chat_export_check.py PASS",
     "reports fields CSV export with BOM/escaping + fields_export_check.py PASS",
-    "fix: unique monotonic task IDs for same-ms additions + task_ids_check.py PASS"
+    "fix: unique monotonic task IDs for same-ms additions + task_ids_check.py PASS",
+    "chat search highlight with safe markChatText + extended chat_search_check PASS"
   ],
   "next_steps": [
     "name winner for Hackathon; device validation of APK; production signing keys; historical calibration when dataset available"

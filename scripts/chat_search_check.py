@@ -58,6 +58,29 @@ def main() -> int:
             checks[f"query::{q or '(empty)'}"] = c
             if c["total"] != 2 or c["visible"] != expected_visible or c["text"] != expected_text:
                 errors.append(f"filter failed for {q!r}: {c}")
+        # Подсветка найденных фрагментов в видимых сообщениях и её снятие.
+        page.locator("#chatSearch").fill("NDVI")
+        page.wait_for_timeout(30)
+        hl = page.evaluate("""() => {
+          const pairs = [...document.querySelectorAll('#chatlog .chatpair')];
+          const visible = pairs.filter(p => !p.hidden);
+          return {marks: document.querySelectorAll('#chatlog mark').length,
+                  markText: [...document.querySelectorAll('#chatlog mark')].map(m => m.textContent),
+                  visibleUserText: visible.map(p => p.querySelector('.message.user').textContent.trim()),
+                  fullText: visible.map(p => p.querySelectorAll('.message')[1].textContent).join(' ').length};
+        }""")
+        checks["highlight"] = hl
+        if hl["marks"] < 2 or any(t.lower() != "ndvi" for t in hl["markText"]):
+            errors.append(f"highlight missing/wrong: {hl}")
+        page.locator("#chatSearch").fill("")
+        page.wait_for_timeout(30)
+        cleared_marks = page.evaluate("() => document.querySelectorAll('#chatlog mark').length")
+        checks["highlight_cleared"] = cleared_marks
+        if cleared_marks != 0:
+            errors.append(f"mark remained after clearing query: {cleared_marks}")
+        restored = page.evaluate("() => [...document.querySelectorAll('#chatlog .chatpair .message.user')].map(e => e.textContent.trim())")
+        if restored != ["Что показывает NDVI?", "Какая кислотность почвы оптимальна?"]:
+            errors.append(f"text not restored after clear: {restored}")
         # Ввод с клавиатуры не должен терять фокус (нет перерисовки DOM).
         page.locator("#chatSearch").fill("")
         page.locator("#chatSearch").press_sequentially("NDVI", delay=5)
