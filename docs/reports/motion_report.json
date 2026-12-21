@@ -1,0 +1,365 @@
+{
+  "engine": "CSS keyframes + rAF counters (transform/opacity only)",
+  "checks": {
+    "desktop": {
+      "pages": [
+        {
+          "page": "home",
+          "animated_cards": 8,
+          "animations_started": 9,
+          "counter_values": [
+            "156т",
+            "0,78 т/га",
+            "41га"
+          ],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Управление урожаем по даннымМоё хозяйство"
+        },
+        {
+          "page": "fields",
+          "animated_cards": 6,
+          "animations_started": 6,
+          "counter_values": [
+            "270т",
+            "1,35 т/га",
+            "71га"
+          ],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Поля и расчёт"
+        },
+        {
+          "page": "analytics",
+          "animated_cards": 8,
+          "animations_started": 8,
+          "counter_values": [
+            "194т",
+            "0,95 т/га",
+            "50га"
+          ],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Аналитика"
+        },
+        {
+          "page": "scenarios",
+          "animated_cards": 7,
+          "animations_started": 7,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Сценарии сезона"
+        },
+        {
+          "page": "tasks",
+          "animated_cards": 2,
+          "animations_started": 2,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Задачи на неделю"
+        },
+        {
+          "page": "drones",
+          "animated_cards": 3,
+          "animations_started": 3,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Дроны и состояние полей"
+        },
+        {
+          "page": "reports",
+          "animated_cards": 5,
+          "animations_started": 5,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Отчёты"
+        },
+        {
+          "page": "formulas",
+          "animated_cards": 5,
+          "animations_started": 5,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Формулы и источники"
+        },
+        {
+          "page": "assistant",
+          "animated_cards": 2,
+          "animations_started": 2,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "ИИ-советник"
+        },
+        {
+          "page": "settings",
+          "animated_cards": 4,
+          "animations_started": 4,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Настройки"
+        },
+        {
+          "page": "more",
+          "animated_cards": 2,
+          "animations_started": 2,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Ещё"
+        }
+      ],
+      "errors": [],
+      "modal_animation": "mPop",
+      "toast_animation": "mToast",
+      "js_errors": []
+    },
+    "mobile": {
+      "pages": [
+        {
+          "page": "home",
+          "animated_cards": 8,
+          "animations_started": 7,
+          "counter_values": [
+            "143т",
+            "0,71 т/га",
+            "38га"
+          ],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Управление урожаем по даннымМоё хозяйство"
+        },
+        {
+          "page": "fields",
+          "animated_cards": 6,
+          "animations_started": 6,
+          "counter_values": [
+            "104т",
+            "0,52 т/га",
+            "27га"
+          ],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Поля и расчёт"
+        },
+        {
+          "page": "analytics",
+          "animated_cards": 8,
+          "animations_started": 8,
+          "counter_values": [
+            "136т",
+            "0,68 т/га",
+            "36га"
+          ],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Аналитика"
+        },
+        {
+          "page": "scenarios",
+          "animated_cards": 7,
+          "animations_started": 7,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Сценарии сезона"
+        },
+        {
+          "page": "tasks",
+          "animated_cards": 2,
+          "animations_started": 2,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Задачи на неделю"
+        },
+        {
+          "page": "drones",
+          "animated_cards": 3,
+          "animations_started": 3,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Дроны и состояние полей"
+        },
+        {
+          "page": "reports",
+          "animated_cards": 5,
+          "animations_started": 5,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Отчёты"
+        },
+        {
+          "page": "formulas",
+          "animated_cards": 5,
+          "animations_started": 5,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Формулы и источники"
+        },
+        {
+          "page": "assistant",
+          "animated_cards": 2,
+          "animations_started": 2,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "ИИ-советник"
+        },
+        {
+          "page": "settings",
+          "animated_cards": 4,
+          "animations_started": 4,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Настройки"
+        },
+        {
+          "page": "more",
+          "animated_cards": 2,
+          "animations_started": 2,
+          "counter_values": [],
+          "running_after_820ms": 0,
+          "unfinished_cards": 0,
+          "overflow_px": 0,
+          "heading": "Ещё"
+        }
+      ],
+      "errors": [],
+      "modal_animation": "mPop",
+      "toast_animation": "mToast",
+      "js_errors": []
+    },
+    "reduced_motion": {
+      "pages": [
+        {
+          "page": "home",
+          "animations": 0,
+          "cards": 8,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "fields",
+          "animations": 0,
+          "cards": 5,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "analytics",
+          "animations": 0,
+          "cards": 7,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "scenarios",
+          "animations": 0,
+          "cards": 6,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "tasks",
+          "animations": 0,
+          "cards": 1,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "drones",
+          "animations": 0,
+          "cards": 2,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "reports",
+          "animations": 0,
+          "cards": 4,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "formulas",
+          "animations": 0,
+          "cards": 4,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "assistant",
+          "animations": 0,
+          "cards": 1,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "settings",
+          "animations": 0,
+          "cards": 3,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        },
+        {
+          "page": "more",
+          "animations": 0,
+          "cards": 1,
+          "cards_with_motion_class": 0,
+          "bad_transitions": 0
+        }
+      ],
+      "errors": [],
+      "modal_animation": "none",
+      "overlay_animation": "none",
+      "js_errors": []
+    },
+    "counter_animation": {
+      "early": [
+        "151т",
+        "0,75 т/га",
+        "40га"
+      ],
+      "final": [
+        "760 т",
+        "3,80 т/га",
+        "200 га"
+      ],
+      "changed": true
+    }
+  },
+  "result": "PASS",
+  "failures": []
+}

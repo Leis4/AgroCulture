@@ -49,12 +49,26 @@ pub fn yield_per_hectare(f: &Field, scenario: f64) -> f64 {
     } else {
         0.0
     };
-    let mut y = base;
+    let mut y = base.min(MAX_YIELD);
     for k in FACTORS {
         y *= effective(coefficient(f, k));
+        // Защита от переполнения при экстремальных (в т.ч. ошибочных) входах:
+        // модель остаётся конечной, а валидация отдельно предупреждает о них.
+        if !y.is_finite() || y > MAX_YIELD {
+            y = MAX_YIELD;
+        }
     }
-    y * scenario
+    let y = y * scenario;
+    if !y.is_finite() {
+        MAX_YIELD
+    } else {
+        y.clamp(0.0, MAX_YIELD)
+    }
 }
+
+/// Технический потолок урожайности/сбора для защиты от переполнения f64
+/// (т/га и т). Реальные агрономические значения на порядки ниже.
+pub const MAX_YIELD: f64 = 1.0e12;
 
 /// Валовой сбор поля: урожайность × неотрицательная площадь.
 pub fn field_volume(f: &Field, scenario: f64) -> f64 {
@@ -63,7 +77,12 @@ pub fn field_volume(f: &Field, scenario: f64) -> f64 {
     } else {
         0.0
     };
-    yield_per_hectare(f, scenario) * area
+    let volume = yield_per_hectare(f, scenario) * area;
+    if volume.is_finite() {
+        volume.clamp(0.0, MAX_YIELD)
+    } else {
+        MAX_YIELD
+    }
 }
 
 /// Список факторов с отсутствующими данными (в каноническом порядке).

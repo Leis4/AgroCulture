@@ -1,92 +1,153 @@
 # AgroCalculator — Fiduce Agro
 
-Офлайн-приложение для прогнозирования урожайности и агрорасчётов: вычислительное ядро на Rust, интерфейс Fiduce Agro (ПК + мобилка), локальный ML-советник, задачи и отчёты. Основной результат этапа — автономное Windows-приложение `FiduceAgro.exe` (Tauri 2 + WebView2) на том же Rust-ядре, которое готово к последующей Android-сборке.
+Полностью офлайн-приложение для прогнозирования урожайности и агрорасчётов:
+вычислительное ядро на Rust, интерфейс Fiduce Agro (ПК + мобильная раскладка),
+локальный ML-советник, задачи, отчёты и визуализация. Продукт поставляется как
+автономное Windows-приложение `FiduceAgro.exe` (Tauri 2 + WebView2) и Android APK
+(ARM64) на том же Rust-ядре.
 
 ## Структура
 
 ```
 src/
-  core/       Участник 1: Rust-ядро — урожайность, экономика, аналитика, 3 проверки,
-              ML-советник (Naive Bayes), задачи, отчёты, валидация, атомарное хранение
-  ui/         Участник 2: bridge.js — мост интерфейса Fiduce Agro к Rust-ядру
-  lib.rs      публичный API ядра (evaluate, ask, State, Storage)
-  main.rs     CLI agro-cli: check / evaluate / ask / bench
+  core/       Rust-ядро: урожайность, экономика, аналитика, 3 обязательные проверки,
+              ML-советник (hashed logistic regression v2), задачи, отчёты, валидация,
+              атомарное JSON-хранилище с резервной копией и восстановлением
+  ui/bridge.js  мост window.AgroNative → Tauri invoke (только desktop)
+  main.rs     CLI (evaluate / ask / bench / check ...)
+fiduce-agro/
+  app.html    исходный HTML/CSS/JS интерфейса (мобильный + desktop)
+  pack.py     сборка FiduceAgro.html и синхронизация android-standard
+  model.json  обученная модель советника (130 КБ)
+  FiduceAgro.html / android-standard/  обновлённый прототип без native-моста
+  parameters.csv, checks.csv           параметры и проверки с источниками
+  android-standard/                    исходный WebView-проект (референс)
 platforms/
-  windows/    Windows-приложение Tauri 2 + WebView2 (FiduceAgro.exe)
-  README.md   архитектура, сборка EXE, нативный E2E-тест, путь к Android
-fiduce-agro/  рабочий прототип 0.2 и референс дизайна: app.html, изображения,
-              model.json, автономный FiduceAgro.html, android-standard, FiduceAgro.apk
-ml/           датасет намерений (168 примеров), обучение, отдельный holdout (34) и отчёт
-scripts/      build_desktop_ui.py, visual_regression.py, e2e_native.py
-tests/        контрактные тесты ядра (35 тестов)
-docs/         Участник 3: материалы и эталонные скриншоты дизайна в docs/design-reference
+  windows/    Tauri 2 приложение (Windows + мобильная точка входа Tauri Android)
+  windows/gen/android/  генерируемый Tauri Android-проект (в .gitignore)
+dist/
+  desktop/index.html   собранный HTML для Tauri
+  windows/FiduceAgro.exe, android/FiduceAgro.apk  итоговые сборки
+ml/
+  datasets/   учебная выборка 1920 фраз (8 классов)
+  training/   генерация датасета и обучение
+  evaluation/ holdout 120 фраз, независимая оценка, сравнение моделей, аудит
+scripts/      проверки, бенчмарки, сборка Windows/Android
+docs/
+  design-reference/   утверждённый референс и baseline (pixel-identical)
+  reports/            отчёты о качестве, производительности, безопасности, ML
+tests/        интеграционные и контрактные тесты ядра
+examples/     bench_core (бенчмарк ядра), fuzz_core (фаззинг)
 ```
 
-## Проверка
+## Возможности
 
-```bash
-cargo test                              # 35 тестов ядра
-cargo clippy --all-targets -- -D warnings
-python ml/evaluation/evaluate_advisor.py  # точность ML-советника на holdout
-python scripts/visual_regression.py       # сохранение дизайна (нужен Chromium/Playwright)
-```
+- Расчёт урожайности: `Y = max(0, Y_base) × K_soil × K_weather × K_seed × K_agro × K_scenario`,
+  сбор `Q = Y × S`, экономика (выручка, затраты, прибыль, рентабельность).
+- Демо-хозяйство: 2 поля, 200 га, 760 т; сценарии 0,80 / 1,00 / 1,15.
+- Три проверки ТЗ (два участка, удвоение площади, пропуск фактора) — в UI и в ядре.
+- ML-советник v2: классификация намерения по 96,67% на holdout (120 фраз), числа считает ядро.
+- Motion-движок: появление карточек, счётчики, модалки/тосты, `prefers-reduced-motion`,
+  завершение анимаций без «зависших» состояний.
+- Масштабирование: 2 / 100 / 1 000 / 10 000 полей без деградации DOM (пагинация/лимит строк).
+- Надёжность: атомарная запись, `.bak`-резерв и восстановление при повреждении файла,
+  лимит импорта 1 МиБ, fuzz 15 500 кейсов без падений.
+- Безопасность: офлайн, CSP, минимальные capabilities, только окно `main`, нет `eval`/сетевых
+  API, Android-манифест без `INTERNET`, советы `cargo audit` чистые.
+- Дизайн: рендер текущей сборки пиксельно совпадает с оригинальным утверждённым
+  референсом (`ade8c3a:fiduce-agro/FiduceAgro.html`) на 1440×1000 и 390×844.
 
-Фактические результаты на текущей машине (21.12.2026):
+## Быстрый запуск
 
-- `cargo test`: 35 passed, 0 failed; `clippy -D warnings`: без предупреждений.
-- ML-советник: 30 из 34 на отдельном holdout = 88,24 %; средняя задержка классификации 0,019 мс.
-- Визуальная регрессия: скриншоты `desktop-1440x1000` и `mobile-390x844` пиксельно совпадают с эталоном (`docs/design-reference/baseline`), JS-ошибок и горизонтального переполнения нет.
-- `agro-cli bench` (release): `evaluate` для 2 полей — 0,052 мс/вызов, ML-классификация — 0,006 мс, `ask` — 0,007 мс.
-- Windows EXE (release): 2,86 МБ; нативный E2E-тест через WebView2 CDP пройден (загрузка, сохранение, советник, импорт, сброс, редактирование формы, перезагрузка без потери данных, 0 JS-ошибок).
-
-## Запуск CLI
-
-Нужен установленный Rust (https://rustup.rs).
-
-```bash
-cargo run --release                    # контрольная строка
-cargo run --release -- check           # три обязательные проверки
-cargo run --release -- evaluate        # JSON производного результата
-cargo run --release -- ask "сколько прибыли у первого поля?"
-cargo run --release -- bench           # микро-замеры ядра
-```
-
-## Windows-приложение Fiduce Agro
+Windows (release, Tauri):
 
 ```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
+# результат: dist\windows\FiduceAgro.exe
+```
+
+Или вручную:
+
+```powershell
+python fiduce-agro\pack.py
 python scripts\build_desktop_ui.py
 cargo build --manifest-path platforms\windows\Cargo.toml --release
 ```
 
-Результат — `platforms\windows\target\release\FiduceAgro.exe` (около 3 МБ). Установка Python, Rust, Node.js или .NET не требуется; нужен только WebView2 Runtime, встроенный в Windows 10/11. Интерфейс, шрифтовая графика, ML-модель и все ресурсы встроены в EXE, сеть не используется. Данные хранятся в `%APPDATA%\ru.rgau.fiduceagro\state.json` атомарно, с резервной копией `.bak`.
+CLI ядра:
 
-Подробности: [platforms/README.md](platforms/README.md). Нативный E2E-тест: `scripts/e2e_native.py` (инструкция в том же файле).
-
-## Интерфейс и сохранение дизайна
-
-- В браузере (и в мобильном прототипе) `fiduce-agro/app.html` работает на встроенном JS-резерве; в desktop-сборке `scripts/build_desktop_ui.py` подключает `src/ui/bridge.js`, и интерфейс получает готовые расчёты из Rust (`window.AgroNative`).
-- Внешний вид, разметка, стили и графики не менялись: эталонные снимки и метрики лежат в `docs/design-reference/baseline`, текущие — в `current`, расхождение проверяет `scripts/visual_regression.py`.
-- Формулы и интерфейс не дублируют друг друга: в native-режиме `calc()` берёт урожайность сценариев из `derived`, который вернул Rust.
-
-## Android и мобильный прототип
-
-- Быстрый запуск на ПК без сборки: открыть `fiduce-agro/FiduceAgro.html` или запустить `fiduce-agro/FiduceAgro.exe` (исходный HTML-загрузчик).
-- Android-прототип: `fiduce-agro/FiduceAgro.apk` и стандартный проект `fiduce-agro/android-standard` (WebView + встроенный HTML, без Rust-ядра).
-- Rust-ядро не зависит от ОС; порядок сборки APK на его основе (JNI-обёртка, `cargo-ndk`, реализация `AgroNative` в Kotlin) описан в [platforms/README.md](platforms/README.md).
-
-Подробности прототипа, формулы и сборку: [`fiduce-agro/README_RU.md`](fiduce-agro/README_RU.md).
-
-## Контрольный пример
-
-Запуск `cargo run --release` без аргументов выводит:
-
-```
-AgroCalculator: общая точка входа
+```powershell
+cargo run --release -- evaluate
+cargo run --release -- ask "сколько прибыли у первого поля?"
+cargo run --release -- bench
 ```
 
-## Как работать
+Android (ARM64 release, подписанный APK):
+
+```powershell
+$env:FIDUCE_KEYSTORE = "E:\path\fiduce.keystore"
+$env:FIDUCE_KEY_ALIAS = "fiduce"
+$env:FIDUCE_KEYSTORE_PASSWORD = "..."
+$env:FIDUCE_KEY_PASSWORD = "..."
+powershell -ExecutionPolicy Bypass -File scripts\build_android.ps1
+# результат: dist\android\FiduceAgro.apk и fiduce-agro\FiduceAgro.apk
+```
+
+Скрипт использует `E:\KARDON_WORK\tools\android` и Tauri CLI по умолчанию;
+пути переопределяются переменными `ANDROID_TOOLS_DIR`, `TAURI_CLI`, `CARGO_TARGET_DIR`.
+Если папка `platforms/windows/gen/android` отсутствует, сначала выполните
+`tauri android init` в `platforms/windows` (нужны JDK 17, Android SDK/NDK, Rust targets
+`aarch64-linux-android` и, для эмулятора, `x86_64-linux-android`).
+
+## Проверки и отчёты
+
+| Команда | Что проверяет | Отчёт |
+|---|---|---|
+| `cargo test --release` | 13 контрактных + 35 модульных тестов | — |
+| `cargo test --test production_quality` | 13 тестов качества/устойчивости/хранилища | — |
+| `cargo run --release --example bench_core` | скорость ядра, 2–10 000 полей | `docs/reports/perf_core.json` |
+| `cargo run --release --example fuzz_core` | 15 500 фаззинг-кейсов | `docs/reports/fuzz_report.json` |
+| `python scripts/scientific_validation.py` | независимый расчёт, чувствительность, источники | `docs/reports/scientific_validation.json` |
+| `python ml/evaluation/evaluate_advisor.py` | независимая оценка ML v2 | `ml/evaluation/latest_report.json` |
+| `python ml/evaluation/audit_model.py` | аудит утечки и чистого holdout | `ml/evaluation/data_audit.json` |
+| `python ml/evaluation/compare_models.py` | сравнение 3 кандидатов | `ml/evaluation/model_comparison.json` |
+| `python scripts/visual_regression.py` | пиксельная регрессия по baseline | `docs/reports/screenshots_report.json` |
+| `python scripts/reference_check.py` | текущий UI ↔ оригинальный референс | `docs/reports/reference_check.json` |
+| `python scripts/motion_check.py` | motion/reduced-motion/счётчики | `docs/reports/motion_report.json` |
+| `python scripts/capture_screens.py` | 11 страниц desktop/mobile, JS-ошибки, советник | `docs/reports/screenshots_report.json` |
+| `python scripts/perf_ui.py` | UI-бенчмарк 2–10 000 полей | `docs/reports/perf_ui.json` |
+| `python scripts/security_check.py` | CSP, capabilities, XSS, fuzz, cargo audit | `docs/reports/security_report.json` |
+| `python scripts/e2e_native.py 9333` | нативный E2E через CDP debug-сборки | — |
+
+Итоговые документы:
+
+- `docs/reports/FINAL_REPORT.md` — сводный отчёт;
+- `docs/reports/SCIENTIFIC_VALIDATION.md` — научно-обоснованный отчёт;
+- `docs/reports/ML_QUALITY.md` — качество и сравнение ML;
+- `docs/reports/PERFORMANCE.md` — производительность и потребление ресурсов;
+- `docs/reports/STABILITY_SECURITY.md` — устойчивость, безопасность, ограничения.
+
+## Данные и ограничения
+
+- Коэффициенты 0,70–1,15 — учебные экспертные допущения (не калиброваны по полевым опытам).
+- Цены, издержки, площади и базовые урожайности демо-полей — учебные значения;
+  региональная статистика (пшеница 6,49 т/га, подсолнечник 1,93 т/га) приведена
+  отдельно в `fiduce-agro/parameters.csv` со ссылками на источники.
+- NDVI вводится вручную и не участвует в расчёте урожайности; БПЛА/спутники не подключены.
+- ML-выборка синтетическая/шаблонная; метрика 96,67% характеризует её, а не произвольные
+  реальные запросы. Советник не является генеративной языковой моделью.
+- Приложение не содержит сетевых запросов и телеметрии; состояние хранится локально
+  в `app_data_dir` (Windows: `%APPDATA%\ru.rgau.fiduceagro\state.json`).
+
+## Хранилище и совместимость
+
+Формат состояния — JSON со `schema_version = 2`; миграции выполняются при загрузке.
+Запись атомарная (`tmp` + `rename`), предыдущая валидная версия сохраняется в `state.json.bak`.
+Если основной файл повреждён или удалён, данные восстанавливаются из `.bak`; повреждённая
+копия сохраняется рядом как `state.corrupt-<timestamp>.json` для диагностики.
+
+## Git-процесс
 
 1. `git pull` перед началом работы.
-2. Каждый участник меняет только свою папку (`src/core`, `src/ui`, `docs`).
-3. `src/main.rs` и `platforms/` трогаем только при стыковке.
-4. Коммит и `git push` после проверки.
+2. Ветка `feature/rust-core-desktop` для изменений; `main` — стабильная.
+3. Коммиты после прохождения проверок, затем `git push` и pull request.

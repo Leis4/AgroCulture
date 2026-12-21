@@ -15,6 +15,7 @@ r"""Нативный E2E-тест Fiduce Agro через CDP-порт отлад
 Нужен пакет `websockets` (Python 3.10+).
 """
 import json
+import pathlib
 import sys
 import time
 import urllib.request
@@ -128,7 +129,7 @@ def main():
     info = s.js("window.AgroNative.info()")
     print("info:", json.dumps(info, ensure_ascii=False))
     assert info["name"] == "Fiduce Agro" and info["version"] == "0.2.0"
-    assert info["model_samples"] > 0 and "Tauri" in info["runtime"]
+    assert info["model_samples"] >= 1900 and info.get("model_version") == 2 and "Tauri" in info["runtime"]
 
     ui = s.js(
         """(() => ({
@@ -172,16 +173,53 @@ def main():
     print("commit:", json.dumps(res, ensure_ascii=False))
     assert res["same"] and abs(res["reloadedArea"] - (res["beforeArea"] + 12.5)) < 1e-9
 
-    # Советник: ответ из Rust-ядра и добавление задачи.
+    # Советник: ответ из Rust-ядра, ML v2 (уверенность/признаки), сущности и задача.
     ask = s.js(
         """(async () => {
             const cur = await window.AgroNative.load();
             const r = await window.AgroNative.ask(cur.state, "Добавь задачу: осмотреть поле 1 завтра");
-            return { intent: r.intent, tool: r.tool, task_added: r.task_added, answer: r.answer, tasks: r.state.tasks.length, history: r.state.chat.length };
+            return { intent: r.intent, tool: r.tool, task_added: r.task_added, answer: r.answer, tasks: r.state.tasks.length,
+                     history: r.state.chat.length, classification: r.classification, entities: r.entities, clarification: r.clarification };
         })()"""
     )
     print("ask:", json.dumps(ask, ensure_ascii=False)[:600])
-    assert ask["answer"] and ask["intent"]
+    assert ask["answer"] and ask["intent"] == "task" and ask["task_added"]
+    assert ask["classification"]["confidence"] > 0.9 and ask["classification"]["top_intent"] == "task"
+    assert any(e["kind"] == "field" and e["value"] == "1" for e in ask["entities"])
+    assert any(e["kind"] == "date" for e in ask["entities"])
+
+    # Детерминированный запрос: деньги, высокая уверенность, доказательства словами.
+    answer = s.js(
+        """(async () => {
+            const cur = await window.AgroNative.load();
+            const r = await window.AgroNative.ask(cur.state, "а если засуха?");
+            const m = await window.AgroNative.ask(cur.state, "сколько прибыли у первого поля");
+            return { followup_intent: r.intent, followup_answer: r.answer, intent: m.intent,
+                     confidence: m.classification.confidence, evidence: m.classification.evidence,
+                     answer: m.answer, entities: m.entities };
+        })()"""
+    )
+    print("answer:", json.dumps(answer, ensure_ascii=False)[:700])
+    assert answer["intent"] == "money" and answer["confidence"] > 0.5
+    assert answer["evidence"] and all(e[0].startswith("w:") for e in answer["evidence"])
+    assert "выручка" in answer["answer"]
+    assert answer["followup_intent"] not in ("unknown", "")
+
+    # Управление задачей через советника (выполнить → вернуть).
+    lifecycle = s.js(
+        """(async () => {
+            const cur = await window.AgroNative.load();
+            const t = cur.state.tasks[cur.state.tasks.length - 1];
+            const done = await window.AgroNative.ask(cur.state, `выполни задачу ${t.id}`);
+            const open = await window.AgroNative.ask(done.state, `верни задачу ${t.id}`);
+            const list = await window.AgroNative.ask(open.state, "покажи задачи");
+            return { id: t.id, done_tool: done.tool, done_answer: done.answer, open_tool: open.tool,
+                     list_intent: list.intent, list_has: list.answer.includes("#" + t.id) };
+        })()"""
+    )
+    print("lifecycle:", json.dumps(lifecycle, ensure_ascii=False)[:500])
+    assert lifecycle["done_tool"] == "tasks.toggle" and "выполненной" in lifecycle["done_answer"]
+    assert lifecycle["open_tool"] == "tasks.toggle" and lifecycle["list_intent"] == "list" and lifecycle["list_has"]
 
     # Реальное редактирование формы в UI: меняем площадь и сохраняем через submit.
     ui_flow = s.js(
@@ -268,6 +306,41 @@ def main():
     )
     print("home:", home)
 
+    # Визуальный ML-бейдж в чате после вопроса через интерфейс.
+    chat = s.js(
+        """(async () => {
+            go('assistant');
+            const input = document.querySelector('.chatinput input[name=q]');
+            input.value = 'сколько прибыли у первого поля';
+            document.querySelector('.chatinput').requestSubmit();
+            for (let i = 0; i < 80 && !document.querySelector('.mlmeta'); i++) await new Promise(r => setTimeout(r, 50));
+            const badge = document.querySelector('.mlmeta')?.innerText || '';
+            return { badge, has_money: badge.includes('money'), has_v2: badge.includes('ML v2') };
+        })()"""
+    )
+    print("chat badge:", json.dumps(chat, ensure_ascii=False))
+    assert chat["has_money"] and chat["has_v2"]
+
+    # Производительность нативного моста: 100 вызовов ask/evaluate-цикла через IPC.
+    perf = s.js(
+        """(async () => {
+            const cur = await window.AgroNative.load();
+            const t0 = performance.now();
+            for (let i = 0; i < 100; i++) await window.AgroNative.ask(cur.state, 'сколько прибыли у первого поля');
+            const ask_ms = (performance.now() - t0) / 100;
+            const t1 = performance.now();
+            let change = JSON.parse(JSON.stringify(cur.state));
+            for (let i = 0; i < 100; i++) { change.fields[0].area = 120 + (i % 7); await window.AgroNative.commit(change); }
+            const commit_ms = (performance.now() - t1) / 100;
+            const t2 = performance.now();
+            await window.AgroNative.reset();
+            const reset_ms = performance.now() - t2;
+            return { ask_ms: +ask_ms.toFixed(2), commit_ms: +commit_ms.toFixed(2), reset_ms: +reset_ms.toFixed(2) };
+        })()"""
+    )
+    print("native perf (ms/op):", perf)
+    assert perf["ask_ms"] < 50 and perf["commit_ms"] < 200
+
     errs = s.errors()
     print("js errors:", len(errs))
     for e in errs[:10]:
@@ -276,6 +349,15 @@ def main():
 
     s.call("Page.captureScreenshot", format="png")  # проверяем, что кадр доступен
     s.ws.close()
+    report_path = pathlib.Path(__file__).resolve().parents[1] / "docs" / "reports" / "perf_native.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(
+        json.dumps({"runtime": info["runtime"], "model_version": info["model_version"],
+                    "model_samples": info["model_samples"], "ipc_ms_per_op": perf,
+                    "chat_badge": chat["badge"], "data_path": info["storage_path"]},
+                   ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     print("NATIVE_E2E_OK")
 
 

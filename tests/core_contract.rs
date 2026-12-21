@@ -6,7 +6,7 @@ use agro_calculator::core::checks::three_checks;
 use agro_calculator::core::economics::{farm_economics, field_economics};
 use agro_calculator::core::engine::evaluate;
 use agro_calculator::core::format::{fmt_ru, round_to};
-use agro_calculator::core::ml::{classify, model, model_samples, tokenize};
+use agro_calculator::core::ml::{classify, model, model_samples, model_version, tokenize};
 use agro_calculator::core::model::{Field, State, Task};
 use agro_calculator::core::reports::report_text;
 use agro_calculator::core::storage::{migrate, Storage};
@@ -333,9 +333,12 @@ fn report_text_contains_checks_and_totals() {
 
 #[test]
 fn model_is_embedded_and_loaded() {
-    assert!(model_samples() >= 84, "samples={}", model_samples());
-    assert!(model().vocab.len() > 50);
-    assert!(model().classes.len() >= 7);
+    assert!(model_samples() >= 1900, "samples={}", model_samples());
+    assert_eq!(model_version(), 2);
+    assert_eq!(model().dim, 2048);
+    assert_eq!(model().classes.len(), 8);
+    assert_eq!(model().idf.len(), model().dim);
+    assert_eq!(model().coef.len(), model().classes.len());
     assert_eq!(
         tokenize("Сколько УРОЖАЯ, ёлка!"),
         vec!["сколько", "урожая", "елка"]

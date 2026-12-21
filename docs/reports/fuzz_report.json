@@ -1,0 +1,42 @@
+{
+  "duplicate_task_ids": 0,
+  "elapsed_ms": 1507,
+  "empty_answers": 0,
+  "fields_mutated_by_questions": 0,
+  "non_finite_or_invalid": 0,
+  "result": "PASS",
+  "seed": "0xA6A020261212",
+  "suites": [
+    {
+      "cases": 4000,
+      "non_finite_in_json": 0,
+      "panics": 0,
+      "suite": "field_edits",
+      "validation_issues": 5829
+    },
+    {
+      "cases": 6000,
+      "empty_answers": 0,
+      "fields_mutated_by_questions": 0,
+      "panics": 0,
+      "suite": "advisor_questions"
+    },
+    {
+      "accepted": 567,
+      "cases": 4000,
+      "clean_roundtrip": true,
+      "panics": 0,
+      "rejected": 3433,
+      "suite": "import_mutations"
+    },
+    {
+      "cases": 1500,
+      "duplicate_task_ids": 0,
+      "final_tasks": 653,
+      "panics": 0,
+      "suite": "task_commands"
+    }
+  ],
+  "total_cases": 15500,
+  "total_panics": 0
+}

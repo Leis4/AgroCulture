@@ -32,6 +32,9 @@ def capture():
                 device_scale_factor=1,
                 is_mobile=mobile,
                 has_touch=mobile,
+                # Эталон фиксирует конечное состояние дизайна: анимации входа
+                # отключены системной настройкой reduced motion.
+                reduced_motion="reduce",
             )
             page = ctx.new_page()
             errors = []

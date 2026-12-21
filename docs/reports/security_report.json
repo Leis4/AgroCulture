@@ -1,0 +1,48 @@
+{
+  "static": {
+    "checks": {
+      "csp_default_self": true,
+      "csp_no_unsafe_eval": true,
+      "csp_object_none": true,
+      "csp_frame_none": true,
+      "csp_connect_only_ipc": true,
+      "csp_inline_required_note": true,
+      "devtools_cdp_only_debug": true,
+      "capabilities_minimal": true,
+      "no_eval_exec_network_unsafe": true,
+      "android_internet_removed": true,
+      "fuzz_pass": true,
+      "fuzz_cases": 15500,
+      "cargo_audit": {
+        "root": {
+          "vulnerabilities_found": false,
+          "warnings": 0
+        },
+        "desktop": {
+          "vulnerabilities_found": false,
+          "warnings": 0
+        }
+      }
+    },
+    "dangerous_hits": {}
+  },
+  "xss": {
+    "xss_flag": 0,
+    "injected_nodes": 0,
+    "pages": {
+      "home": 0,
+      "fields": 0,
+      "analytics": 0,
+      "scenarios": 0,
+      "tasks": 0,
+      "drones": 0,
+      "reports": 0,
+      "more": 0,
+      "settings": 0,
+      "formulas": 0
+    },
+    "js_errors": []
+  },
+  "failures": [],
+  "result": "PASS"
+}

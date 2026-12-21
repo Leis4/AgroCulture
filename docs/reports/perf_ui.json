@@ -1,0 +1,496 @@
+{
+  "engine": "Chromium + Playwright (браузерный HTML-предпросмотр, JS-резерв)",
+  "viewport": {
+    "desktop": "1440x1000",
+    "mobile": "390x844"
+  },
+  "runs_per_point": 3,
+  "sizes": {
+    "desktop": {
+      "2": {
+        "n": 2,
+        "total_ms": 0.001,
+        "pages_ms": {
+          "home": 3,
+          "fields": 11.7,
+          "analytics": 6.1,
+          "scenarios": 4.3,
+          "tasks": 1.7,
+          "drones": 2.2,
+          "reports": 5.1
+        },
+        "max_page_ms": 11.7,
+        "chart_ms": 0.2,
+        "dom_nodes": 250,
+        "state_bytes": 616,
+        "overflow_px": 0,
+        "scroll_height": 1000,
+        "samples": [
+          {
+            "total_ms": 0.001,
+            "pages_ms": {
+              "home": 3,
+              "fields": 12.2,
+              "analytics": 5.8,
+              "scenarios": 4.3,
+              "tasks": 1.9,
+              "drones": 2.2,
+              "reports": 4.6
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 0.002,
+            "pages_ms": {
+              "home": 3,
+              "fields": 11.7,
+              "analytics": 6.1,
+              "scenarios": 4.4,
+              "tasks": 1.7,
+              "drones": 3.1,
+              "reports": 5.3
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 0.001,
+            "pages_ms": {
+              "home": 3,
+              "fields": 11.5,
+              "analytics": 6.1,
+              "scenarios": 4.1,
+              "tasks": 1.4,
+              "drones": 2.1,
+              "reports": 5.1
+            },
+            "chart_ms": 0.2
+          }
+        ]
+      },
+      "100": {
+        "n": 100,
+        "total_ms": 0.038,
+        "pages_ms": {
+          "home": 3.9,
+          "fields": 128.4,
+          "analytics": 21.2,
+          "scenarios": 14.5,
+          "tasks": 2.2,
+          "drones": 4.1,
+          "reports": 16.2
+        },
+        "max_page_ms": 128.4,
+        "chart_ms": 0.2,
+        "dom_nodes": 1052,
+        "state_bytes": 17262,
+        "overflow_px": 0,
+        "scroll_height": 1000,
+        "samples": [
+          {
+            "total_ms": 0.038,
+            "pages_ms": {
+              "home": 4,
+              "fields": 133.3,
+              "analytics": 20.7,
+              "scenarios": 14.1,
+              "tasks": 2.2,
+              "drones": 4.1,
+              "reports": 16.2
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 0.04,
+            "pages_ms": {
+              "home": 3.8,
+              "fields": 127.5,
+              "analytics": 21.2,
+              "scenarios": 14.5,
+              "tasks": 2.2,
+              "drones": 3.5,
+              "reports": 15.7
+            },
+            "chart_ms": 0.3
+          },
+          {
+            "total_ms": 0.038,
+            "pages_ms": {
+              "home": 3.9,
+              "fields": 128.4,
+              "analytics": 21.8,
+              "scenarios": 16.1,
+              "tasks": 2.6,
+              "drones": 6.6,
+              "reports": 21.3
+            },
+            "chart_ms": 0.2
+          }
+        ]
+      },
+      "1000": {
+        "n": 1000,
+        "total_ms": 0.38,
+        "pages_ms": {
+          "home": 5.1,
+          "fields": 160.8,
+          "analytics": 22.3,
+          "scenarios": 16.7,
+          "tasks": 2.2,
+          "drones": 3.7,
+          "reports": 32.2
+        },
+        "max_page_ms": 160.8,
+        "chart_ms": 0.2,
+        "dom_nodes": 1053,
+        "state_bytes": 172037,
+        "overflow_px": 0,
+        "scroll_height": 1000,
+        "samples": [
+          {
+            "total_ms": 0.485,
+            "pages_ms": {
+              "home": 5.1,
+              "fields": 174.4,
+              "analytics": 27.2,
+              "scenarios": 19,
+              "tasks": 3.5,
+              "drones": 5.1,
+              "reports": 38.3
+            },
+            "chart_ms": 0.3
+          },
+          {
+            "total_ms": 0.38,
+            "pages_ms": {
+              "home": 5.8,
+              "fields": 160.8,
+              "analytics": 22.3,
+              "scenarios": 16.7,
+              "tasks": 2.2,
+              "drones": 3.5,
+              "reports": 32.2
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 0.275,
+            "pages_ms": {
+              "home": 5.1,
+              "fields": 123.2,
+              "analytics": 22,
+              "scenarios": 15.5,
+              "tasks": 1.9,
+              "drones": 3.7,
+              "reports": 32
+            },
+            "chart_ms": 0.2
+          }
+        ]
+      },
+      "10000": {
+        "n": 10000,
+        "total_ms": 1.275,
+        "pages_ms": {
+          "home": 15.9,
+          "fields": 125.3,
+          "analytics": 37,
+          "scenarios": 34,
+          "tasks": 2.2,
+          "drones": 3.4,
+          "reports": 193.2
+        },
+        "max_page_ms": 193.2,
+        "chart_ms": 0.2,
+        "dom_nodes": 1053,
+        "state_bytes": 1737910,
+        "overflow_px": 0,
+        "scroll_height": 1000,
+        "samples": [
+          {
+            "total_ms": 1.275,
+            "pages_ms": {
+              "home": 15.9,
+              "fields": 124.9,
+              "analytics": 35.8,
+              "scenarios": 34,
+              "tasks": 2.2,
+              "drones": 3.4,
+              "reports": 193.2
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 1.32,
+            "pages_ms": {
+              "home": 16.2,
+              "fields": 129.4,
+              "analytics": 37,
+              "scenarios": 35.1,
+              "tasks": 1.9,
+              "drones": 3.4,
+              "reports": 199.4
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 1.265,
+            "pages_ms": {
+              "home": 15.1,
+              "fields": 125.3,
+              "analytics": 37.1,
+              "scenarios": 33.4,
+              "tasks": 2.5,
+              "drones": 3.5,
+              "reports": 192.1
+            },
+            "chart_ms": 0.1
+          }
+        ]
+      }
+    },
+    "mobile": {
+      "2": {
+        "n": 2,
+        "total_ms": 0.001,
+        "pages_ms": {
+          "home": 2.6,
+          "fields": 16.4,
+          "analytics": 7,
+          "scenarios": 5.6,
+          "tasks": 1.8,
+          "drones": 3.4,
+          "reports": 5.4
+        },
+        "max_page_ms": 16.4,
+        "chart_ms": 0.2,
+        "dom_nodes": 250,
+        "state_bytes": 616,
+        "overflow_px": 0,
+        "scroll_height": 1367,
+        "samples": [
+          {
+            "total_ms": 0,
+            "pages_ms": {
+              "home": 2.6,
+              "fields": 17.2,
+              "analytics": 7,
+              "scenarios": 5.6,
+              "tasks": 1.8,
+              "drones": 3.3,
+              "reports": 5.6
+            },
+            "chart_ms": 0.3
+          },
+          {
+            "total_ms": 0.001,
+            "pages_ms": {
+              "home": 2.6,
+              "fields": 16.4,
+              "analytics": 7.6,
+              "scenarios": 5.7,
+              "tasks": 1.6,
+              "drones": 3.6,
+              "reports": 5.4
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 0.002,
+            "pages_ms": {
+              "home": 2.5,
+              "fields": 14.4,
+              "analytics": 5.6,
+              "scenarios": 4.6,
+              "tasks": 2.4,
+              "drones": 3.4,
+              "reports": 4.2
+            },
+            "chart_ms": 0.2
+          }
+        ]
+      },
+      "100": {
+        "n": 100,
+        "total_ms": 0.04,
+        "pages_ms": {
+          "home": 3.5,
+          "fields": 134.7,
+          "analytics": 22.6,
+          "scenarios": 14,
+          "tasks": 1.9,
+          "drones": 5.4,
+          "reports": 16.5
+        },
+        "max_page_ms": 134.7,
+        "chart_ms": 0.1,
+        "dom_nodes": 1052,
+        "state_bytes": 17262,
+        "overflow_px": 0,
+        "scroll_height": 1391,
+        "samples": [
+          {
+            "total_ms": 0.041,
+            "pages_ms": {
+              "home": 3.3,
+              "fields": 135.1,
+              "analytics": 22.8,
+              "scenarios": 14,
+              "tasks": 1.9,
+              "drones": 5.4,
+              "reports": 16.4
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 0.039,
+            "pages_ms": {
+              "home": 3.5,
+              "fields": 134.7,
+              "analytics": 22.6,
+              "scenarios": 14,
+              "tasks": 1.9,
+              "drones": 5,
+              "reports": 16.5
+            },
+            "chart_ms": 0.1
+          },
+          {
+            "total_ms": 0.04,
+            "pages_ms": {
+              "home": 3.7,
+              "fields": 134.2,
+              "analytics": 21.9,
+              "scenarios": 14.1,
+              "tasks": 1.9,
+              "drones": 5.9,
+              "reports": 16.6
+            },
+            "chart_ms": 0.1
+          }
+        ]
+      },
+      "1000": {
+        "n": 1000,
+        "total_ms": 0.325,
+        "pages_ms": {
+          "home": 5.2,
+          "fields": 135.6,
+          "analytics": 24.3,
+          "scenarios": 16.3,
+          "tasks": 1.9,
+          "drones": 5.1,
+          "reports": 35.3
+        },
+        "max_page_ms": 135.6,
+        "chart_ms": 0.3,
+        "dom_nodes": 1053,
+        "state_bytes": 172037,
+        "overflow_px": 0,
+        "scroll_height": 1391,
+        "samples": [
+          {
+            "total_ms": 0.345,
+            "pages_ms": {
+              "home": 5,
+              "fields": 135.6,
+              "analytics": 24.9,
+              "scenarios": 16.3,
+              "tasks": 1.9,
+              "drones": 5.1,
+              "reports": 35.3
+            },
+            "chart_ms": 0.3
+          },
+          {
+            "total_ms": 0.325,
+            "pages_ms": {
+              "home": 5.3,
+              "fields": 139.6,
+              "analytics": 22.6,
+              "scenarios": 15.9,
+              "tasks": 1.9,
+              "drones": 5.1,
+              "reports": 35
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 0.275,
+            "pages_ms": {
+              "home": 5.2,
+              "fields": 133.3,
+              "analytics": 24.3,
+              "scenarios": 16.7,
+              "tasks": 2.3,
+              "drones": 4.8,
+              "reports": 38.1
+            },
+            "chart_ms": 0.3
+          }
+        ]
+      },
+      "10000": {
+        "n": 10000,
+        "total_ms": 1.305,
+        "pages_ms": {
+          "home": 17.2,
+          "fields": 139,
+          "analytics": 38.6,
+          "scenarios": 34.2,
+          "tasks": 2,
+          "drones": 5,
+          "reports": 218.5
+        },
+        "max_page_ms": 218.5,
+        "chart_ms": 0.2,
+        "dom_nodes": 1053,
+        "state_bytes": 1737910,
+        "overflow_px": 0,
+        "scroll_height": 1391,
+        "samples": [
+          {
+            "total_ms": 1.305,
+            "pages_ms": {
+              "home": 15.4,
+              "fields": 139,
+              "analytics": 40.8,
+              "scenarios": 40.4,
+              "tasks": 2,
+              "drones": 5,
+              "reports": 219.2
+            },
+            "chart_ms": 0.2
+          },
+          {
+            "total_ms": 1.625,
+            "pages_ms": {
+              "home": 25,
+              "fields": 146.2,
+              "analytics": 38.6,
+              "scenarios": 34.2,
+              "tasks": 2,
+              "drones": 4.8,
+              "reports": 216.7
+            },
+            "chart_ms": 0.1
+          },
+          {
+            "total_ms": 1.245,
+            "pages_ms": {
+              "home": 17.2,
+              "fields": 135.3,
+              "analytics": 38.2,
+              "scenarios": 32.9,
+              "tasks": 1.8,
+              "drones": 5.1,
+              "reports": 218.5
+            },
+            "chart_ms": 0.3
+          }
+        ]
+      }
+    }
+  },
+  "failures": [],
+  "result": "PASS"
+}

@@ -1,0 +1,336 @@
+{
+  "status_counts": {
+    "Региональная статистика 2024": 2,
+    "Учебное значение": 8,
+    "Учебное допущение": 2,
+    "Ручной ввод или демонстрация": 1
+  },
+  "parameters": [
+    {
+      "parameter": "Базовая урожайность пшеницы",
+      "value": "6,49",
+      "unit": "т/га",
+      "status": "Региональная статистика 2024",
+      "source": "https://www.kommersant.ru/doc/7362931"
+    },
+    {
+      "parameter": "Базовая урожайность подсолнечника",
+      "value": "1,93",
+      "unit": "т/га",
+      "status": "Региональная статистика 2024",
+      "source": "https://rostov.rbc.ru/rostov/16/10/2025/68efc0009a7947ebcc61f793"
+    },
+    {
+      "parameter": "Площадь поля 1",
+      "value": "120",
+      "unit": "га",
+      "status": "Учебное значение",
+      "source": "Выбранный референс"
+    },
+    {
+      "parameter": "Площадь поля 2",
+      "value": "80",
+      "unit": "га",
+      "status": "Учебное значение",
+      "source": "Выбранный референс"
+    },
+    {
+      "parameter": "База поля 1",
+      "value": "4,30",
+      "unit": "т/га",
+      "status": "Учебное значение",
+      "source": "Выбранный референс"
+    },
+    {
+      "parameter": "База поля 2",
+      "value": "3,05",
+      "unit": "т/га",
+      "status": "Учебное значение",
+      "source": "Выбранный референс"
+    },
+    {
+      "parameter": "Почва погода сорт агротехника",
+      "value": "0,70–1,15",
+      "unit": "безразмерный",
+      "status": "Учебное допущение",
+      "source": "Авторская демонстрационная модель"
+    },
+    {
+      "parameter": "Сценарии",
+      "value": "0,80 / 1,00 / 1,15",
+      "unit": "безразмерный",
+      "status": "Учебное допущение",
+      "source": "Авторская демонстрационная модель"
+    },
+    {
+      "parameter": "Цена пшеницы",
+      "value": "16000",
+      "unit": "руб/т",
+      "status": "Учебное значение",
+      "source": "Пример планирования"
+    },
+    {
+      "parameter": "Цена подсолнечника",
+      "value": "32000",
+      "unit": "руб/т",
+      "status": "Учебное значение",
+      "source": "Пример планирования"
+    },
+    {
+      "parameter": "Издержки пшеницы",
+      "value": "42000",
+      "unit": "руб/га",
+      "status": "Учебное значение",
+      "source": "Пример планирования"
+    },
+    {
+      "parameter": "Издержки подсолнечника",
+      "value": "48000",
+      "unit": "руб/га",
+      "status": "Учебное значение",
+      "source": "Пример планирования"
+    },
+    {
+      "parameter": "NDVI",
+      "value": "−1…1",
+      "unit": "безразмерный",
+      "status": "Ручной ввод или демонстрация",
+      "source": "Не используется в расчёте"
+    }
+  ],
+  "independent_control": {
+    "0.8": {
+      "t": 608.0,
+      "a": 200.0,
+      "y": 3.04,
+      "r": 12851200.0,
+      "c": 8880000.0,
+      "p": 3971200.0,
+      "profitability": 44.720721
+    },
+    "1": {
+      "t": 760.0,
+      "a": 200.0,
+      "y": 3.8,
+      "r": 16064000.0,
+      "c": 8880000.0,
+      "p": 7184000.0,
+      "profitability": 80.900901
+    },
+    "1.15": {
+      "t": 874.0,
+      "a": 200.0,
+      "y": 4.37,
+      "r": 18473600.0,
+      "c": 8880000.0,
+      "p": 9593600.0,
+      "profitability": 108.036036
+    }
+  },
+  "rust_comparison": {
+    "scenarios": {
+      "0.8": {
+        "independent": {
+          "t": 608.0,
+          "a": 200.0,
+          "y": 3.04,
+          "r": 12851200.0,
+          "c": 8880000.0,
+          "p": 3971200.0,
+          "profitability": 44.72072072072072
+        },
+        "rust": {
+          "t": 608.0,
+          "a": 200.0,
+          "y": 3.04,
+          "r": 12851200.0,
+          "c": 8880000.0,
+          "p": 3971200.0,
+          "profitability": 44.72072072072072,
+          "warnings": []
+        }
+      },
+      "1": {
+        "independent": {
+          "t": 760.0,
+          "a": 200.0,
+          "y": 3.8,
+          "r": 16064000.0,
+          "c": 8880000.0,
+          "p": 7184000.0,
+          "profitability": 80.9009009009009
+        },
+        "rust": {
+          "t": 760.0,
+          "a": 200.0,
+          "y": 3.8,
+          "r": 16064000.0,
+          "c": 8880000.0,
+          "p": 7184000.0,
+          "profitability": 80.9009009009009,
+          "warnings": []
+        }
+      },
+      "1.15": {
+        "independent": {
+          "t": 874.0,
+          "a": 200.0,
+          "y": 4.37,
+          "r": 18473600.0,
+          "c": 8880000.0,
+          "p": 9593600.0,
+          "profitability": 108.03603603603604
+        },
+        "rust": {
+          "t": 874.0,
+          "a": 200.0,
+          "y": 4.37,
+          "r": 18473600.0,
+          "c": 8880000.0,
+          "p": 9593600.0,
+          "profitability": 108.03603603603604,
+          "warnings": []
+        }
+      }
+    },
+    "fields": {
+      "1": {
+        "independent": {
+          "y": 4.3,
+          "t": 516.0
+        },
+        "rust_y": 4.3,
+        "rust_t": 516.0
+      },
+      "2": {
+        "independent": {
+          "y": 3.05,
+          "t": 244.0
+        },
+        "rust_y": 3.05,
+        "rust_t": 244.0
+      }
+    }
+  },
+  "required_checks": {
+    "independent": {
+      "two_fields": {
+        "field1_volume": 516.0,
+        "field2_volume": 244.0,
+        "total": 760.0,
+        "expected": [
+          516.0,
+          244.0,
+          760.0
+        ]
+      },
+      "area_doubling": {
+        "base_total": 760.0,
+        "first_field_doubled": 1276.0,
+        "expected": 1276.0
+      },
+      "missing_factor": {
+        "coefficient_effective": 1.0,
+        "note": "KC=1.0 при отсутствии данных, предупреждение формирует ядро"
+      }
+    },
+    "rust": [
+      {
+        "id": "two_fields",
+        "name": "Два участка и общий объём",
+        "input": "Пшеница озимая 120 га; Подсолнечник 80 га",
+        "expected": "≥2 культуры, сумма отдельных сборов",
+        "actual": "760 т; 2 культуры",
+        "ok": true
+      },
+      {
+        "id": "area_doubling",
+        "name": "Удвоение площади",
+        "input": "120 → 240 га",
+        "expected": "4,3 т/га; 1 032 т",
+        "actual": "4,3 т/га; 1 032 т",
+        "ok": true
+      },
+      {
+        "id": "missing_factor",
+        "name": "Отсутствующий фактор",
+        "input": "Почва: нет данных",
+        "expected": "Коэффициент 1,00 и предупреждение",
+        "actual": "Почва: отсутствует; принято 1,00",
+        "ok": true
+      }
+    ]
+  },
+  "double_count": {
+    "factors_multiplied_once": [
+      "soil",
+      "weather",
+      "seed",
+      "tech",
+      "scenario"
+    ],
+    "ndvi_used_in_formula": false,
+    "scenario_applied_to_yield_only": true,
+    "revenue_once_per_field": true,
+    "cost_area_times_rate_plus_fixed_once": true,
+    "combined_equals_sum_of_parts": true,
+    "conclusion": "двойной счёт не обнаружен; NDVI в расчёте урожайности не участвует"
+  },
+  "sensitivity": {
+    "soil": {
+      "minus_10pct_total_t": 684.0,
+      "plus_10pct_total_t": 836.0,
+      "delta_plus_t": 76.0,
+      "elasticity_plus": 1.0
+    },
+    "weather": {
+      "minus_10pct_total_t": 684.0,
+      "plus_10pct_total_t": 836.0,
+      "delta_plus_t": 76.0,
+      "elasticity_plus": 1.0
+    },
+    "seed": {
+      "minus_10pct_total_t": 684.0,
+      "plus_10pct_total_t": 836.0,
+      "delta_plus_t": 76.0,
+      "elasticity_plus": 1.0
+    },
+    "tech": {
+      "minus_10pct_total_t": 684.0,
+      "plus_10pct_total_t": 836.0,
+      "delta_plus_t": 76.0,
+      "elasticity_plus": 1.0
+    }
+  },
+  "sensitivity_range": {
+    "0.8": 608.0,
+    "1": 760.0,
+    "1.15": 874.0
+  },
+  "factor_bounds": {
+    "min_all_factors_0_70_t": 182.476,
+    "max_all_factors_1_15_t": 1329.24475,
+    "note": "Границы 0,70–1,15 — учебные допущения из parameters.csv."
+  },
+  "assumptions": {
+    "scenario_range_is_probabilistic_interval": false,
+    "note": "Сценарии 0,80 / 1,00 / 1,15 — детерминированные учебные допущения, а не доверительный интервал и не вероятность.",
+    "field_coefficients_calibrated_on_field_trials": false,
+    "ml_advisor_is_generative_model": false,
+    "ml_note": "ML-советник классифицирует намерение и выбирает инструмент; числа берутся из расчётного ядра."
+  },
+  "sources": [
+    {
+      "title": "Коммерсантъ — урожайность пшеницы (2024)",
+      "url": "https://www.kommersant.ru/doc/7362931",
+      "http_status_checked": 200
+    },
+    {
+      "title": "РБК Ростов — урожайность подсолнечника (2025)",
+      "url": "https://rostov.rbc.ru/rostov/16/10/2025/68efc0009a7947ebcc61f793",
+      "http_status_checked": 200
+    }
+  ],
+  "failures": [],
+  "result": "PASS"
+}

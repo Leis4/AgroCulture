@@ -35,6 +35,10 @@ impl fmt::Display for StorageError {
 
 impl std::error::Error for StorageError {}
 
+/// Верхняя граница размера файла состояния / импорта (1 МиБ). Защищает от
+/// случайного или намеренного переполнения памяти огромным JSON.
+pub const MAX_STATE_BYTES: usize = 1024 * 1024;
+
 #[derive(Clone, Debug)]
 pub struct Storage {
     path: PathBuf,
@@ -50,11 +54,51 @@ impl Storage {
     }
 
     /// Загружает состояние и применяет миграции схемы.
+    ///
+    /// Если основной файл отсутствует или повреждён, используется резервная
+    /// копия `.bak` (предыдущая успешно сохранённая версия). Если недоступны
+    /// оба файла — возвращается ошибка основного файла.
     pub fn load(&self) -> Result<State, StorageError> {
-        let text = fs::read_to_string(&self.path).map_err(|e| StorageError::Io(e.to_string()))?;
+        match self.load_primary() {
+            Ok(state) => Ok(state),
+            Err(primary) => self.load_backup().map_err(|_| primary),
+        }
+    }
+
+    /// Загружает только основной файл, без обращения к резервной копии.
+    fn load_primary(&self) -> Result<State, StorageError> {
+        self.read_state_file(&self.path)
+    }
+
+    fn backup_path(&self) -> PathBuf {
+        self.path.with_extension("json.bak")
+    }
+
+    /// Загружает резервную копию `.bak` (без fallback на основной файл).
+    pub fn load_backup(&self) -> Result<State, StorageError> {
+        self.read_state_file(&self.backup_path())
+    }
+
+    fn read_state_file(&self, path: &Path) -> Result<State, StorageError> {
+        let meta = fs::metadata(path).map_err(|e| StorageError::Io(e.to_string()))?;
+        if meta.len() as usize > MAX_STATE_BYTES {
+            return Err(StorageError::Parse(format!(
+                "файл больше {} КБ",
+                MAX_STATE_BYTES / 1024
+            )));
+        }
+        let text = fs::read_to_string(path).map_err(|e| StorageError::Io(e.to_string()))?;
+        if text.len() > MAX_STATE_BYTES {
+            return Err(StorageError::Parse("слишком большой объём данных".into()));
+        }
         let state: State =
             serde_json::from_str(&text).map_err(|e| StorageError::Parse(e.to_string()))?;
         Ok(migrate(state))
+    }
+
+    /// Есть ли валидная резервная копия `.bak`.
+    pub fn has_valid_backup(&self) -> bool {
+        self.load_backup().is_ok()
     }
 
     /// Загружает состояние; при отсутствии файла возвращает учебный пример.
@@ -66,6 +110,12 @@ impl Storage {
     pub fn save(&self, state: &State) -> Result<(), StorageError> {
         let text =
             serde_json::to_string_pretty(state).map_err(|e| StorageError::Io(e.to_string()))?;
+        if text.len() > MAX_STATE_BYTES {
+            return Err(StorageError::Parse(format!(
+                "состояние больше {} КБ и не сохранено",
+                MAX_STATE_BYTES / 1024
+            )));
+        }
         self.write_atomic(&text)
     }
 
@@ -76,17 +126,42 @@ impl Storage {
             }
         }
         let tmp = self.path.with_extension("json.tmp");
-        {
-            let mut f = fs::File::create(&tmp).map_err(|e| StorageError::Io(e.to_string()))?;
-            f.write_all(text.as_bytes())
-                .map_err(|e| StorageError::Io(e.to_string()))?;
-            f.sync_all().map_err(|e| StorageError::Io(e.to_string()))?;
+        let write_result = (|| -> Result<(), std::io::Error> {
+            let mut f = fs::File::create(&tmp)?;
+            f.write_all(text.as_bytes())?;
+            f.sync_all()?;
+            Ok(())
+        })();
+        if let Err(e) = write_result {
+            let _ = fs::remove_file(&tmp);
+            return Err(StorageError::Io(e.to_string()));
         }
-        if self.path.exists() {
-            let bak = self.path.with_extension("json.bak");
-            let _ = fs::copy(&self.path, &bak);
+        // Резервную копию делаем только из валидного основного файла и тоже
+        // атомарно (tmp + rename), чтобы аварийное завершение не испортило
+        // ни основной файл, ни предыдущую резервную копию.
+        if self.path.exists() && self.load_primary().is_ok() {
+            let bak = self.backup_path();
+            let bak_tmp = self.path.with_extension("json.bak.tmp");
+            let copied = fs::read(&self.path).ok().and_then(|bytes| {
+                let mut f = fs::File::create(&bak_tmp).ok()?;
+                f.write_all(&bytes).ok()?;
+                f.sync_all().ok()?;
+                Some(())
+            });
+            if copied.is_some() {
+                if fs::rename(&bak_tmp, &bak).is_err() {
+                    let _ = fs::remove_file(&bak_tmp);
+                }
+            } else {
+                let _ = fs::remove_file(&bak_tmp);
+            }
         }
-        fs::rename(&tmp, &self.path).map_err(|e| StorageError::Io(e.to_string()))?;
+        if let Err(e) = fs::rename(&tmp, &self.path) {
+            // На Windows rename может не сработать, если файл занят другим
+            // процессом; временный файл не оставляем, прежние данные целы.
+            let _ = fs::remove_file(&tmp);
+            return Err(StorageError::Io(e.to_string()));
+        }
         Ok(())
     }
 
@@ -97,8 +172,29 @@ impl Storage {
 
     /// Импорт JSON с проверкой и миграцией. Возвращает ошибку для невалидных данных.
     pub fn import(json: &str) -> Result<State, StorageError> {
-        let state: State =
+        Self::import_limited(json, MAX_STATE_BYTES)
+    }
+
+    /// Тот же импорт с явным лимитом размера (используется для тестов).
+    pub fn import_limited(json: &str, max_bytes: usize) -> Result<State, StorageError> {
+        if json.len() > max_bytes {
+            return Err(StorageError::Parse(format!(
+                "импорт больше {} КБ",
+                max_bytes / 1024
+            )));
+        }
+        let value: serde_json::Value =
             serde_json::from_str(json).map_err(|e| StorageError::Parse(e.to_string()))?;
+        let object = value
+            .as_object()
+            .ok_or_else(|| StorageError::Parse("ожидался JSON-объект состояния".into()))?;
+        if !object.get("fields").map(|v| v.is_array()).unwrap_or(false) {
+            return Err(StorageError::Parse(
+                "в импортируемом состоянии нет массива fields".into(),
+            ));
+        }
+        let state: State =
+            serde_json::from_value(value).map_err(|e| StorageError::Parse(e.to_string()))?;
         let state = migrate(state);
         validate_import(&state).map_err(StorageError::Invalid)?;
         Ok(state)
@@ -109,7 +205,7 @@ impl Storage {
         if !self.path.exists() {
             return None;
         }
-        if self.load().is_ok() {
+        if self.load_primary().is_ok() {
             return None;
         }
         let ts = SystemTime::now()

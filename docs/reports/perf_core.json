@@ -1,0 +1,123 @@
+{
+  "benchmarks": [
+    {
+      "benchmark": "evaluate_2_fields",
+      "iterations": 20000,
+      "mean_us": 53.9478,
+      "median_us": 49.5,
+      "ops_per_sec": 18522.0,
+      "p95_us": 73.9,
+      "p99_us": 102.1
+    },
+    {
+      "benchmark": "evaluate_8_fields",
+      "iterations": 5000,
+      "mean_us": 126.0805,
+      "median_us": 114.6,
+      "ops_per_sec": 7928.0,
+      "p95_us": 189.1,
+      "p99_us": 230.5
+    },
+    {
+      "benchmark": "evaluate_100_fields",
+      "iterations": 2000,
+      "mean_us": 1190.9317,
+      "median_us": 1147.0,
+      "ops_per_sec": 840.0,
+      "p95_us": 1439.9,
+      "p99_us": 1662.2
+    },
+    {
+      "benchmark": "evaluate_1000_fields",
+      "iterations": 500,
+      "mean_us": 11600.2614,
+      "median_us": 11509.1,
+      "ops_per_sec": 86.0,
+      "p95_us": 12457.1,
+      "p99_us": 13064.5
+    },
+    {
+      "benchmark": "evaluate_10000_fields",
+      "iterations": 100,
+      "mean_us": 122834.615,
+      "median_us": 121046.8,
+      "ops_per_sec": 8.0,
+      "p95_us": 134786.2,
+      "p99_us": 171500.9
+    },
+    {
+      "benchmark": "ml_classify",
+      "iterations": 50000,
+      "mean_us": 14.2249,
+      "median_us": 13.2,
+      "ops_per_sec": 70094.0,
+      "p95_us": 21.7,
+      "p99_us": 31.2
+    },
+    {
+      "benchmark": "advisor_ask",
+      "iterations": 5000,
+      "mean_us": 26.3839,
+      "median_us": 25.3,
+      "ops_per_sec": 37833.0,
+      "p95_us": 36.2,
+      "p99_us": 53.4
+    },
+    {
+      "benchmark": "validate_state",
+      "iterations": 20000,
+      "mean_us": 0.4565,
+      "median_us": 0.4,
+      "ops_per_sec": 2017451.0,
+      "p95_us": 0.5,
+      "p99_us": 0.9
+    },
+    {
+      "benchmark": "state_json_serialize",
+      "iterations": 20000,
+      "mean_us": 2.6119,
+      "median_us": 2.5,
+      "ops_per_sec": 377537.0,
+      "p95_us": 2.6,
+      "p99_us": 4.4
+    },
+    {
+      "benchmark": "state_json_parse",
+      "iterations": 20000,
+      "mean_us": 4.457,
+      "median_us": 4.2,
+      "ops_per_sec": 222453.0,
+      "p95_us": 4.8,
+      "p99_us": 12.0
+    },
+    {
+      "benchmark": "storage_save_atomic",
+      "iterations": 300,
+      "mean_us": 5645.107,
+      "median_us": 3087.7,
+      "ops_per_sec": 177.0,
+      "p95_us": 16577.5,
+      "p99_us": 17298.7
+    },
+    {
+      "benchmark": "storage_load",
+      "iterations": 1000,
+      "mean_us": 32.1041,
+      "median_us": 29.7,
+      "ops_per_sec": 31093.0,
+      "p95_us": 45.9,
+      "p99_us": 62.6
+    },
+    {
+      "benchmark": "commit_cycle_validate_eval_save",
+      "iterations": 200,
+      "mean_us": 5801.8285,
+      "median_us": 3157.8,
+      "ops_per_sec": 172.0,
+      "p95_us": 16244.4,
+      "p99_us": 17485.3
+    }
+  ],
+  "note": "Одиночный поток, медиана по выборке; диск — системный SSD (TEMP)",
+  "profile": "release"
+}

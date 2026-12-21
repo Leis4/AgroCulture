@@ -105,6 +105,19 @@ pub struct SensitivityRow {
 }
 
 /// Чувствительность урожайности поля к изменению каждого коэффициента на ±10%.
+/// Конечная величина изменения сбора: экстремальные входы (например, площадь
+/// 1e308) не должны давать inf/NaN в отчёте и JSON.
+fn finite_delta(value: f64) -> f64 {
+    use crate::core::yield_model::MAX_YIELD;
+    if value.is_finite() {
+        value
+    } else if value.is_nan() {
+        0.0
+    } else {
+        value.signum() * MAX_YIELD
+    }
+}
+
 pub fn sensitivity(fields: &[Field]) -> Vec<SensitivityRow> {
     let mut rows = Vec::new();
     for f in fields {
@@ -125,8 +138,8 @@ pub fn sensitivity(fields: &[Field]) -> Vec<SensitivityRow> {
                 baseline_yield: base_y,
                 yield_minus_10: y_low,
                 yield_plus_10: y_high,
-                volume_delta_plus_10: (y_high - base_y) * area,
-                volume_delta_minus_10: (y_low - base_y) * area,
+                volume_delta_plus_10: finite_delta((y_high - base_y) * area),
+                volume_delta_minus_10: finite_delta((y_low - base_y) * area),
             });
         }
     }
@@ -202,7 +215,7 @@ pub fn risks(state: &State) -> Vec<RiskItem> {
         let area = f.area.max(0.0);
         if area > 0.0 {
             let weather = f.weather.unwrap_or(1.0);
-            let delta = y.y * 0.1 * area;
+            let delta = finite_delta(y.y * 0.1 * area);
             if delta > 0.0 {
                 out.push(RiskItem {
                     code: "weather_sensitivity".into(),

@@ -4,10 +4,10 @@
 use crate::core::analytics::{field_breakdown, risks};
 use crate::core::economics::farm_economics;
 use crate::core::format::fmt_ru;
-use crate::core::ml::{classify, model};
+use crate::core::ml::{classify, model, Classification};
 use crate::core::model::{ChatMsg, Field, State, Task};
 use crate::core::scenarios::{BAD, BASE, GOOD};
-use crate::core::tasks::add_task_full;
+use crate::core::tasks::{add_task_full, delete_task, open_tasks, toggle_task};
 use crate::core::yield_model::{calc_field, factor_label, yield_per_hectare, FACTORS};
 use serde::{Deserialize, Serialize};
 
@@ -18,6 +18,22 @@ pub struct AdvisorReply {
     pub intent: String,
     pub tool: String,
     pub task_added: bool,
+    /// Полный результат ML-классификатора (намерение, уверенность, признаки).
+    #[serde(default)]
+    pub classification: Option<Classification>,
+    /// Извлечённые сущности запроса: поле, дата, культура, число.
+    #[serde(default)]
+    pub entities: Vec<Entity>,
+    /// true, если ответ — уточняющий вопрос, а не готовый расчёт.
+    #[serde(default)]
+    pub clarification: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Entity {
+    pub kind: String,
+    pub value: String,
+    pub label: String,
 }
 
 const TASK_MAX_HISTORY: usize = 60;
@@ -533,6 +549,7 @@ fn weather_change_answer(state: &State, lower: &str) -> Option<String> {
             "больше",
             "рост",
             "при",
+            "если",
             "что будет",
             "что произойд",
         ],
@@ -673,16 +690,263 @@ fn fields_list_answer(state: &State) -> String {
 /// Главная точка входа советника. `question` — исходный текст пользователя,
 /// `now_ms` — текущее время (0 = системные часы), ответы и задачи возвращаются
 /// вместе с новым состоянием.
+/// Извлекает сущности запроса для прозрачности ответа: поле, срок, культура,
+/// числовые значения с единицами. Используется в UI и в тестах.
+pub fn extract_entities(state: &State, question: &str, now_ms: u64) -> Vec<Entity> {
+    let now = now_ms_or_system(now_ms);
+    let today = iso_date_from_ms(now);
+    let lower = question.to_lowercase().replace('ё', "е");
+    let mut out = Vec::new();
+    if let Some(i) = find_field(state, &lower) {
+        let f = &state.fields[i];
+        out.push(Entity {
+            kind: "field".into(),
+            value: f.id.to_string(),
+            label: f.name.clone(),
+        });
+    }
+    let (_, due, priority) = parse_due_and_priority(question, &today, state.season);
+    if let Some(d) = due {
+        out.push(Entity {
+            kind: "date".into(),
+            value: d.clone(),
+            label: iso_to_display(&d),
+        });
+    }
+    if let Some(p) = priority {
+        out.push(Entity {
+            kind: "priority".into(),
+            value: p.clone(),
+            label: if p == "high" {
+                "высокий".into()
+            } else {
+                "низкий".into()
+            },
+        });
+    }
+    for (needle, label) in [
+        ("пшениц", "пшеница"),
+        ("подсолнеч", "подсолнечник"),
+        ("ячмен", "ячмень"),
+        ("кукуруз", "кукуруза"),
+        ("озим", "озимые"),
+    ] {
+        if lower.contains(needle) {
+            out.push(Entity {
+                kind: "crop".into(),
+                value: needle.into(),
+                label: label.into(),
+            });
+            break;
+        }
+    }
+    // Числа с единицами: «12,5 га», «30%», «1000 руб».
+    let words: Vec<&str> = lower.split_whitespace().collect();
+    for (i, w) in words.iter().enumerate() {
+        let cleaned = w.trim_matches(|c: char| !c.is_ascii_digit() && c != ',' && c != '.');
+        let Ok(num) = cleaned.replace(',', ".").parse::<f64>() else {
+            continue;
+        };
+        if !num.is_finite() {
+            continue;
+        }
+        let unit = words.get(i + 1).copied().unwrap_or("");
+        let kind = if unit.starts_with("га") || unit.starts_with("гектар") {
+            Some("area")
+        } else if unit.starts_with('%') {
+            Some("percent")
+        } else if unit.starts_with("руб") || unit.starts_with("тыс") {
+            Some("money")
+        } else if unit.starts_with("т") && !unit.starts_with("та") && !unit.starts_with("то") {
+            Some("tons")
+        } else {
+            None
+        };
+        if let Some(kind) = kind {
+            out.push(Entity {
+                kind: kind.into(),
+                value: num.to_string(),
+                label: format!("{} {}", cleaned, unit),
+            });
+        }
+    }
+    out
+}
+
+/// Достаёт номер задачи из фразы («задачу 2», «#2», «задача номер 2»).
+fn parse_task_id(lower: &str) -> Option<u64> {
+    let words: Vec<&str> = lower
+        .split(|c: char| !(c.is_alphanumeric() || c == '#'))
+        .filter(|w| !w.is_empty())
+        .collect();
+    let mut after_marker = false;
+    for w in &words {
+        let digits: String = w.chars().filter(|c| c.is_ascii_digit()).collect();
+        if w.starts_with('#') && !digits.is_empty() {
+            return digits.parse().ok();
+        }
+        if after_marker {
+            if let Ok(n) = digits.parse::<u64>() {
+                return Some(n);
+            }
+            if *w == "номер" || *w == "задачу" || *w == "задачи" {
+                continue;
+            }
+            after_marker = false;
+        }
+        if w.starts_with("задач") {
+            after_marker = true;
+            if !digits.is_empty() {
+                return digits.parse().ok();
+            }
+        }
+    }
+    None
+}
+
+fn task_line(task: &Task, state: &State) -> String {
+    let mut s = format!("#{} {}", task.id, task.text);
+    if let Some(d) = &task.due {
+        s.push_str(&format!(" · срок {}", iso_to_display(d)));
+    }
+    if let Some(p) = &task.priority {
+        s.push_str(&format!(
+            " · {}",
+            if p == "high" {
+                "высокий приоритет"
+            } else {
+                "низкий приоритет"
+            }
+        ));
+    }
+    if let Some(f) = task
+        .field_id
+        .and_then(|id| state.fields.iter().find(|f| f.id == id))
+    {
+        s.push_str(&format!(" · поле «{}»", f.name));
+    }
+    s
+}
+
+fn tasks_list_answer(state: &State) -> String {
+    let open = open_tasks(state);
+    let done = state.tasks.len() - open.len();
+    if state.tasks.is_empty() {
+        return "Задач пока нет. Скажите: «Запиши задачу: осмотреть поле 1 завтра».".into();
+    }
+    if open.is_empty() {
+        return format!(
+            "Открытых задач нет: все {} выполнены. Можно добавить новую командой «Запиши задачу: …».",
+            done
+        );
+    }
+    let mut out = format!("Открытые задачи ({}), выполнено: {}:\n", open.len(), done);
+    for (i, t) in open.iter().enumerate() {
+        out.push_str(&format!("{}. {}\n", i + 1, task_line(t, state)));
+    }
+    out.push_str("Отметить выполненной: «Выполни задачу 2». Удалить: «Удали задачу 2».");
+    out
+}
+
+fn resolve_task_for_command<'a>(
+    state: &'a State,
+    lower: &str,
+    explicit_id: Option<u64>,
+) -> Result<&'a Task, String> {
+    if let Some(id) = explicit_id {
+        return state.tasks.iter().find(|t| t.id == id).ok_or_else(|| {
+            format!(
+                "Задача №{} не найдена. Откройте «Задачи», чтобы увидеть номера.",
+                id
+            )
+        });
+    }
+    let open = open_tasks(state);
+    if open.len() == 1 {
+        return Ok(open[0]);
+    }
+    if open.is_empty() {
+        return Err("Открытых задач нет.".into());
+    }
+    let mut hint = String::from("Уточните номер задачи, например: «");
+    hint.push_str(
+        if lower.contains("удал") || lower.contains("убери") || lower.contains("отмен")
+        {
+            "Удали задачу 2"
+        } else {
+            "Выполни задачу 2"
+        },
+    );
+    hint.push_str("». Открытые: ");
+    hint.push_str(
+        &open
+            .iter()
+            .map(|t| format!("#{} {}", t.id, t.text))
+            .collect::<Vec<_>>()
+            .join("; "),
+    );
+    Err(hint)
+}
+
 pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
     let now = now_ms_or_system(now_ms);
     let today = iso_date_from_ms(now);
     let q = question.trim();
     let lower = q.to_lowercase().replace('ё', "е");
     let mut working = state.clone();
-    let mut intent = String::from("unknown");
+    let classification = classify(q);
+    let mut intent = classification.intent.clone();
     let mut tool = String::from("advice");
     let mut task_added = false;
+    let mut clarification = false;
     let mut answer: Option<String> = None;
+
+    // Контекст диалога: короткие продолжения («а если засуха?», «а по второму
+    // полю?») классифицируем вместе с предыдущим вопросом пользователя.
+    let previous_question = state
+        .chat
+        .iter()
+        .rev()
+        .find(|m| m.q.trim().len() >= 6)
+        .map(|m| m.q.to_lowercase().replace('ё', "е"));
+    let is_follow_up = [
+        "а ",
+        "и ",
+        "а если",
+        "а при",
+        "а по",
+        "а что",
+        "тогда",
+        "теперь",
+        "а какой",
+        "а какая",
+    ]
+    .iter()
+    .any(|p| lower.starts_with(p))
+        || lower.split_whitespace().count() <= 4;
+    let contextual = match (&previous_question, is_follow_up) {
+        (Some(prev), true) => {
+            // Новый номер поля/культура в текущей фразе важнее старого контекста,
+            // но намерение и погодный сценарий берём из пары «прошлое + текущее».
+            if find_field(state, &lower).is_some()
+                && classification.tokens >= 2
+                && !classification.thresholded
+            {
+                lower.clone()
+            } else {
+                format!("{prev} {lower}")
+            }
+        }
+        _ => lower.clone(),
+    };
+    let contextual_classification = if contextual == lower {
+        classification.clone()
+    } else {
+        classify(&contextual)
+    };
+    if contextual != lower && !contextual_classification.thresholded {
+        intent = contextual_classification.intent.clone();
+    }
 
     // 1. Явная команда создать задачу.
     if let Some(raw_rest) = strip_task_prefix(q) {
@@ -728,6 +992,69 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
         answer = Some(a);
     }
 
+    // 1b. Явные команды управления задачами: список, выполнить, удалить.
+    if answer.is_none() {
+        let word_starts = |prefixes: &[&str]| {
+            lower
+                .split(|c: char| !c.is_alphabetic())
+                .any(|w| prefixes.iter().any(|p| w.starts_with(p)))
+        };
+        let is_delete =
+            word_starts(&["удали", "убери", "сотри", "отмени"]) && lower.contains("задач");
+        let is_done = word_starts(&[
+            "выполни",
+            "заверши",
+            "закрой",
+            "отметь",
+            "сделано",
+            "верни",
+            "открой",
+            "переоткрой",
+        ]) && lower.contains("задач");
+        let is_list = intent == "list"
+            || (word_starts(&["покажи", "список", "перечисли", "выведи", "какие", "что"])
+                && (lower.contains("задач") || lower.contains("дел") || lower.contains("напомин")));
+        if is_delete || is_done {
+            let explicit_id = parse_task_id(&lower);
+            match resolve_task_for_command(&working, &lower, explicit_id) {
+                Ok(task) => {
+                    let id = task.id;
+                    let text = task.text.clone();
+                    if is_delete {
+                        delete_task(&mut working, id);
+                        answer = Some(format!("Удалил задачу #{}: {}", id, text));
+                        tool = "tasks.delete".into();
+                    } else {
+                        toggle_task(&mut working, id);
+                        let now_done = working
+                            .tasks
+                            .iter()
+                            .find(|t| t.id == id)
+                            .map(|t| t.done)
+                            .unwrap_or(false);
+                        answer = Some(if now_done {
+                            format!("Отметил выполненной задачу #{}: {}", id, text)
+                        } else {
+                            format!("Вернул в работу задачу #{}: {}", id, text)
+                        });
+                        tool = "tasks.toggle".into();
+                    }
+                    intent = "task".into();
+                }
+                Err(message) => {
+                    answer = Some(message);
+                    intent = "task".into();
+                    tool = "tasks.clarify".into();
+                    clarification = true;
+                }
+            }
+        } else if is_list {
+            answer = Some(tasks_list_answer(&working));
+            intent = "list".into();
+            tool = "tasks.list".into();
+        }
+    }
+
     // 2. Аналитические инструменты (детерминированные, с числами из ядра).
     if answer.is_none() {
         if let Some(a) = area_change_answer(state, &lower) {
@@ -762,7 +1089,7 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
         }
     }
     if answer.is_none() {
-        if let Some(a) = weather_change_answer(state, &lower) {
+        if let Some(a) = weather_change_answer(state, &contextual) {
             intent = "weather_change".into();
             tool = "yield.simulate_weather".into();
             answer = Some(a);
@@ -815,23 +1142,29 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
 
     // 3. Если инструменты не сработали — классификация ML-моделью и шаблонный ответ.
     if answer.is_none() {
-        let cls = classify(q);
+        let cls = &contextual_classification;
         intent = cls.intent.clone();
-        tool = format!(
-            "advisor.{}",
-            if intent == "unknown" {
-                "fallback"
-            } else {
-                intent.as_str()
-            }
-        );
-        if intent == "task" {
-            answer = Some("Уточните действие: «Запиши задачу: проверить поле 1».".into());
-        } else if intent == "list" {
-            tool = "tasks.list".into();
-            answer = Some(advice_text(&working, "list"));
+        if cls.thresholded || intent == "unknown" {
+            let pct = (cls.confidence * 100.0).round() as i64;
+            intent = "unknown".into();
+            tool = "advisor.clarify".into();
+            clarification = true;
+            answer = Some(format!(
+                "Я локальный помощник Fiduce Agro и не уверен, что понял запрос (уверенность {}%). Уточните, пожалуйста: речь об урожае, экономике, погоде, почве, данных, задачах или списке дел? Например: «Сколько прибыли у первого поля?» или «Запиши задачу: осмотреть поле 1 завтра».",
+                pct
+            ));
         } else {
-            answer = Some(advice_text(&working, &intent));
+            tool = format!("advisor.{}", intent.as_str());
+            if intent == "task" {
+                tool = "tasks.clarify".into();
+                clarification = true;
+                answer = Some("Уточните задачу: «Запиши задачу: проверить поле 1 завтра».".into());
+            } else if intent == "list" {
+                tool = "tasks.list".into();
+                answer = Some(tasks_list_answer(&working));
+            } else {
+                answer = Some(advice_text(&working, &intent));
+            }
         }
     }
 
@@ -844,19 +1177,23 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
     if len > TASK_MAX_HISTORY {
         working.chat.drain(0..len - TASK_MAX_HISTORY);
     }
+    let entities = extract_entities(state, question, now_ms);
     AdvisorReply {
         state: working,
         answer,
         intent,
         tool,
         task_added,
+        classification: Some(classification),
+        entities,
+        clarification,
     }
 }
 
 /// Строка-подсказка о размере модели для интерфейса.
 pub fn model_note() -> String {
     format!(
-        "Обученный на {} учебных фразах классификатор Naive Bayes; ответы формируются из расчётов и шаблонов. Не генеративная LLM и не замена агроному.",
+        "Обученный на {} учебных фразах классификатор (логистическая регрессия v2); ответы формируются из расчётов и шаблонов. Не генеративная LLM и не замена агроному.",
         model().samples
     )
 }

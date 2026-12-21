@@ -285,6 +285,62 @@ pub fn validate_state(s: &State) -> Vec<Issue> {
         }
         out.extend(validate_field(f));
     }
+    if s.fields.len() > 50 {
+        push(
+            &mut out,
+            None,
+            "too_many_fields",
+            "error",
+            format!("Слишком много полей: {} (максимум 50).", s.fields.len()),
+        );
+    }
+    for f in &s.fields {
+        if f.name.chars().count() > 120 {
+            push(
+                &mut out,
+                Some(f.id),
+                "name_too_long",
+                "error",
+                format!("Поле {}: название длиннее 120 символов.", f.id),
+            );
+        }
+        if f.crop.chars().count() > 80 {
+            push(
+                &mut out,
+                Some(f.id),
+                "crop_too_long",
+                "error",
+                format!("Поле «{}»: название культуры длиннее 80 символов.", f.name),
+            );
+        }
+        if f.source.chars().count() > 200 {
+            push(
+                &mut out,
+                Some(f.id),
+                "source_too_long",
+                "error",
+                format!("Поле «{}»: источник данных длиннее 200 символов.", f.name),
+            );
+        }
+    }
+    if s.region.chars().count() > 120 {
+        push(
+            &mut out,
+            None,
+            "region_too_long",
+            "error",
+            "Название региона длиннее 120 символов.".into(),
+        );
+    }
+    if s.tasks.len() > 2000 {
+        push(
+            &mut out,
+            None,
+            "too_many_tasks",
+            "error",
+            format!("Слишком много задач: {} (максимум 2000).", s.tasks.len()),
+        );
+    }
     for t in &s.tasks {
         if t.text.trim().is_empty() {
             push(
@@ -295,6 +351,27 @@ pub fn validate_state(s: &State) -> Vec<Issue> {
                 "Пустой текст задачи будет проигнорирован.".into(),
             );
         }
+        if t.text.chars().count() > 500 {
+            push(
+                &mut out,
+                None,
+                "task_too_long",
+                "error",
+                format!("Задача #{}: текст длиннее 500 символов.", t.id),
+            );
+        }
+    }
+    if s.chat.len() > 500 {
+        push(
+            &mut out,
+            None,
+            "too_many_messages",
+            "error",
+            format!(
+                "История чата слишком длинная: {} сообщений (максимум 500).",
+                s.chat.len()
+            ),
+        );
     }
     out
 }

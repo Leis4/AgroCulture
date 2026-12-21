@@ -1,0 +1,12 @@
+{
+  "runtime": "Tauri 2 / WebView2 / Rust core",
+  "model_version": 2,
+  "model_samples": 1920,
+  "ipc_ms_per_op": {
+    "ask_ms": 14.79,
+    "commit_ms": 14.97,
+    "reset_ms": 11.9
+  },
+  "chat_badge": "ML v2: money · уверенность 91% · признаки: поля, сколько, первого",
+  "data_path": "C:\\Users\\Sultan\\AppData\\Roaming\\ru.rgau.fiduceagro\\state.json"
+}

@@ -1,0 +1,112 @@
+{
+  "original_commit": "ade8c3a",
+  "original_path": "fiduce-agro/FiduceAgro.html",
+  "original_sha256": "34db6acff2a34aee121d79741ab2a913a9b434df31e9261b72620093a663feae",
+  "current_sha256": "69a6179fe8d90934d75151b0d06e357716cf46ba104a5d638361b24b2ea7bbc3",
+  "viewports": {
+    "desktop-1440x1000": {
+      "original_vs_baseline": {
+        "same_size": true,
+        "changed_px": 0,
+        "changed_percent": 0.0,
+        "bbox": null,
+        "identical": true
+      },
+      "current_vs_original": {
+        "same_size": true,
+        "changed_px": 0,
+        "changed_percent": 0.0,
+        "bbox": null,
+        "identical": true
+      },
+      "current_vs_baseline": {
+        "same_size": true,
+        "changed_px": 0,
+        "changed_percent": 0.0,
+        "bbox": null,
+        "identical": true
+      },
+      "original_errors": [],
+      "current_errors": [],
+      "original_total": {
+        "t": 760,
+        "a": 200,
+        "y": 3.8,
+        "r": 16064000,
+        "c": 8880000,
+        "p": 7184000
+      },
+      "current_total": {
+        "t": 760,
+        "a": 200,
+        "y": 3.8,
+        "r": 16064000,
+        "c": 8880000,
+        "p": 7184000
+      },
+      "original_css": {
+        "sw": 1440,
+        "iw": 1440,
+        "sh": 1000
+      },
+      "current_css": {
+        "sw": 1440,
+        "iw": 1440,
+        "sh": 1000
+      }
+    },
+    "mobile-390x844": {
+      "original_vs_baseline": {
+        "same_size": true,
+        "changed_px": 0,
+        "changed_percent": 0.0,
+        "bbox": null,
+        "identical": true
+      },
+      "current_vs_original": {
+        "same_size": true,
+        "changed_px": 0,
+        "changed_percent": 0.0,
+        "bbox": null,
+        "identical": true
+      },
+      "current_vs_baseline": {
+        "same_size": true,
+        "changed_px": 0,
+        "changed_percent": 0.0,
+        "bbox": null,
+        "identical": true
+      },
+      "original_errors": [],
+      "current_errors": [],
+      "original_total": {
+        "t": 760,
+        "a": 200,
+        "y": 3.8,
+        "r": 16064000,
+        "c": 8880000,
+        "p": 7184000
+      },
+      "current_total": {
+        "t": 760,
+        "a": 200,
+        "y": 3.8,
+        "r": 16064000,
+        "c": 8880000,
+        "p": 7184000
+      },
+      "original_css": {
+        "sw": 390,
+        "iw": 390,
+        "sh": 1367
+      },
+      "current_css": {
+        "sw": 390,
+        "iw": 390,
+        "sh": 1367
+      }
+    }
+  },
+  "failures": [],
+  "result": "PASS"
+}

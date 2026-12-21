@@ -24,4 +24,8 @@ codegen-units = 1
 panic = "abort"
 strip = true
 
+[lib]
+name = "fiduce_agro_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [workspace]

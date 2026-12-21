@@ -1,67 +1,253 @@
 {
-  "samples_in_model": 168,
-  "vocab_size": 216,
-  "holdout_total": 34,
-  "correct": 30,
-  "accuracy_percent": 88.24,
+  "model_version": 2,
+  "algorithm": "hashed_logistic_regression",
+  "model_bytes": 130893,
+  "train_samples": 1920,
+  "samples_in_model": 1920,
+  "holdout_total": 120,
+  "correct": 116,
+  "accuracy_percent": 96.67,
+  "macro_f1": 0.9663,
+  "unknown_recall": 0.9333,
+  "threshold": 0.44,
+  "temperature": 0.44,
+  "calibration_oof": {
+    "oof_accuracy": 0.9875,
+    "oof_accuracy_with_threshold": 0.988,
+    "oof_logloss": 0.0533,
+    "fold": 5,
+    "seed": 2026
+  },
+  "ece_10bin": 0.0227,
+  "calibration_bins": [
+    {
+      "range": [
+        0.3,
+        0.4
+      ],
+      "count": 1,
+      "confidence": 0.3236,
+      "accuracy": 0.0
+    },
+    {
+      "range": [
+        0.4,
+        0.5
+      ],
+      "count": 3,
+      "confidence": 0.4749,
+      "accuracy": 0.6667
+    },
+    {
+      "range": [
+        0.5,
+        0.6
+      ],
+      "count": 2,
+      "confidence": 0.5495,
+      "accuracy": 1.0
+    },
+    {
+      "range": [
+        0.6,
+        0.7
+      ],
+      "count": 3,
+      "confidence": 0.6477,
+      "accuracy": 0.6667
+    },
+    {
+      "range": [
+        0.7,
+        0.8
+      ],
+      "count": 1,
+      "confidence": 0.7244,
+      "accuracy": 1.0
+    },
+    {
+      "range": [
+        0.8,
+        0.9
+      ],
+      "count": 3,
+      "confidence": 0.8406,
+      "accuracy": 1.0
+    },
+    {
+      "range": [
+        0.9,
+        1.0
+      ],
+      "count": 107,
+      "confidence": 0.9896,
+      "accuracy": 0.9907
+    }
+  ],
   "per_class": {
     "task": {
-      "correct": 4,
-      "total": 4
+      "support": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "yield": {
-      "correct": 4,
-      "total": 4
+      "support": 15,
+      "precision": 0.9375,
+      "recall": 1.0,
+      "f1": 0.9677
     },
     "weather": {
-      "correct": 4,
-      "total": 4
+      "support": 15,
+      "precision": 0.9375,
+      "recall": 1.0,
+      "f1": 0.9677
     },
     "soil": {
-      "correct": 4,
-      "total": 4
+      "support": 15,
+      "precision": 1.0,
+      "recall": 0.8667,
+      "f1": 0.9286
     },
     "money": {
-      "correct": 3,
-      "total": 4
+      "support": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "data": {
-      "correct": 3,
-      "total": 4
+      "support": 15,
+      "precision": 1.0,
+      "recall": 0.9333,
+      "f1": 0.9655
     },
     "list": {
-      "correct": 4,
-      "total": 4
+      "support": 15,
+      "precision": 0.9375,
+      "recall": 1.0,
+      "f1": 0.9677
     },
     "unknown": {
-      "correct": 4,
-      "total": 6
+      "support": 15,
+      "precision": 0.9333,
+      "recall": 0.9333,
+      "f1": 0.9333
+    }
+  },
+  "confusion_matrix": {
+    "task": {
+      "task": 15,
+      "yield": 0,
+      "weather": 0,
+      "soil": 0,
+      "money": 0,
+      "data": 0,
+      "list": 0,
+      "unknown": 0
+    },
+    "yield": {
+      "task": 0,
+      "yield": 15,
+      "weather": 0,
+      "soil": 0,
+      "money": 0,
+      "data": 0,
+      "list": 0,
+      "unknown": 0
+    },
+    "weather": {
+      "task": 0,
+      "yield": 0,
+      "weather": 15,
+      "soil": 0,
+      "money": 0,
+      "data": 0,
+      "list": 0,
+      "unknown": 0
+    },
+    "soil": {
+      "task": 0,
+      "yield": 0,
+      "weather": 1,
+      "soil": 13,
+      "money": 0,
+      "data": 0,
+      "list": 0,
+      "unknown": 1
+    },
+    "money": {
+      "task": 0,
+      "yield": 0,
+      "weather": 0,
+      "soil": 0,
+      "money": 15,
+      "data": 0,
+      "list": 0,
+      "unknown": 0
+    },
+    "data": {
+      "task": 0,
+      "yield": 1,
+      "weather": 0,
+      "soil": 0,
+      "money": 0,
+      "data": 14,
+      "list": 0,
+      "unknown": 0
+    },
+    "list": {
+      "task": 0,
+      "yield": 0,
+      "weather": 0,
+      "soil": 0,
+      "money": 0,
+      "data": 0,
+      "list": 15,
+      "unknown": 0
+    },
+    "unknown": {
+      "task": 0,
+      "yield": 0,
+      "weather": 0,
+      "soil": 0,
+      "money": 0,
+      "data": 0,
+      "list": 1,
+      "unknown": 14
     }
   },
   "errors": [
     {
-      "expected": "money",
+      "expected": "soil",
+      "got": "weather",
+      "top_class": "weather",
+      "confidence": 0.4933,
+      "query": "как плодородие влияет на урожай"
+    },
+    {
+      "expected": "soil",
       "got": "unknown",
-      "query": "какая будет выручка с полей"
+      "top_class": "soil",
+      "confidence": 0.3236,
+      "query": "что с гумусом"
     },
     {
       "expected": "data",
-      "got": "unknown",
-      "query": "на чем основана модель"
-    },
-    {
-      "expected": "unknown",
       "got": "yield",
-      "query": "расскажи анекдот"
+      "top_class": "yield",
+      "confidence": 0.661,
+      "query": "на чем построен прогноз"
     },
     {
       "expected": "unknown",
-      "got": "task",
-      "query": "напиши стих про осень"
+      "got": "list",
+      "top_class": "list",
+      "confidence": 0.9556,
+      "query": "что поесть на завтра"
     }
   ],
   "latency_ms": {
-    "mean": 0.0191,
-    "p95": 0.0261
+    "mean": 0.0636,
+    "p95": 0.0782
   }
 }
