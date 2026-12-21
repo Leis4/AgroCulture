@@ -2,7 +2,7 @@
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "channel": "release-candidate",
-  "build_time_utc": "2026-12-21T22:26:36+00:00",
+  "build_time_utc": "2026-12-21T22:36:02+00:00",
   "source_base_commit": "46cba4b",
   "source_branch": "overnight/ultimate-lab",
   "platforms": [
@@ -13,33 +13,33 @@
   "artifacts": [
     {
       "path": "dist/windows/FiduceAgro.exe",
-      "bytes": 3286528,
-      "sha256": "083b28d8d5bd3a016170426c23d4b9cbb683ba7ec4785993c74d4f02f0061371"
+      "bytes": 3287040,
+      "sha256": "7086e185d77ab78dd7f26bb0470b5dde345ca3590d253346436d414113e2f93a"
     },
     {
       "path": "dist/android/FiduceAgro.apk",
-      "bytes": 6263575,
-      "sha256": "aa3a5627fa8bd4acf9bef12c63ff92422f0eb15d98890e583862615ce5abd8c2"
+      "bytes": 6263703,
+      "sha256": "99ede0b7ef7b3f8e93e23aaf06a657bebd3eb36f536e722e6c3b6a861f1ad5e7"
     },
     {
       "path": "dist/desktop/index.html",
-      "bytes": 253482,
-      "sha256": "a6692476895b93c8be02bfac838f71ef89c85294d4812aae61f517be80f7b19d"
+      "bytes": 253908,
+      "sha256": "a87be461f9d4175cbbacee3905b6c88ff9f5578e702bfb26fe751ece44432677"
     },
     {
       "path": "fiduce-agro/FiduceAgro.html",
-      "bytes": 252422,
-      "sha256": "3dcb1b55483c201893467fcff95f7edb057b5a33a508f660763ba9e05da1a876"
+      "bytes": 252848,
+      "sha256": "498da8a2046d3e49435d84c6954b1e3b7c4e091aedceba1783050b74c4366c18"
     },
     {
       "path": "fiduce-agro/FiduceAgro.apk",
-      "bytes": 6263575,
-      "sha256": "aa3a5627fa8bd4acf9bef12c63ff92422f0eb15d98890e583862615ce5abd8c2"
+      "bytes": 6263703,
+      "sha256": "99ede0b7ef7b3f8e93e23aaf06a657bebd3eb36f536e722e6c3b6a861f1ad5e7"
     },
     {
       "path": "fiduce-agro/app.html",
-      "bytes": 81683,
-      "sha256": "0efa1541d213c16c86e93bb0f4d5287e4359d7ef07f0d6cfc5c0469d23abdb1c"
+      "bytes": 82110,
+      "sha256": "7b4313ec3394057e72b9c34d342e5f167c5de2c6ba0d904c7ac0a2f445771662"
     },
     {
       "path": "fiduce-agro/model.json",
@@ -60,6 +60,7 @@
     "docs/reports/kb_js.json": "PASS",
     "docs/reports/chat_clear.json": "PASS",
     "docs/reports/chat_search.json": "PASS",
+    "docs/reports/chat_export.json": "PASS",
     "docs/reports/responsive_qa.json": "PASS",
     "docs/reports/memory_stress.json": "PASS",
     "docs/reports/reference_check.json": "PASS",

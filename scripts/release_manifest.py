@@ -42,6 +42,7 @@ REPORTS = [
     "docs/reports/kb_js.json",
     "docs/reports/chat_clear.json",
     "docs/reports/chat_search.json",
+    "docs/reports/chat_export.json",
     "docs/reports/responsive_qa.json",
     "docs/reports/memory_stress.json",
     "docs/reports/reference_check.json",
