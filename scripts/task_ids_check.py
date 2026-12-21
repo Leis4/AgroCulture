@@ -8,7 +8,9 @@
 - все id различны и строго возрастают;
 - deleteTask(id второй) удаляет ровно одну задачу;
 - toggleTask(id третьей) переключает ровно одну;
-- текст обрезается до 300 символов; пустой текст не добавляется.
+- текст обрезается до 300 символов; пустой текст не добавляется;
+- на экране «Задачи» сводка скрыта при пустом списке и показывает
+  «Всего задач: N · выполнено: X · осталось: Y» после добавления/отметки.
 
 Отчёт: docs/reports/task_ids.json.
 """
@@ -37,6 +39,8 @@ def main() -> int:
         page.wait_for_timeout(150)
         res = page.evaluate("""async () => {
           state.tasks = []; save();
+          go('tasks');
+          const emptySummary = !!document.getElementById('tasksSummary');
           const realNow = Date.now;
           Date.now = () => 1800000000000;
           let empty = false, addedA = false;
@@ -56,7 +60,9 @@ def main() -> int:
           const afterDelete = state.tasks.map(t => t.text.slice(0, 12));
           await toggleTask(idC);
           const done = state.tasks.map(t => ({text: t.text.slice(0, 12), done: t.done}));
-          return {empty, addedA, ids, unique, increasing, afterDelete, done,
+          go('tasks');
+          const summary = document.getElementById('tasksSummary')?.textContent || '';
+          return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary,
                   lenC: state.tasks.find(t => t.id === idC)?.text.length || 0};
         }""")
         checks = res
@@ -64,7 +70,9 @@ def main() -> int:
               and len(res["afterDelete"]) == 2 and res["afterDelete"][0] == "Задача A"
               and res["afterDelete"][1].startswith("XXXXXXXXXXXX")
               and len(res["done"]) == 2 and res["done"][0]["done"] is False
-              and res["done"][1]["done"] is True and res["lenC"] == 300)
+              and res["done"][1]["done"] is True and res["lenC"] == 300
+              and res["emptySummary"] is False
+              and res["summary"] == "Всего задач: 2 · выполнено: 1 · осталось: 1")
         if not ok:
             errors.append(f"task id/behavior invalid: {res}")
         checks["js_errors"] = errs
