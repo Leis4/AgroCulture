@@ -1,0 +1,549 @@
+{
+  "widths": {
+    "320": {
+      "pages": [
+        {
+          "page": "home",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "fields",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "analytics",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "scenarios",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "tasks",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "drones",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "reports",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "formulas",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "assistant",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "settings",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "more",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "demo",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        }
+      ],
+      "errors": [],
+      "keyboard": {
+        "innerHeight": 780,
+        "active": "q",
+        "overflow_px": 0
+      },
+      "js_errors": []
+    },
+    "360": {
+      "pages": [
+        {
+          "page": "home",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "fields",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "analytics",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "scenarios",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "tasks",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "drones",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "reports",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "formulas",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "assistant",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "settings",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "more",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "demo",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        }
+      ],
+      "errors": [],
+      "keyboard": {
+        "innerHeight": 780,
+        "active": "q",
+        "overflow_px": 0
+      },
+      "js_errors": []
+    },
+    "390": {
+      "pages": [
+        {
+          "page": "home",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "fields",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "analytics",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "scenarios",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "tasks",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "drones",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "reports",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "formulas",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "assistant",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "settings",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "more",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "demo",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        }
+      ],
+      "errors": [],
+      "keyboard": {
+        "innerHeight": 780,
+        "active": "q",
+        "overflow_px": 0
+      },
+      "js_errors": []
+    },
+    "412": {
+      "pages": [
+        {
+          "page": "home",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "fields",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "analytics",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "scenarios",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "tasks",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "drones",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "reports",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "formulas",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "assistant",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "settings",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "more",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "demo",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        }
+      ],
+      "errors": [],
+      "keyboard": {
+        "innerHeight": 780,
+        "active": "q",
+        "overflow_px": 0
+      },
+      "js_errors": []
+    },
+    "480": {
+      "pages": [
+        {
+          "page": "home",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "fields",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "analytics",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "scenarios",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "tasks",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "drones",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "reports",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "formulas",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "assistant",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "settings",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "more",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        },
+        {
+          "page": "demo",
+          "overflow_px": 0,
+          "offenders": [],
+          "clipped": [],
+          "tap": 4,
+          "small_tap": []
+        }
+      ],
+      "errors": [],
+      "keyboard": {
+        "innerHeight": 780,
+        "active": "q",
+        "overflow_px": 0
+      },
+      "js_errors": []
+    }
+  },
+  "result": "PASS",
+  "errors": [],
+  "keyboard_360x500": {
+    "keyboard": {
+      "innerHeight": 420,
+      "active": "q",
+      "overflow_px": 0
+    },
+    "errors": []
+  }
+}

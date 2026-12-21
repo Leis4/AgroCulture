@@ -2,124 +2,124 @@
   "runtime": "Tauri 2 / WebView2 / Rust core (release EXE)",
   "path_with_spaces_and_cyrillic": "E:\\KARDON_WORK\\temp\\opencode\\Fiduce Agro — тест запуска",
   "cold_launch": {
-    "window_ready_ms": 304.2,
+    "window_ready_ms": 66.1,
     "loaded_observed_after_ms": 3000,
     "startup_measured": "от старта процесса до появления окна с заголовком «Fiduce Agro»; контент WebView2 догружается асинхронно, замер покоя — через 3 с",
     "processes": [
       {
-        "pid": 5020,
+        "pid": 9168,
         "name": "FiduceAgro.exe",
         "rss_mb": 23.8,
-        "private_mb": 5.1
+        "private_mb": 4.9
       },
       {
-        "pid": 6460,
+        "pid": 11244,
         "name": "msedgewebview2.exe",
-        "rss_mb": 113.0,
-        "private_mb": 36.3
+        "rss_mb": 112.1,
+        "private_mb": 35.7
       },
       {
-        "pid": 3000,
+        "pid": 11668,
         "name": "msedgewebview2.exe",
         "rss_mb": 9.4,
         "private_mb": 2.5
       },
       {
-        "pid": 9188,
+        "pid": 15400,
         "name": "msedgewebview2.exe",
-        "rss_mb": 84.0,
-        "private_mb": 129.4
+        "rss_mb": 85.1,
+        "private_mb": 140.3
       },
       {
-        "pid": 1128,
+        "pid": 10968,
         "name": "msedgewebview2.exe",
         "rss_mb": 33.4,
         "private_mb": 10.7
       },
       {
-        "pid": 4376,
+        "pid": 8304,
         "name": "msedgewebview2.exe",
         "rss_mb": 19.0,
         "private_mb": 7.1
       },
       {
-        "pid": 7700,
+        "pid": 10476,
         "name": "msedgewebview2.exe",
-        "rss_mb": 70.2,
-        "private_mb": 32.0
+        "rss_mb": 70.6,
+        "private_mb": 33.1
       }
     ],
     "process_count": 7,
-    "total_rss_mb": 352.8,
-    "total_private_mb": 223.1,
-    "idle_cpu_one_core_percent": 2.73,
-    "idle_cpu_all_cores_percent": 0.23,
+    "total_rss_mb": 353.4,
+    "total_private_mb": 234.3,
+    "idle_cpu_one_core_percent": 3.91,
+    "idle_cpu_all_cores_percent": 0.33,
     "gpu": {
       "available": true,
       "app_gpu_percent": 0.0,
       "engines_max": {
-        "9188": 0.0
+        "15400": 0.0
       }
     }
   },
   "warm_repeat_launch": {
-    "window_ready_ms": 26.5,
+    "window_ready_ms": 26.7,
     "loaded_observed_after_ms": 3000,
     "startup_measured": "от старта процесса до появления окна с заголовком «Fiduce Agro»; контент WebView2 догружается асинхронно, замер покоя — через 3 с",
     "processes": [
       {
-        "pid": 4924,
+        "pid": 6764,
         "name": "FiduceAgro.exe",
-        "rss_mb": 23.6,
-        "private_mb": 4.8
+        "rss_mb": 23.8,
+        "private_mb": 4.9
       },
       {
-        "pid": 1632,
+        "pid": 12604,
         "name": "msedgewebview2.exe",
-        "rss_mb": 121.3,
-        "private_mb": 37.5
+        "rss_mb": 119.3,
+        "private_mb": 37.6
       },
       {
-        "pid": 8308,
+        "pid": 11328,
         "name": "msedgewebview2.exe",
         "rss_mb": 9.4,
         "private_mb": 2.5
       },
       {
-        "pid": 7832,
+        "pid": 2692,
         "name": "msedgewebview2.exe",
-        "rss_mb": 82.0,
-        "private_mb": 132.0
+        "rss_mb": 81.3,
+        "private_mb": 138.2
       },
       {
-        "pid": 16248,
+        "pid": 6624,
         "name": "msedgewebview2.exe",
-        "rss_mb": 33.5,
+        "rss_mb": 33.4,
         "private_mb": 10.7
       },
       {
-        "pid": 12368,
+        "pid": 6032,
         "name": "msedgewebview2.exe",
         "rss_mb": 19.0,
         "private_mb": 7.1
       },
       {
-        "pid": 15156,
+        "pid": 16048,
         "name": "msedgewebview2.exe",
-        "rss_mb": 70.2,
-        "private_mb": 32.0
+        "rss_mb": 70.9,
+        "private_mb": 32.3
       }
     ],
     "process_count": 7,
-    "total_rss_mb": 359.0,
-    "total_private_mb": 226.6,
+    "total_rss_mb": 357.1,
+    "total_private_mb": 233.3,
     "idle_cpu_one_core_percent": 0.39,
     "idle_cpu_all_cores_percent": 0.03,
     "gpu": {
       "available": true,
       "app_gpu_percent": 0.0,
       "engines_max": {
-        "7832": 0.0
+        "2692": 0.0
       }
     }
   },

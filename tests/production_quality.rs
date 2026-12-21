@@ -694,3 +694,21 @@ fn advisor_handles_colloquial_fields_multi_intent_and_ambiguous_requests() {
         assert!(!r.task_added, "{q}");
     }
 }
+
+#[test]
+fn advisor_uses_local_knowledge_base_with_sources() {
+    let now = 1_798_000_000_000u64;
+    let demo = State::demo();
+    let r = ask(&demo, "Что показывает NDVI?", now);
+    assert_eq!(r.intent, "knowledge", "{}", r.answer);
+    assert!(r.tool.starts_with("knowledge.kb_"), "{}", r.tool);
+    assert!(r.answer.contains("Источник:") && r.answer.contains("Ограничения:"));
+    assert!(r.answer.contains("NDVI"));
+    assert_eq!(r.state.fields.len(), demo.fields.len());
+    let r2 = ask(&demo, "Какая кислотность почвы оптимальна?", now);
+    assert_eq!(r2.tool, "knowledge.kb_soil_ph");
+    // Числовой вопрос о поле по-прежнему идёт в расчёт, а не в базу знаний.
+    let r3 = ask(&demo, "Сколько прибыли у первого поля?", now);
+    assert_ne!(r3.intent, "knowledge");
+    assert!(r3.answer.contains("руб") || r3.answer.contains("₽"), "{}", r3.answer);
+}

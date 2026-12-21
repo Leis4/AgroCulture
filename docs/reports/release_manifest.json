@@ -1,7 +1,10 @@
 {
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
-  "date": "2026-12-21",
+  "channel": "release-candidate",
+  "build_time_utc": "2026-12-21T21:41:02+00:00",
+  "source_base_commit": "46cba4b",
+  "source_branch": "overnight/ultimate-lab",
   "platforms": [
     "Windows x64 (Tauri 2 / WebView2)",
     "Android arm64-v8a (Tauri 2)",
@@ -10,62 +13,78 @@
   "artifacts": [
     {
       "path": "dist/windows/FiduceAgro.exe",
-      "bytes": 3255808,
-      "sha256": "bd5dbf123845aea0766ceef27bef0536366d20d12e6896064a276c87f57efa74"
+      "bytes": 3282944,
+      "sha256": "dcd62cc003272ab3c8f71cef4193c9a9ae0acf4711ad9a38da20c77354bdd840"
     },
     {
       "path": "dist/android/FiduceAgro.apk",
-      "bytes": 6232743,
-      "sha256": "351ff04934a0579ddb63e465bc71b69c11a6703f989726dd4925ed4054513c46"
+      "bytes": 6259671,
+      "sha256": "6b7771525aecb9d2fd17e0307f7554dbde2ecec8f4e5dda691ef60207aac5417"
     },
     {
       "path": "dist/desktop/index.html",
-      "bytes": 230452,
-      "sha256": "562f715d2c44f02f58d994ca4f0264bc4514b8dfda38fb677da5b0a3a985b5a8"
+      "bytes": 236671,
+      "sha256": "c579487dff30a5a54cfbcb9fb805cfd357c934a83bd4a769d6e1e1b45f1a9cf5"
     },
     {
       "path": "fiduce-agro/FiduceAgro.html",
-      "bytes": 229392,
-      "sha256": "5717a7febcc8d4ee00fd2440a115341995d0cee9a7da8517371e3884bcd48c12"
+      "bytes": 235611,
+      "sha256": "d97ae7e087f3a91269eec44a87b117c7b0d5d474f19a5bb9cfb883d8e1cde620"
     },
     {
       "path": "fiduce-agro/FiduceAgro.apk",
-      "bytes": 6232743,
-      "sha256": "351ff04934a0579ddb63e465bc71b69c11a6703f989726dd4925ed4054513c46"
+      "bytes": 6259671,
+      "sha256": "6b7771525aecb9d2fd17e0307f7554dbde2ecec8f4e5dda691ef60207aac5417"
     },
     {
       "path": "fiduce-agro/app.html",
-      "bytes": 72429,
-      "sha256": "89ee7ef6cce1459e88c4250a71786142a08c5495885b6782a76f54b0b2558ce6"
+      "bytes": 78693,
+      "sha256": "085dd22f33f961d19cfb205d9d6b5a7e7e5fee2630689cf69dee6aa9d7419708"
     },
     {
       "path": "fiduce-agro/model.json",
       "bytes": 130893,
       "sha256": "59473b3237415270bffd816108d2ef47cae5b73eccf4d2b48466da41c46e20c8"
+    },
+    {
+      "path": "knowledge/knowledge_base.json",
+      "bytes": 13838,
+      "sha256": "f6f1e47eaba39e17504677e7b9958533d089d98e8fc147a8161dc977b1dd3eb0"
     }
   ],
   "checks": {
     "docs/reports/ui_e2e.json": "PASS",
     "docs/reports/motion_report.json": "PASS",
-    "docs/reports/screenshots_report.json": "PASS",
+    "docs/reports/banner_motion.json": "PASS",
+    "docs/reports/responsive_qa.json": "PASS",
+    "docs/reports/memory_stress.json": "PASS",
     "docs/reports/reference_check.json": "PASS",
     "docs/reports/security_report.json": "PASS",
     "docs/reports/perf_ui.json": "PASS",
     "docs/reports/perf_frame.json": "PASS",
     "docs/reports/perf_native.json": "NATIVE_E2E_OK (e2e_native.py); IPC measured",
-    "docs/reports/perf_native_system.json": "measured cold/warm launch, RSS, CPU, GPU",
+    "docs/reports/perf_native_system.json": "measured cold/warm launch, RSS, CPU, GPU; cold window 66.1 ms",
     "docs/reports/android_verification.json": "PASS",
     "docs/reports/scientific_validation.json": "PASS",
     "docs/reports/scientific_data_audit.json": "insufficient",
+    "docs/reports/perf_core.json": "nanosecond microbenchmarks + component breakdown; evaluate_1000 median 11377.0 µs",
+    "docs/reports/memory_rust.json": "Rust core working set: 2 fields 4.48 MB, 10000 fields held 43.25 MB; returns to 5.25 MB after drop",
     "ml/evaluation/independent_report.json": "111/111 contract PASS; raw argmax 88.89%",
-    "ml/evaluation/latest_report.json": "holdout accuracy 96.67",
+    "ml/evaluation/latest_report.json": "holdout accuracy 96.67%, macro-F1 0.9663",
     "ml/evaluation/data_audit.json": "PASS",
-    "ml/evaluation/model_comparison.json": "compared 3 candidates; selected hashed LR"
+    "ml/evaluation/model_comparison.json": "compared 5 candidates; selected hashed LR"
+  },
+  "reference_baseline_sha256": {
+    "desktop-1440x1000.png": "7b6091324f0b8495cc3034f730f2478fb8fda06f554f82036177bbedf854cbb2",
+    "mobile-390x844.png": "17cb0eccbf7c6bbbea420da5a992ea82fa8be755d57963b4ee1484d051469ff7"
   },
   "known_limitations": [
     "Android APK не запускался на физическом устройстве/эмуляторе в среде сборки; чек-лист в docs/ANDROID_TEST_PLAN.md.",
     "Windows EXE без Authenticode; Android APK подписан демонстрационным самоподписанным ключом.",
+    "Оригинальный вложенный референс-скриншот недоступен в среде; эталоном служат сохранённые baseline-снимки с зафиксированными SHA-256.",
+    "Overnight APK пересобран с новым демонстрационным ключом (CN=Fiduce Agro Demo, SHA-256 d77377b0097077803159f3f32b3af68fb1622228954537768e9ef99f4468d33a): пароль предыдущего ключа недоступен, поэтому обновление поверх старой установки невозможно без переустановки.",
     "Drones/спутниковые сервисы не подключены (офлайн-прототип); погодные коэффициенты учебные.",
-    "Реальная историческая таблица урожайности отсутствует — калибровка невозможна (scientific_data_audit.json)."
+    "Реальная историческая таблица урожайности отсутствует — калибровка невозможна (scientific_data_audit.json).",
+    "10000 полей evaluate занимает ~0.12 с (opt-level=z) — вне типового UI-сценария; lazy derive не внедрён, см. PERFORMANCE_OVERNIGHT.md."
   ]
 }

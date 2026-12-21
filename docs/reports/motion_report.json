@@ -6,10 +6,10 @@
         {
           "page": "home",
           "animated_cards": 8,
-          "animations_started": 13,
+          "animations_started": 15,
           "counter_values": [
-            "107т",
-            "0,54 т/га",
+            "105т",
+            "0,52 т/га",
             "28га"
           ],
           "running_after_820ms": 0,
@@ -22,9 +22,9 @@
           "animated_cards": 6,
           "animations_started": 7,
           "counter_values": [
-            "76т",
-            "0,38 т/га",
-            "20га"
+            "147т",
+            "0,73 т/га",
+            "39га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -36,9 +36,9 @@
           "animated_cards": 8,
           "animations_started": 14,
           "counter_values": [
-            "166т",
-            "0,82 т/га",
-            "43га"
+            "149т",
+            "0,75 т/га",
+            "39га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -146,10 +146,10 @@
         {
           "page": "home",
           "animated_cards": 8,
-          "animations_started": 12,
+          "animations_started": 13,
           "counter_values": [
-            "105т",
-            "0,52 т/га",
+            "106т",
+            "0,53 т/га",
             "28га"
           ],
           "running_after_820ms": 0,
@@ -162,9 +162,9 @@
           "animated_cards": 6,
           "animations_started": 7,
           "counter_values": [
-            "110т",
-            "0,55 т/га",
-            "29га"
+            "166т",
+            "0,83 т/га",
+            "44га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -176,9 +176,9 @@
           "animated_cards": 8,
           "animations_started": 14,
           "counter_values": [
-            "110т",
-            "0,55 т/га",
-            "29га"
+            "165т",
+            "0,82 т/га",
+            "43га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -375,9 +375,9 @@
     },
     "counter_animation": {
       "early": [
-        "188т",
-        "0,94 т/га",
-        "49га"
+        "183т",
+        "0,92 т/га",
+        "48га"
       ],
       "final": [
         "760 т",

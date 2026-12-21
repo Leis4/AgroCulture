@@ -1,32 +1,46 @@
 {
   "apk": "dist/android/FiduceAgro.apk",
-  "bytes": 6232743,
-  "sha256": "351ff04934a0579ddb63e465bc71b69c11a6703f989726dd4925ed4054513c46",
+  "bytes": 6259671,
+  "sha256": "6b7771525aecb9d2fd17e0307f7554dbde2ecec8f4e5dda691ef60207aac5417",
   "badging": [
     "package: name='ru.rgau.fiduceagro' versionCode='9000' versionName='0.9.0-rc.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
     "minSdkVersion:'24'",
     "targetSdkVersion:'36'",
     "uses-permission: name='ru.rgau.fiduceagro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'",
-    "native-code: 'arm64-v8a'"
+    "application-label:'FiduceAgro'",
+    "application-label-af:'FiduceAgro'",
+    "application-label-am:'FiduceAgro'",
+    "application-label-ar:'FiduceAgro'",
+    "application-label-as:'FiduceAgro'",
+    "application-label-az:'FiduceAgro'",
+    "application-label-be:'FiduceAgro'",
+    "application-label-bg:'FiduceAgro'"
   ],
   "apksigner_verifies": true,
   "signature_schemes": {
-    "Verified using v1 scheme (JAR signing)": "false",
-    "Verified using v2 scheme (APK Signature Scheme v2)": "true",
-    "Verified using v3 scheme (APK Signature Scheme v3)": "false",
-    "Verified using v3.1 scheme (APK Signature Scheme v3.1)": "false",
-    "Verified using v4 scheme (APK Signature Scheme v4)": "false"
+    "Verified using vv1 scheme": false,
+    "Verified using vv2 scheme": true,
+    "Verified using vv3 scheme": false,
+    "Verified using vv3.1 scheme": false,
+    "Verified using vv4 scheme": false
   },
   "certificate": [
     "Signer #1 certificate DN: CN=Fiduce Agro Demo, OU=Competition, O=Fiduce Agro, L=Krasnodar, C=RU",
-    "Signer #1 certificate SHA-256 digest: 9eae5ff50137e1db1b0d48fb2a8130c40dd29b9904b34004dd37cece0a326668"
+    "Signer #1 certificate SHA-256 digest: d77377b0097077803159f3f32b3af68fb1622228954537768e9ef99f4468d33a",
+    "Signer #1 certificate SHA-1 digest: eaf011f1c7643997a2ee304bc7842e2bad251e64",
+    "Signer #1 certificate MD5 digest: 381ed22a7140bd4e55d61a28510730c8"
   ],
-  "embedded_version_found": true,
-  "embedded_ui_strings_check": "not_verifiable_as_plain_string (ассеты Tauri сжаты; сборка APK пересобирает UI из fiduce-agro/app.html до упаковки)",
   "internet_permission": false,
-  "ui_asset_sha256": "562f715d2c44f02f58d994ca4f0264bc4514b8dfda38fb677da5b0a3a985b5a8",
-  "ui_asset_mtime_utc": "2026-12-21T20:45:05.929594+00:00",
-  "apk_mtime_utc": "2026-12-21T20:45:49.323384+00:00",
-  "ui_built_before_apk": true,
-  "signing_note": "Демонстрационный самоподписанный ключ; пароль не хранится в репозитории."
+  "embedded_version_found": true,
+  "android_asset_sha256": "d97ae7e087f3a91269eec44a87b117c7b0d5d474f19a5bb9cfb883d8e1cde620",
+  "android_asset_ui_markers": {
+    "mHeroReveal": true,
+    "--m-banner": true,
+    "prefers-reduced-transparency": true,
+    "heroCta": true
+  },
+  "embedded_ui_strings_check": "assets synced to android-standard before tauri build; release .so embeds asset (не проверяется простым grep из-за сжатия/линковки)",
+  "signing_note": "Overnight RC пересобран с новым самоподписанным ключом CN=Fiduce Agro Demo (пароль предыдущего ключа недоступен в среде); для обновления старой установки требуется переустановка.",
+  "failures": [],
+  "result": "PASS"
 }

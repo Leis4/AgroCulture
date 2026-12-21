@@ -103,9 +103,23 @@ pub struct FieldYield {
 }
 
 pub fn calc_field(f: &Field, scenario: f64) -> FieldYield {
+    // Один расчёт урожайности на поле: раньше yield_per_hectare вызывался дважды
+    // (напрямую и внутри field_volume). Формула и защита от переполнения те же.
+    let y = yield_per_hectare(f, scenario);
+    let area = if f.area.is_finite() {
+        f.area.max(0.0)
+    } else {
+        0.0
+    };
+    let volume = y * area;
+    let t = if volume.is_finite() {
+        volume.clamp(0.0, MAX_YIELD)
+    } else {
+        MAX_YIELD
+    };
     FieldYield {
-        y: yield_per_hectare(f, scenario),
-        t: field_volume(f, scenario),
+        y,
+        t,
         missing: missing_factors(f),
     }
 }

@@ -1,0 +1,34 @@
+# Session 001 — 22.12.2026 (overnight/ultimate-lab)
+
+- 00:00 Проверено состояние: `feature/rust-core-desktop` на `46cba4b`, PR #2.
+  Создана ветка `overnight/ultimate-lab`. Baseline: desktop/mobile PNG
+  7b6091324f0b8495 / 17cb0eccbf7c6bbb (SHA-256). Оригинальный вложенный
+  референс недоступен — см. blocker; пиксельная сверка идёт с сохранённым baseline.
+- 00:05 Motion: CSS-токены `--m-*`/`--ease-*`, баннер `.hero` на одном GPU-слое
+  (`mHeroReveal` 520 ms, pointer/scroll до ±5 px без idle-цикла), переход CTA
+  `m-page-fwd`, удаление задач с collapse, liquid-glass fallback и
+  `prefers-reduced-transparency`. Visual regression: 0 px; motion_check PASS.
+- 00:10 Добавлены `scripts/banner_motion_check.py` (11 проверок PASS),
+  `scripts/responsive_qa.py` (320–480 px, 12 экранов, 0 overflow/offenders PASS),
+  `scripts/memory_stress.py` (1000 переключений, heap +64 КБ PASS).
+- 00:15 Rust bench переписан на batch-наносекундные замеры с `black_box` и
+  компонентным разбором (`examples/bench_core.rs`). `calc_field` переиспользует
+  одно вычисление урожайности: 176,3 → 111,9 нс (тот же прогон методики);
+  все 51+ тест PASS. `examples/mem_probe.rs`: 2 поля 4,48 МБ, 1000 полей 8,81 МБ,
+  10000 полей 43,25 МБ, после drop 5,25 МБ. Эксперимент opt-level=3:
+  evaluate_1000 5,76 мс vs 11,38 мс, но бинарник примера +37%; оставлен opt-level=z.
+- 00:20 ML: сравнение расширено до 5 кандидатов (+ComplementNB, +hashed MLP 32).
+  Выбранный hashed LogReg лучший: holdout 97,5% / macro-F1 0,975, ~295 КБ JSON
+  (фактический model.json 130,9 КБ), 0,270 мс/фраза в Python. MLP хуже и в 5 раз больше.
+- 00:25 Добавлена локальная база знаний `knowledge/knowledge_base.json` (11 статей)
+  и `src/core/knowledge.rs`; советник ищет по ключевым фразам (tool `knowledge.kb_*`)
+  с источником, датой, достоверностью и ограничениями. Тесты: 7 unit + 35 contract
+  + 16 production PASS.
+- 00:30 Собраны Windows EXE (3 282 944 Б) и Android APK (6 259 671 Б, v2 signed,
+  новый demo key). `scripts/verify_android.py` PASS. `release_manifest.py`
+  генерирует `dist/checksums.sha256`, `dist/BUILD_INFO.json`, `dist/README_RU.md`.
+- 00:32 Прогоны после сборки: UI E2E 20/20 PASS, reference check 0 px PASS,
+  visual regression PASS, motion PASS, banner PASS, responsive PASS, memory PASS,
+  security PASS, frame perf PASS (90 Hz, long=0), native E2E `NATIVE_E2E_OK`
+  (debug build, CDP 9333), native system perf cold window 66,1 мс.
+- Следующий шаг: финальные отчёты, changelog, commit/push, обновление PR #2.

@@ -1,0 +1,91 @@
+{
+  "checks": {
+    "intro_started": {
+      "ok": true,
+      "detail": {
+        "cls": "hero m-hero-intro",
+        "anim": "mHeroReveal"
+      }
+    },
+    "intro_finishes_idle_static": {
+      "ok": true,
+      "detail": {
+        "cls": "hero",
+        "running": 0,
+        "transform": "none"
+      }
+    },
+    "button_hover_spatial": {
+      "ok": true,
+      "detail": {
+        "cls": "hero m-hero-live",
+        "hx": "2.54px",
+        "hy": "-1.31px",
+        "hs": "1.008",
+        "transform": "matrix(1.00709, 0, 0, 1.00709, 2.25064, -1.16076)"
+      }
+    },
+    "pointer_leave_returns_static": {
+      "ok": true,
+      "detail": {
+        "cls": "hero",
+        "hx": "0px",
+        "hs": "1"
+      }
+    },
+    "scroll_parallax_subtle": {
+      "ok": true,
+      "detail": {
+        "cls": "hero m-hero-live",
+        "hy": "-1.80px"
+      }
+    },
+    "scroll_settles_static": {
+      "ok": true,
+      "detail": {
+        "cls": "hero",
+        "hy": "0px",
+        "running": 0
+      }
+    },
+    "cta_immediate_linked_transition": {
+      "ok": true,
+      "detail": {
+        "page": "fields",
+        "cls": "screen m-run m-page m-page-fwd",
+        "heading": "Поля и расчёт"
+      }
+    },
+    "hidden_pauses_banner": {
+      "ok": true,
+      "detail": {
+        "cls": "hero",
+        "hy": "",
+        "allowed": false
+      }
+    },
+    "desktop_js_errors": {
+      "ok": true,
+      "detail": []
+    },
+    "reduced_motion_no_banner_motion": {
+      "ok": true,
+      "detail": {
+        "cls": "hero",
+        "anim": "none",
+        "running": 0,
+        "allowed": false
+      }
+    },
+    "glass_opaque_fallback": {
+      "ok": true,
+      "detail": {
+        "backdrop": "none",
+        "bg": "rgb(250, 251, 250)"
+      }
+    }
+  },
+  "errors": [],
+  "js_errors_desktop": [],
+  "result": "PASS"
+}

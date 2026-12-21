@@ -1609,6 +1609,19 @@ fn ask_impl(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
         answer = Some("Уточните, пожалуйста: речь об урожае, экономике, погоде, почве, данных, задачах или списке дел? Например: «Сколько прибыли у первого поля?» или «Запиши задачу: осмотреть поле 1 завтра».".into());
     }
 
+    // 1d. Локальная мини-база знаний: детерминированный поиск по ключевым фразам.
+    // Используется только для явных справочных вопросов и всегда показывает
+    // источник, дату, достоверность и ограничения.
+    if answer.is_none() {
+        if let Some(entry) = crate::core::knowledge::find(&lower) {
+            if find_field(state, &lower).is_none() {
+                intent = "knowledge".into();
+                tool = format!("knowledge.{}", entry.id);
+                answer = Some(crate::core::knowledge::answer(entry));
+            }
+        }
+    }
+
     // 2. Аналитические инструменты (детерминированные, с числами из ядра).
     if answer.is_none() {
         if let Some(a) = area_change_answer(state, &lower) {

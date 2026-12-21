@@ -6,6 +6,7 @@ pub mod checks;
 pub mod economics;
 pub mod engine;
 pub mod format;
+pub mod knowledge;
 pub mod ml;
 pub mod model;
 pub mod reports;

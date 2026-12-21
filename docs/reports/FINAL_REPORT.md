@@ -1,8 +1,9 @@
 # Fiduce Agro — итоговый отчёт (Phase 2)
 
-> Актуальный релиз-кандидат и результаты Phase 3 (0.9.0-rc.1) — в
-> [`PHASE3_REPORT.md`](PHASE3_REPORT.md), [`CHANGELOG.md`](../CHANGELOG.md) и
-> [`release_manifest.json`](release_manifest.json). Раздел Phase 2 сохранён как история.
+> Актуальный overnight-цикл 22.12.2026 и обновлённый RC 0.9.0-rc.1 — в
+> [`OVERNIGHT_LAB_REPORT.md`](OVERNIGHT_LAB_REPORT.md), [`CHANGELOG.md`](../CHANGELOG.md),
+> [`release_manifest.json`](release_manifest.json) и [`../FINAL_REPORT.md`](../FINAL_REPORT.md).
+> Phase 3 — в [`PHASE3_REPORT.md`](PHASE3_REPORT.md). Раздел Phase 2 сохранён как история.
 
 Дата: 21.12.2026. Ветка: `feature/rust-core-desktop`. База: Phase 1 (коммит `2c6ed4c`).
 Цель: довести ядро, интерфейс, ML, производительность, нативную интеграцию, документацию и

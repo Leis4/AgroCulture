@@ -1,5 +1,49 @@
 # Changelog Fiduce Agro
 
+## 0.9.0-rc.1 — 22.12.2026 (Overnight engineering lab update)
+
+### Motion & UX
+- Единые CSS motion-токены (`--m-*`, `--ease-*`); направленный переход CTA
+  `m-page-fwd`; плавное удаление задач; тактильный отклик иконок.
+- Фирменный баннер `.hero`: одноразовое проявление `mHeroReveal`, лёгкий
+  spatial response на pointer/CTA/scroll только на время жеста (≤5 px, GPU-
+  transform), отключение при reduced-motion, saveData, battery ≤20% и скрытой
+  вкладке; `IntersectionObserver` и cleanup.
+- Liquid glass fallback: `@supports not (backdrop-filter)` и
+  `prefers-reduced-transparency: reduce`.
+
+### Rust core & performance
+- `calc_field`: −36,5% времени (176,25 → 111,90 нс) за счёт одного расчёта
+  `yield_per_hectare`; математика и защита от переполнения не изменены.
+- `examples/bench_core.rs`: batch-наносекундные замеры с `black_box`, p50/p95/p99,
+  компонентный разбор evaluate (2/1000 полей); `examples/mem_probe.rs` — профиль
+  памяти ядра по этапам.
+- Исследованы incremental-кэш и `opt-level=3`; профиль `z` сохранён, дизайн
+  следующих оптимизаций зафиксирован в отчётах.
+
+### Knowledge base & ML
+- Локальная БЗ `knowledge/knowledge_base.json` (11 статей с id, темой,
+  аудиторией, источником, датой, достоверностью, содержанием и ограничениями);
+  встроена в Rust-ядро (`src/core/knowledge.rs`) и доступна советнику как
+  инструмент `knowledge.kb_*`.
+- Сравнение ML расширено до 5 алгоритмов (+ComplementNB, +hashed MLP32);
+  выбранная hashed LogReg остаётся лучшей (holdout 97,5%, macro-F1 0,975).
+
+### QA & release
+- Новые проверки: `responsive_qa.py` (320–480 px, 0 overflow),
+  `memory_stress.py` (1000 циклов, heap +64 КБ), `banner_motion_check.py`
+  (11 проверок), `verify_android.py`.
+- Пересобраны Windows EXE (3 282 944 Б) и Android APK (6 259 671 Б, v2 signed,
+  без INTERNET, новый демо-ключ — требуется переустановка);
+  `dist/checksums.sha256`, `dist/BUILD_INFO.json`, `dist/README_RU.md`.
+- Отчёты overnight: `docs/reports/OVERNIGHT_LAB_REPORT.md`, `MOTION_SYSTEM.md`,
+  `NANOSECOND_BENCHMARKS.md`, `INCREMENTAL_COMPUTATION.md`,
+  `BINARY_ENGINEERING.md`, `MEMORY_REPORT.md`, `FRAME_PERF.md`, `MODEL_ML.md`,
+  `KNOWLEDGE_BASE.md`, `ANDROID.md`, `RUNTIME_ENGINEERING.md`,
+  `SCIENTIFIC_MODEL.md`, `HISTORICAL_VALIDATION.md`, `SCENARIO_ENGINE.md`,
+  `CHART_ENGINE.md`, `GLOBAL_RESEARCH.md`, `CODE_QUALITY.md`,
+  `DESIGN_REFERENCE_LOCK.md`; журнал — `docs/journal/`.
+
 ## 0.9.0-rc.1 — 21.12.2026 (Phase 3: premium polish & release candidate)
 
 ### Интерфейс и UX

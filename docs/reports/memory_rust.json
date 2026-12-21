@@ -1,0 +1,70 @@
+{
+  "cpu": "Intel64 Family 6 Model 167 Stepping 1, GenuineIntel",
+  "note": "WorkingSet/PrivateBytes процесса после каждого этапа; модель ML инициализируется лениво через OnceLock",
+  "process": "agro-mem-probe (release)",
+  "stages": [
+    {
+      "extra": null,
+      "peak_working_set_mb": 3.96,
+      "private_pagefile_mb": 0.65,
+      "stage": "start",
+      "working_set_mb": 3.96
+    },
+    {
+      "extra": null,
+      "peak_working_set_mb": 4.03,
+      "private_pagefile_mb": 0.65,
+      "stage": "state_demo_2_fields",
+      "working_set_mb": 4.03
+    },
+    {
+      "extra": 130893,
+      "peak_working_set_mb": 4.41,
+      "private_pagefile_mb": 0.82,
+      "stage": "ml_model_loaded",
+      "working_set_mb": 4.41
+    },
+    {
+      "extra": null,
+      "peak_working_set_mb": 4.48,
+      "private_pagefile_mb": 0.82,
+      "stage": "evaluate_2_fields_held",
+      "working_set_mb": 4.48
+    },
+    {
+      "extra": null,
+      "peak_working_set_mb": 4.88,
+      "private_pagefile_mb": 1.21,
+      "stage": "state_1000_fields",
+      "working_set_mb": 4.88
+    },
+    {
+      "extra": 147583,
+      "peak_working_set_mb": 8.81,
+      "private_pagefile_mb": 5.23,
+      "stage": "evaluate_1000_fields_held",
+      "working_set_mb": 8.81
+    },
+    {
+      "extra": null,
+      "peak_working_set_mb": 9.12,
+      "private_pagefile_mb": 5.98,
+      "stage": "state_10000_fields",
+      "working_set_mb": 8.07
+    },
+    {
+      "extra": 10000,
+      "peak_working_set_mb": 46.38,
+      "private_pagefile_mb": 45.77,
+      "stage": "evaluate_10000_fields_held",
+      "working_set_mb": 43.25
+    },
+    {
+      "extra": null,
+      "peak_working_set_mb": 46.38,
+      "private_pagefile_mb": 1.68,
+      "stage": "after_drop",
+      "working_set_mb": 5.25
+    }
+  ]
+}
