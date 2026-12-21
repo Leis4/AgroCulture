@@ -1,0 +1,31 @@
+{
+  "result": "PASS",
+  "checks": {
+    "empty": false,
+    "addedA": true,
+    "ids": [
+      1800000000000,
+      1800000000001,
+      1800000000002
+    ],
+    "unique": true,
+    "increasing": true,
+    "afterDelete": [
+      "Задача A",
+      "XXXXXXXXXXXX"
+    ],
+    "done": [
+      {
+        "text": "Задача A",
+        "done": false
+      },
+      {
+        "text": "XXXXXXXXXXXX",
+        "done": true
+      }
+    ],
+    "lenC": 300,
+    "js_errors": []
+  },
+  "errors": []
+}
