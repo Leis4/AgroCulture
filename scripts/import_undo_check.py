@@ -9,8 +9,10 @@
    состояние не меняется, toast «Неверный формат резервной копии», лишней
    записи в undoStack нет.
 4. Копия больше 1 МБ отклоняется до разбора: состояние и история не меняются,
-   toast «Резервная копия больше 1 МБ».
-5. Диалог импорта сообщает, что действие можно отменить, и лимит 1 МБ.
+   toast «Резервная копия больше 1 МБ». Лимит считается в байтах UTF-8:
+   строка из кириллицы с raw.length < 1 МБ, но UTF-8 > 1 МБ отклоняется.
+5. Копия ровно 1 МиБ (1 048 576 байт UTF-8) принимается.
+6. Диалог импорта сообщает, что действие можно отменить, и лимит 1 МБ.
 
 Отчёт: docs/reports/import_undo.json.
 """
@@ -81,7 +83,25 @@ def main() -> int:
           await importData({preventDefault(){}, target:{json:{value: huge}}});
           const afterHuge = {name: state.name, undo: undoStack.length - undoLen, toast: lastToast(),
                              bytes: huge.length};
-          return {hint, undoBefore, imported, undone, redone, afterBadJson, afterBadChat, afterHuge, beforeName: before.name};
+          // Кириллица: raw.length < 1 МБ, но UTF-8 > 1 МБ — должно отклоняться.
+          const cyrBase = JSON.parse(JSON.stringify(base));
+          cyrBase.name = 'ж'.repeat(600000);
+          const cyr = JSON.stringify(cyrBase);
+          const cyrInfo = {chars: cyr.length, bytes: new TextEncoder().encode(cyr).length};
+          await importData({preventDefault(){}, target:{json:{value: cyr}}});
+          const afterCyrillic = {...cyrInfo, name: state.name,
+                                 undo: undoStack.length - undoLen, toast: lastToast()};
+          // Ровно 1 МиБ UTF-8 — принимается.
+          const nearBase = JSON.parse(JSON.stringify(base));
+          nearBase.name = 'Граница 1 МиБ';
+          const nearCore = JSON.stringify(nearBase);
+          const nearPad = 1048576 - new TextEncoder().encode(nearCore).length;
+          const near = nearCore + ' '.repeat(nearPad);
+          const nearBytes = new TextEncoder().encode(near).length;
+          await importData({preventDefault(){}, target:{json:{value: near}}});
+          const afterNearLimit = {bytes: nearBytes, name: state.name};
+          return {hint, undoBefore, imported, undone, redone, afterBadJson, afterBadChat, afterHuge,
+                  afterCyrillic, afterNearLimit, beforeName: before.name};
         }""")
         checks.update(res)
 
@@ -109,6 +129,13 @@ def main() -> int:
             errors.append(f"oversized backup changed state/undo: {res['afterHuge']}")
         if "больше 1 мб" not in res["afterHuge"]["toast"].lower():
             errors.append(f"missing size-limit toast: {res['afterHuge']['toast']}")
+        cy = res["afterCyrillic"]
+        if not (cy["chars"] < 1048576 and cy["bytes"] > 1048576
+                and cy["name"] == "Импорт" and cy["undo"] == 0
+                and "больше 1 мб" in cy["toast"].lower()):
+            errors.append(f"utf-8 size check failed: {cy}")
+        if res["afterNearLimit"]["bytes"] != 1048576 or res["afterNearLimit"]["name"] != "Граница 1 МиБ":
+            errors.append(f"exact 1 MiB backup not accepted: {res['afterNearLimit']}")
         if "отменить" not in res["hint"].lower():
             errors.append(f"import dialog does not mention undo: {res['hint']}")
 

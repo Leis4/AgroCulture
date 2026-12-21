@@ -40,6 +40,17 @@
       "toast": "Резервная копия больше 1 МБ",
       "bytes": 1048946
     },
+    "afterCyrillic": {
+      "chars": 600364,
+      "bytes": 1200452,
+      "name": "Импорт",
+      "undo": 0,
+      "toast": "Резервная копия больше 1 МБ"
+    },
+    "afterNearLimit": {
+      "bytes": 1048576,
+      "name": "Граница 1 МиБ"
+    },
     "beforeName": "Исходное имя",
     "js_errors": []
   },
