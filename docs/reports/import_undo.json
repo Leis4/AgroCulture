@@ -4,15 +4,18 @@
     "hint": "Импорт данныхВставьте JSON из резервной копии (до 1 МБ). Текущие данные будут заменены; действие можно вернуть кнопкой «Отменить» или Ctrl+Z.ИмпортироватьЗакрыть",
     "sizeSmall": {
       "text": "Размер: 13 / 1 048 576 байт UTF-8",
-      "over": false
+      "over": false,
+      "submitDisabled": false
     },
     "sizeBig": {
       "text": "Размер: 1200000 / 1 048 576 байт UTF-8 · превышен лимит 1 МБ",
-      "over": true
+      "over": true,
+      "submitDisabled": true
     },
     "sizeEmpty": {
       "text": "",
-      "over": false
+      "over": false,
+      "submitDisabled": false
     },
     "undoBefore": 1,
     "imported": {
