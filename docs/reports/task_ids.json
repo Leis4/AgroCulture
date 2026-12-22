@@ -27,6 +27,16 @@
     "summary": "Всего задач: 2 · выполнено: 1 · осталось: 1",
     "emptySummary": false,
     "emptyFilter": false,
+    "a11y": {
+      "checks": [
+        "Отметить выполненной: Задача A",
+        "Снять отметку: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX…"
+      ],
+      "deletes": [
+        "Удалить задачу: Задача A",
+        "Удалить задачу: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX…"
+      ]
+    },
     "filterResults": {
       "active": {
         "rows": [

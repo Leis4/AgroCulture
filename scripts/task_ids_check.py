@@ -17,7 +17,9 @@
 - «Очистить выполненные»: кнопка есть только при наличии отмеченных,
   подтверждение через модалку, удаление выполненных, undo возвращает их;
 - выбранный фильтр сохраняется в localStorage `fiduce-task-filter` и
-  восстанавливается после перезагрузки; неизвестное значение сбрасывается на «Все».
+  восстанавливается после перезагрузки; неизвестное значение сбрасывается на «Все»;
+- доступные имена чекбоксов и кнопок удаления включают действие и текст задачи
+  (обрезка до 80 символов + «…»), различаются для выполненных и активных.
 
 Отчёт: docs/reports/task_ids.json.
 """
@@ -70,6 +72,10 @@ def main() -> int:
           const done = state.tasks.map(t => ({text: t.text.slice(0, 12), done: t.done}));
           go('tasks');
           const summary = document.getElementById('tasksSummary')?.textContent || '';
+          const a11y = {
+            checks: [...document.querySelectorAll('#screen .taskrow input[type="checkbox"]')].map(i => i.getAttribute('aria-label')),
+            deletes: [...document.querySelectorAll('#screen .taskrow button')].map(b => b.getAttribute('aria-label'))
+          };
           const filterResults = {};
           for (const f of ['active', 'done', 'all']) {
             setTaskFilter(f);
@@ -95,7 +101,7 @@ def main() -> int:
           setTaskFilter('done');
           const persisted = localStorage.getItem('fiduce-task-filter');
           return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary,
-                  emptyFilter, filterResults, hasClearBtn: !!clearBtn, confirmText, afterCancel,
+                  emptyFilter, a11y, filterResults, hasClearBtn: !!clearBtn, confirmText, afterCancel,
                   afterClear, afterUndo, persisted,
                   lenC: state.tasks.find(t => t.id === idC)?.text.length || 0};
         }""")
@@ -127,6 +133,8 @@ def main() -> int:
               and res["emptySummary"] is False
               and res["summary"] == "Всего задач: 2 · выполнено: 1 · осталось: 1"
               and res["emptyFilter"] is False
+              and res["a11y"]["checks"] == ["Отметить выполненной: Задача A", "Снять отметку: " + "X" * 80 + "…"]
+              and res["a11y"]["deletes"] == ["Удалить задачу: Задача A", "Удалить задачу: " + "X" * 80 + "…"]
               and res["filterResults"]["active"] == {"rows": ["Задача A"], "pressed": ["Активные (1)"]}
               and res["filterResults"]["done"] == {"rows": ["XXXXXXXXXXXX"], "pressed": ["Выполненные (1)"]}
               and res["filterResults"]["all"] == {"rows": ["Задача A", "XXXXXXXXXXXX"], "pressed": ["Все (2)"]}
