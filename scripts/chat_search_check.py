@@ -5,7 +5,9 @@
 - «кислотность» → 1 из 2;
 - «нет такого» → 0 из 2, info «Найдено: 0 из 2»;
 - пустой запрос → снова 2 из 2, info пуст;
-- скрытые пары имеют hidden=true и не видны (offsetParent/размеры 0).
+- скрытые пары имеют hidden=true и display:none (реально не видны);
+- кнопка «Очистить поиск» видна только при непустом запросе, сбрасывает
+  фильтр и подсветку, возвращает фокус в поле и скрывается.
 
 Отчёт: docs/reports/chat_search.json.
 """
@@ -25,8 +27,11 @@ OUT = ROOT / "docs" / "reports" / "chat_search.json"
 def counts(page) -> dict:
     return page.evaluate("""() => {
       const pairs = [...document.querySelectorAll('#chatlog .chatpair')];
-      return {total: pairs.length, visible: pairs.filter(p => !p.hidden).length,
-              text: (document.getElementById('chatFilterInfo')?.textContent || '')};
+      const b = document.getElementById('chatSearchClear');
+      return {total: pairs.length,
+              visible: pairs.filter(p => p.hidden === false && getComputedStyle(p).display !== 'none').length,
+              text: (document.getElementById('chatFilterInfo')?.textContent || ''),
+              clearShown: !!(b && b.style.display !== 'none' && getComputedStyle(b).display !== 'none')};
     }""")
 
 
@@ -56,8 +61,24 @@ def main() -> int:
             page.wait_for_timeout(30)
             c = counts(page)
             checks[f"query::{q or '(empty)'}"] = c
-            if c["total"] != 2 or c["visible"] != expected_visible or c["text"] != expected_text:
+            if (c["total"] != 2 or c["visible"] != expected_visible or c["text"] != expected_text
+                    or c["clearShown"] != bool(q.strip())):
                 errors.append(f"filter failed for {q!r}: {c}")
+        # Кнопка «Очистить поиск»: видна при запросе, сбрасывает фильтр и фокус.
+        page.locator("#chatSearch").fill("NDVI")
+        page.wait_for_timeout(30)
+        page.locator("#chatSearchClear").click()
+        page.wait_for_timeout(30)
+        cleared = counts(page)
+        cleared_focus = page.evaluate("() => ({tag: document.activeElement?.tagName, id: document.activeElement?.id, value: document.getElementById('chatSearch')?.value})")
+        checks["clear_button"] = {"counts": cleared, "focus": cleared_focus,
+                                  "marks": page.evaluate("() => document.querySelectorAll('#chatlog mark').length")}
+        if cleared != {"total": 2, "visible": 2, "text": "", "clearShown": False}:
+            errors.append(f"clear button filter wrong: {cleared}")
+        if cleared_focus.get("id") != "chatSearch" or cleared_focus.get("value") != "":
+            errors.append(f"clear button focus/value wrong: {cleared_focus}")
+        if checks["clear_button"]["marks"] != 0:
+            errors.append("clear button did not remove highlight")
         # Подсветка найденных фрагментов в видимых сообщениях и её снятие.
         page.locator("#chatSearch").fill("NDVI")
         page.wait_for_timeout(30)

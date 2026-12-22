@@ -4,22 +4,40 @@
     "query::NDVI": {
       "total": 2,
       "visible": 1,
-      "text": "Найдено: 1 из 2"
+      "text": "Найдено: 1 из 2",
+      "clearShown": true
     },
     "query::кислотность": {
       "total": 2,
       "visible": 1,
-      "text": "Найдено: 1 из 2"
+      "text": "Найдено: 1 из 2",
+      "clearShown": true
     },
     "query::нет такого запроса": {
       "total": 2,
       "visible": 0,
-      "text": "Найдено: 0 из 2"
+      "text": "Найдено: 0 из 2",
+      "clearShown": true
     },
     "query::(empty)": {
       "total": 2,
       "visible": 2,
-      "text": ""
+      "text": "",
+      "clearShown": false
+    },
+    "clear_button": {
+      "counts": {
+        "total": 2,
+        "visible": 2,
+        "text": "",
+        "clearShown": false
+      },
+      "focus": {
+        "tag": "INPUT",
+        "id": "chatSearch",
+        "value": ""
+      },
+      "marks": 0
     },
     "highlight": {
       "marks": 4,
