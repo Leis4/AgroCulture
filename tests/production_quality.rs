@@ -61,6 +61,7 @@ fn property_yield_and_economics_invariants_on_500_random_fields() {
             fixed_cost: rng.range(0.0, 1_000_000.0),
             source: "property-test".into(),
             ndvi: None,
+            moisture: None,
         };
         assert!(
             validate_field(&f).is_empty(),
@@ -153,6 +154,7 @@ fn invalid_inputs_never_produce_finite_garbage() {
             "error",
         ),
         (Box::new(|f| f.ndvi = Some(1.5)), "ndvi_range", "error"),
+        (Box::new(|f| f.moisture = Some(-1.0)), "moisture_range", "error"),
     ];
     for (mutate, expected_code, expected_severity) in cases {
         let mut field = f.clone();
@@ -456,6 +458,7 @@ fn storage_enforces_limits_and_recovers_from_corruption() {
         .map(|i| agro_calculator::core::model::ChatMsg {
             q: format!("{i} {}", "x".repeat(40)),
             a: "y".repeat(40),
+            ..Default::default()
         })
         .collect();
     assert!(
@@ -482,6 +485,7 @@ fn storage_recovers_backup_and_survives_simulated_crash() {
     s1.chat.push(agro_calculator::core::model::ChatMsg {
         q: "вопрос".into(),
         a: "ответ".into(),
+        ..Default::default()
     });
     storage.save(&s1).unwrap();
     let mut s2 = s1.clone();

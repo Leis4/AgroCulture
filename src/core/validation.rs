@@ -94,7 +94,10 @@ pub fn validate_field(f: &Field) -> Vec<Issue> {
                 f.name
             ),
         );
-    } else if f.base > 20.0 {
+    } else if f.base > match f.crop.as_str() {
+        "Картофель" | "Сахарная свёкла" => 100.0,
+        _ => 20.0,
+    } {
         push(
             &mut out,
             id,
@@ -237,6 +240,17 @@ pub fn validate_field(f: &Field) -> Vec<Issue> {
                 "ndvi_range",
                 "error",
                 format!("Поле «{}»: NDVI должен быть в диапазоне −1…1.", f.name),
+            );
+        }
+    }
+    if let Some(v) = f.moisture {
+        if !v.is_finite() || !(0.0..=200.0).contains(&v) {
+            push(
+                &mut out,
+                id,
+                "moisture_range",
+                "error",
+                format!("Поле «{}»: проверьте влажность (0–200 % НВ).", f.name),
             );
         }
     }

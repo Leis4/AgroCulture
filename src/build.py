@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import json
 import os
@@ -55,6 +56,9 @@ def build_ui(out: pathlib.Path, with_bridge: bool) -> None:
     html = html.replace("LOGO_DATA", "data:image/jpeg;base64," + base64.b64encode((DATA / "logo.jpg").read_bytes()).decode())
     html = html.replace("MODEL_DATA", (DATA / "model.json").read_text(encoding="utf-8"))
     html = html.replace("KB_DATA", (DATA / "knowledge_base.json").read_text(encoding="utf-8").strip())
+    with (DATA / "regional_yield_2024.csv").open(encoding="utf-8", newline="") as stream:
+        regional = [dict(row, year=int(row["year"]), yield_t_ha=float(row["yield_t_ha"])) for row in csv.DictReader(stream, delimiter=";")]
+    html = html.replace("REGIONAL_YIELD_DATA", json.dumps(regional, ensure_ascii=False))
     if with_bridge:
         bridge = (SRC / "ui" / "bridge.js").read_text(encoding="utf-8")
         html = html.replace("<script>", f"<script>{bridge}</script>\n<script>", 1)
@@ -220,8 +224,8 @@ def cmd_verify_android() -> int:
     native_code = [ln for ln in badging if ln.startswith("native-code:")]
     if internet:
         failures.append("APK requests INTERNET permission")
-    if "1.0.0" not in package:
-        failures.append("version 1.0.0 not found in badging")
+    if "1.1.0" not in package:
+        failures.append("version 1.1.0 not found in badging")
     if not any("arm64-v8a" in n for n in native_code):
         failures.append("arm64-v8a native code missing")
     html = ui.read_text(encoding="utf-8") if ui.exists() else ""
@@ -251,7 +255,7 @@ def cmd_verify_android() -> int:
         "signature_schemes": {f"Verified using v{k} scheme": v for k, v in schemes.items()},
         "certificate": cert_lines,
         "internet_permission": internet,
-        "embedded_version_found": "1.0.0" in package,
+        "embedded_version_found": "1.1.0" in package,
         "desktop_ui_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest() if html else None,
         "desktop_ui_markers": markers,
         "failures": failures,
@@ -292,7 +296,7 @@ def cmd_manifest() -> int:
         checks[p.relative_to(ROOT).as_posix()] = res or "PASS"
     report = {
         "name": "Fiduce Agro",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "build_time_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "artifacts": artifacts,
         "checks": checks,
@@ -386,7 +390,7 @@ def readme() -> str:
 1. **Контрольный расчёт:** два поля 120 и 80 га (всего 200 га), базы 4,30 и
    3,05 т/га дают 516 и 244 т, итого **760 т**, средняя **3,80 т/га**.
 2. **Региональная база:** выбор регионального ориентира в карточке поля
-   подставляет 6,49 т/га (озимая пшеница) и 1,93 т/га (подсолнечник) со
+   подставляет доступные значения выбранных региона и культуры со
    ссылками на источники; это меняет расчёт, а не подменяет контрольный пример.
 3. **Fiduce Intelligence:** вопрос «Как улучшить прибыльность?» возвращает
    прибыль, рентабельность, три количественных рычага, лучшее поле, зону
@@ -515,8 +519,7 @@ def model_doc() -> str:
 ## Fiduce Intelligence
 
 Локальный классификатор намерений на размеченных фразах + детерминированные
-ответы из расчётов. Это не генеративная LLM; ссылки на внешние сервисы не
-используются.
+ответы из расчётов. В нативной версии также доступна локальная LLM при наличии весов; интернет для расчётов не требуется.
 """
 
 
@@ -530,17 +533,11 @@ def params_doc() -> str:
         )
     return "# Параметры и источники\n\n" + "\n".join(rows) + """
 
-## Позиционирование курсов 2024
-
-- Озимая пшеница, Краснодарский край: **6,49 т/га** — региональная статистика, 2024
-  (Коммерсантъ, https://www.kommersant.ru/doc/7362931).
-- Подсолнечник: **1,93 т/га** — 15.10.2025, РБК Ростов
-  (https://rostov.rbc.ru/rostov/16/10/2025/68efc0009a7947ebcc61f793).
-- Значения 4,30 / 3,05 т/га — контрольный пример для проверки формулы (760 т),
-  а не региональный норматив.
-
-Все источники продублированы в приложении на экранах «Формулы и источники» и
-«Отчёты»; ссылки кликабельны.
+## Региональные данные
+Справочник: src/data/regional_yield_2024.csv. Источники — официальные
+сборники Краснодарстата и Татарстанстата, урожайность с убранной площади за 2024 год.
+Значения 4,30 и 3,05 т/га — отдельный контрольный пример, а не региональный норматив.
+Ссылки на таблицы доступны в приложении и в справочнике.
 """
 
 
@@ -682,7 +679,7 @@ def build_pdf(path: pathlib.Path) -> None:
         "Ключевая ценность — понятные действия и честные ограничения, а не чёрный ящик.",
     ], "fields.png")
     frame(3, "Модель и научная честность", [
-        "Региональные ориентиры: пшеница 6,49 т/га, подсолнечник 1,93 т/га (2024).",
+        "Региональные ориентиры: пшеница 6,28 т/га, подсолнечник 1,93 т/га (2024).",
         "Контрольный пример 4,30 и 3,05 т/га даёт 760 т на 200 га — проверка формулы.",
         "NDVI не входит в формулу; коэффициенты требуют калибровки по локальным данным.",
         "Сценарии 0,65 / 0,80 / 1,00 / 1,15 / 1,30 — чувствительность, а не вероятности.",
