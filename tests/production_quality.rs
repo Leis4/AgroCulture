@@ -6,9 +6,9 @@ use agro_calculator::core::economics::{farm_economics, field_economics};
 use agro_calculator::core::engine::evaluate;
 use agro_calculator::core::ml::{classify, tokenize};
 use agro_calculator::core::model::{Field, State};
-use agro_calculator::core::scenarios::{BAD, BASE, GOOD};
+use agro_calculator::core::engine::{BAD, BASE, GOOD};
 use agro_calculator::core::storage::{Storage, MAX_STATE_BYTES};
-use agro_calculator::core::tasks::open_tasks;
+use agro_calculator::core::analytics::open_tasks;
 use agro_calculator::core::validation::{validate_field, validate_state};
 use agro_calculator::core::yield_model::calc_field;
 use std::collections::BTreeMap;
@@ -215,8 +215,10 @@ fn state_level_limits_and_three_checks_hold() {
 
 #[test]
 fn ml_holdout_accuracy_from_rust_is_high_and_honest() {
+    let bundle: serde_json::Value =
+        serde_json::from_str(include_str!("../src/data/ml.json")).expect("ml.json");
     let holdout: BTreeMap<String, Vec<String>> =
-        serde_json::from_str(include_str!("../ml/evaluation/holdout.json")).expect("holdout.json");
+        serde_json::from_value(bundle["holdout"].clone()).expect("holdout");
     let mut total = 0usize;
     let mut correct = 0usize;
     let mut unknown_total = 0usize;
@@ -625,8 +627,9 @@ fn open_tasks_are_consistent_after_advisor_commands() {
 
 #[test]
 fn tokenizer_matches_js_parity_fixture() {
-    let fixture: serde_json::Value =
-        serde_json::from_str(include_str!("../ml/evaluation/tokenizer_parity.json")).unwrap();
+    let bundle: serde_json::Value =
+        serde_json::from_str(include_str!("../src/data/ml.json")).unwrap();
+    let fixture = &bundle["tokenizer_parity"];
     for case in fixture["cases"].as_array().unwrap() {
         let input = case["input"].as_str().unwrap();
         let expected: Vec<String> = case["tokens"]

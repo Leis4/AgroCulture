@@ -6,7 +6,7 @@
 //! `Profitability = Profit / Cost × 100%` (при Cost > 0)
 
 use crate::core::model::Field;
-use crate::core::scenarios::SCENARIOS;
+use crate::core::engine::SCENARIOS;
 use crate::core::yield_model::{average_yield, field_volume};
 use serde::{Deserialize, Serialize};
 

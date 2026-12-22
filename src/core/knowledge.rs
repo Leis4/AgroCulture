@@ -1,6 +1,6 @@
 //! Локальная мини-база знаний Fiduce Agro.
 //!
-//! JSON-файл `knowledge/knowledge_base.json` встраивается в бинарник на этапе
+//! JSON-файл `src/data/knowledge_base.json` встраивается в бинарник на этапе
 //! компиляции: в автономном приложении нет сетевых запросов и внешних файлов.
 //! Каждая статья содержит id, тему, аудиторию, источник, дату обновления,
 //! уровень достоверности, содержание, ограничения и ключевые фразы для поиска.
@@ -29,7 +29,7 @@ pub struct KnowledgeBase {
     pub entries: Vec<KnowledgeEntry>,
 }
 
-const RAW: &str = include_str!("../../knowledge/knowledge_base.json");
+const RAW: &str = include_str!("../data/knowledge_base.json");
 
 /// Разобранная при первом обращении база знаний (без паники на битом JSON).
 pub fn base() -> Option<&'static KnowledgeBase> {

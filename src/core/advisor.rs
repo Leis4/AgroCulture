@@ -3,11 +3,11 @@
 
 use crate::core::analytics::{field_breakdown, risks};
 use crate::core::economics::{farm_economics, field_economics};
-use crate::core::format::fmt_ru;
+use crate::core::yield_model::fmt_ru;
 use crate::core::ml::{classify, model, Classification};
 use crate::core::model::{ChatMsg, Field, State, Task};
-use crate::core::scenarios::{BAD, BASE, GOOD};
-use crate::core::tasks::{add_task_full, delete_task, open_tasks, toggle_task};
+use crate::core::engine::{BAD, BASE, GOOD};
+use crate::core::analytics::{add_task_full, delete_task, open_tasks, toggle_task};
 use crate::core::yield_model::{calc_field, coefficient, factor_label, yield_per_hectare, FACTORS};
 use serde::{Deserialize, Serialize};
 
@@ -881,7 +881,7 @@ fn explain_field(state: &State, idx: usize, lower: &str) -> String {
         fmt2(b.steps[1].effective),
         fmt2(b.steps[2].effective),
         fmt2(b.steps[3].effective),
-        crate::core::scenarios::scenario_name(scenario),
+        crate::core::engine::scenario_name(scenario),
         fmt2(scenario),
         fmt2(b.final_yield),
         fmt_ru(b.volume, 2)

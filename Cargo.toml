@@ -22,3 +22,15 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[[example]]
+name = "bench_core"
+path = "src/examples/bench_core.rs"
+
+[[example]]
+name = "fuzz_core"
+path = "src/examples/fuzz_core.rs"
+
+[[example]]
+name = "mem_probe"
+path = "src/examples/mem_probe.rs"

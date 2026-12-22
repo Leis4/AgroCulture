@@ -1,11 +1,14 @@
 //! Аналитика: факторное разложение, чувствительность, сравнение культур,
 //! риски и учебная динамика прогноза.
 
-use crate::core::economics::field_economics;
-use crate::core::model::{Field, State};
-use crate::core::scenarios::{BAD, BASE, GOOD};
+use crate::core::checks::three_checks;
+use crate::core::economics::{all_scenarios, field_economics};
+use crate::core::engine::{scenario_name, BAD, BASE, GOOD};
+use crate::core::model::{Field, State, Task};
 use crate::core::validation::validate_state;
-use crate::core::yield_model::{calc_field, coefficient, factor_label, yield_per_hectare, FACTORS};
+use crate::core::yield_model::{
+    calc_field, coefficient, factor_label, fmt_ru, yield_per_hectare, FACTORS,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -352,4 +355,148 @@ pub fn forecast_chart(fields: &[Field]) -> ForecastChart {
         },
         note: "Сценарная модельная динамика, не история наблюдений.".into(),
     }
+}
+
+// ===== Задачи =====
+
+pub const MAX_TASK_LEN: usize = 300;
+
+fn next_id(state: &State, seed: u64) -> u64 {
+    let max_existing = state.tasks.iter().map(|t| t.id).max().unwrap_or(0);
+    let candidate = if seed == 0 { 1 } else { seed };
+    candidate.max(max_existing + 1)
+}
+
+/// Добавляет задачу; возвращает id или None для пустого текста.
+pub fn add_task(state: &mut State, text: &str, seed_id: u64) -> Option<u64> {
+    let text = text.trim();
+    if text.is_empty() {
+        return None;
+    }
+    let truncated: String = text.chars().take(MAX_TASK_LEN).collect();
+    let id = next_id(state, seed_id);
+    state.tasks.push(Task {
+        id,
+        text: truncated,
+        done: false,
+        field_id: None,
+        due: None,
+        priority: None,
+    });
+    Some(id)
+}
+
+pub fn add_task_full(state: &mut State, task: Task, seed_id: u64) -> u64 {
+    let id = next_id(state, if task.id == 0 { seed_id } else { task.id });
+    state.tasks.push(Task { id, ..task });
+    id
+}
+
+pub fn toggle_task(state: &mut State, id: u64) -> bool {
+    if let Some(t) = state.tasks.iter_mut().find(|t| t.id == id) {
+        t.done = !t.done;
+        true
+    } else {
+        false
+    }
+}
+
+pub fn delete_task(state: &mut State, id: u64) -> bool {
+    let before = state.tasks.len();
+    state.tasks.retain(|t| t.id != id);
+    state.tasks.len() != before
+}
+
+pub fn open_tasks(state: &State) -> Vec<&Task> {
+    state.tasks.iter().filter(|t| !t.done).collect()
+}
+
+pub fn tasks_for_field(state: &State, field_id: u64) -> Vec<&Task> {
+    state
+        .tasks
+        .iter()
+        .filter(|t| t.field_id == Some(field_id))
+        .collect()
+}
+
+
+// ===== Текстовый отчёт =====
+
+pub fn report_text(state: &State) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    lines.push("FIDUCE AGRO — отчёт".into());
+    lines.push(format!("{}, сезон {}", state.region, state.season));
+    lines.push(format!(
+        "Данные: {}",
+        if state.demo {
+            "контрольный пример"
+        } else {
+            "введённые пользователем"
+        }
+    ));
+    let mut total = 0.0;
+    let mut area = 0.0;
+    for f in &state.fields {
+        let y = calc_field(f, 1.0);
+        total += y.t;
+        area += f.area.max(0.0);
+        lines.push(format!(
+            "{}; {}; {} га; {} т/га; {} т; база: {}",
+            f.name,
+            f.crop,
+            fmt_ru(f.area, 2),
+            fmt_ru(y.y, 2),
+            fmt_ru(y.t, 2),
+            f.source
+        ));
+    }
+    let avg = if area > 0.0 { total / area } else { 0.0 };
+    lines.push(format!(
+        "Всего: {} т; средняя {} т/га",
+        fmt_ru(total, 2),
+        fmt_ru(avg, 2)
+    ));
+    let sc = all_scenarios(&state.fields);
+    let base = sc
+        .iter()
+        .find(|(_, k, _)| (*k - 1.0).abs() < 1e-12)
+        .map(|(_, _, e)| e.clone())
+        .unwrap_or_else(|| crate::core::economics::farm_economics(&state.fields, 1.0));
+    lines.push(format!(
+        "Выручка {} ₽; затраты {} ₽; разница {} ₽",
+        fmt_ru(base.r, 2),
+        fmt_ru(base.c, 2),
+        fmt_ru(base.p, 2)
+    ));
+    lines.push(format!(
+        "Сценарии: {}",
+        sc.iter()
+            .map(|(n, _, e)| format!("{} {} т", n, fmt_ru(e.t, 2)))
+            .collect::<Vec<_>>()
+            .join("; ")
+    ));
+    for c in three_checks(state) {
+        lines.push(format!(
+            "{}: {} | ожидание {} | факт {} | {}",
+            c.name,
+            c.input,
+            c.expected,
+            c.actual,
+            if c.ok {
+                "пройдена"
+            } else {
+                "не пройдена"
+            }
+        ));
+    }
+    lines.push(
+        "Ограничения: коэффициенты экспертные, отсутствующие факторы = 1, NDVI не подключён.".into(),
+    );
+    // Дополнительная прозрачность экономики и сценария.
+    lines.push(format!(
+        "Экономика ({}): рентабельность {}%",
+        scenario_name(1.0),
+        fmt_ru(base.profitability, 2)
+    ));
+    lines.join("\n")
 }

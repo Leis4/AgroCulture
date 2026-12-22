@@ -2,29 +2,16 @@
 **/*.rs.bk
 *.pdb
 
-# Tauri: генерируемые схемы и собранный фронтенд
-platforms/windows/gen/
-platforms/android/.gradle/
-platforms/android/build/
-platforms/android/app/build/
-platforms/android/local.properties
-dist/
-docs/design-reference/current/
+# Tauri: генерируемые проекты и артефакты платформ
+/platforms/gen/
+/platforms/.gradle/
+/platforms/app/build/
 
-# Python
-__pycache__/
-*.pyc
-
-# IDE / OS
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db
-
-# Local env / temp
-.env
-*.log
-tmp/
-
-platforms/windows/target/
+# Сборочные и конкурсные артефакты
+/dist/
 /submission/
+
+# Локальные секреты подписи
+*.p12
+*.jks
+*.keystore

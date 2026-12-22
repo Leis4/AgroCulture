@@ -2,7 +2,7 @@
 //!
 //! Каждая проверка возвращает вход, ожидание, факт и статус.
 
-use crate::core::format::fmt_ru;
+use crate::core::yield_model::fmt_ru;
 use crate::core::model::{Field, State};
 use crate::core::yield_model::{calc_field, FieldYield};
 use serde::{Deserialize, Serialize};

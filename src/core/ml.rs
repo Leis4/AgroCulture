@@ -1,7 +1,7 @@
 //! Локальный ML-классификатор намерений (hashed logistic regression v2).
 //!
-//! Модель обучается скриптом `ml/training/train_advisor.py` и встраивается в
-//! приложение на этапе компиляции (`fiduce-agro/model.json`), поэтому инференс
+//! Модель обучается скриптом `src/ml.py train` и встраивается в
+//! приложение на этапе компиляции (`src/data/model.json`), поэтому инференс
 //! не требует файлов, сети или Python. Признаки: unigrams слов и символьные
 //! 3-граммы слова в границах (` word `), FNV-1a 32 → dim измерений, idf,
 //! L2-нормировка, softmax с калиброванной температурой и порогом unknown.
@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-const MODEL_JSON: &str = include_str!("../../fiduce-agro/model.json");
+const MODEL_JSON: &str = include_str!("../data/model.json");
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct LinearModel {

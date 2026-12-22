@@ -13,8 +13,8 @@ use crate::core::checks::{three_checks, CheckResult};
 use crate::core::economics::{farm_economics, Economics};
 use crate::core::ml::model;
 use crate::core::model::State;
-use crate::core::reports::report_text;
-use crate::core::scenarios::{scenario_key, BASE, SCENARIOS};
+use crate::core::analytics::report_text;
+
 use crate::core::validation::{validate_state, Issue};
 use crate::core::yield_model::{calc_field, factor_label, FieldYield};
 use serde::{Deserialize, Serialize};
@@ -136,4 +136,33 @@ pub fn evaluate(state: &State) -> EngineDerived {
         model_note: crate::core::advisor::model_note(),
         app_version: env!("CARGO_PKG_VERSION").to_string(),
     }
+}
+
+// ===== Погодные сценарии =====
+
+/// (название, множитель, цвет в интерфейсе)
+pub const SCENARIOS: [(&str, f64, &str); 5] = [
+    ("Засушливый", 0.65, "#93ad8a"),
+    ("Неблагоприятный", 0.8, "#b3c5a9"),
+    ("Базовый", 1.0, "#17723e"),
+    ("Благоприятный", 1.15, "#76a96a"),
+    ("Оптимистичный", 1.3, "#4f9a5d"),
+];
+
+pub const BAD: f64 = 0.8;
+pub const BASE: f64 = 1.0;
+pub const GOOD: f64 = 1.15;
+
+/// Ключ сценария для JSON (совпадает с JS `String(number)`).
+pub fn scenario_key(k: f64) -> String {
+    format!("{}", k)
+}
+
+/// Название сценария по множителю.
+pub fn scenario_name(k: f64) -> &'static str {
+    SCENARIOS
+        .iter()
+        .find(|(_, m, _)| (*m - k).abs() < 1e-12)
+        .map(|(n, _, _)| *n)
+        .unwrap_or("Сценарий")
 }

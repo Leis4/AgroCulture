@@ -5,12 +5,12 @@ use agro_calculator::core::analytics::{field_breakdown, risks, sensitivity};
 use agro_calculator::core::checks::three_checks;
 use agro_calculator::core::economics::{farm_economics, field_economics};
 use agro_calculator::core::engine::evaluate;
-use agro_calculator::core::format::{fmt_ru, round_to};
+use agro_calculator::core::yield_model::{fmt_ru, round_to};
 use agro_calculator::core::ml::{classify, model, model_samples, model_version, tokenize};
 use agro_calculator::core::model::{Field, State, Task};
-use agro_calculator::core::reports::report_text;
+use agro_calculator::core::analytics::report_text;
 use agro_calculator::core::storage::{migrate, Storage};
-use agro_calculator::core::tasks::{add_task, delete_task, tasks_for_field, toggle_task};
+use agro_calculator::core::analytics::{add_task, delete_task, tasks_for_field, toggle_task};
 use agro_calculator::core::validation::{validate_field, validate_import, validate_state};
 use agro_calculator::core::yield_model::{calc_field, yield_per_hectare};
 use std::fs;
@@ -212,7 +212,7 @@ fn scenarios_match_prototype() {
     assert!(approx(d.scenarios["1"].t, 760.0, 1e-9));
     assert!(approx(d.scenarios["1.15"].t, 874.0, 1e-9));
     assert!(approx(d.scenarios["1.3"].t, 988.0, 1e-9));
-    let scenario_names: Vec<&str> = d.scenarios.keys().map(|k| agro_calculator::core::scenarios::scenario_name(k.parse().unwrap())).collect();
+    let scenario_names: Vec<&str> = d.scenarios.keys().map(|k| agro_calculator::core::engine::scenario_name(k.parse().unwrap())).collect();
     assert!(scenario_names.contains(&"Засушливый"));
     assert!(scenario_names.contains(&"Оптимистичный"));
 }

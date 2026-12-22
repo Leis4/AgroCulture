@@ -1,5 +1,12 @@
 # Changelog Fiduce Agro
 
+## 2026-12-22 — Консолидация (restructure)
+
+- Репозиторий сведён к `src/`, `platforms/`, `docs/`, `tests/`.
+- 24 текстовых отчёта объединены в `docs/TECHNICAL_REPORT.md`, исторические JSON-отчёты заменены свежим `docs/evidence.json`; состояние — `docs/PROJECT_JOURNAL.md`.
+- QA, сборка и ML сведены в `src/qa.py`, `src/build.py`, `src/ml.py`.
+- Удалены дубликаты и устаревшие артефакты; поведение ядра и UI сохранено.
+
 ## 0.9.0-rc.1 — 22.12.2026 (Overnight engineering lab update)
 
 ### Fiduce Agro 1.0 / Submission
