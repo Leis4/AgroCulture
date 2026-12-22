@@ -7,7 +7,7 @@
   "pr": 2,
   "phase": "overnight-ultimate-lab",
   "started_local": "2026-12-22T00:00:00+03:00",
-  "updated_local": "2026-12-22T11:41:39+03:00",
+  "updated_local": "2026-12-22T11:45:15+03:00",
   "status": "continuous_improvement_cycle",
   "completed": [
     "baseline hashes recorded",
@@ -58,7 +58,8 @@
     "Fiduce Intelligence profit advice Rust+JS, MathML formulas, noise cleanup, Light theme, intelligence_check PASS, APK rebuilt; submission/slides pending",
     "submission package with 7-slide PDF, docs and zip built; EXE+APK rebuilt and verified",
     "CLI intelligence-report + deterministic report check + manifest 34 reports",
-    "animated SVG waves banner replacing raster, approved baseline updated, banner/reference/visual checks PASS; APK+EXE rebuilt"
+    "animated SVG waves banner replacing raster, approved baseline updated, banner/reference/visual checks PASS; APK+EXE rebuilt",
+    "two_fields independent expected 760 t oracle + test; EXE rebuilt"
   ],
   "next_steps": [
     "name winner for Hackathon; device validation of APK; production signing keys; historical calibration when dataset available"

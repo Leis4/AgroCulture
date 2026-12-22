@@ -271,3 +271,7 @@
 - `banner_motion_check.py` обновлён: в покое 3 волны продолжают работать (`intro_finishes_waves_always_run`, `scroll_parallax_settles_waves_run`); PASS.
 - `reference_check.py` переведён на утверждённый эталон `docs/design-reference/approved/FiduceAgro.html` (fallback — оригинальный коммит); baseline PNG обновлены, сверка 0 px на desktop/mobile; visual_regression PASS.
 - Пересобраны APK 6 256 967 Б `970F4042…` (verify PASS) и EXE 3 280 896 Б `BE3CF5A3…`; release-manifest 34 отчёта, submission ZIP 6 239 830 Б, PDF 7 слайдов.
+
+## Автоцикл 11:47 — Независимый оракул контрольной проверки
+- `check_two_fields` теперь считает `expected` независимо от `calc_field` (`площадь × база × коэффициенты`), а `actual` — через ядро; расхождение ловится допуском 1e-6. В `expected` для демо-данных явно отражено 760 т.
+- Добавлен тест `two_fields_check_uses_independent_expected_total`: PASS (9+37+16 тестов). `agro-cli intelligence-report` пересобран, `intelligence_report_check.py` PASS.

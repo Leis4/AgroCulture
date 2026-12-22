@@ -657,3 +657,13 @@ fn profitability_advice_is_quantitative_and_actionable() {
     assert!(!r.answer.contains("Учебная выручка"));
     assert!(r.answer.lines().count() >= 7);
 }
+
+#[test]
+fn two_fields_check_uses_independent_expected_total() {
+    let s = State::demo();
+    let c = agro_calculator::core::checks::check_two_fields(&s.fields);
+    assert!(c.ok, "{c:?}");
+    assert!(c.expected.contains("760"), "expected: {}", c.expected);
+    assert!(c.actual.contains("760"), "actual: {}", c.actual);
+    assert!(c.expected.contains("независимо"));
+}

@@ -21,10 +21,24 @@ pub struct CheckResult {
 /// Проверка №1: два поля с разными культурами — отдельная урожайность,
 /// отдельный сбор и корректный общий объём.
 pub fn check_two_fields(fields: &[Field]) -> CheckResult {
-    let total: f64 = fields.iter().map(|f| calc_field(f, 1.0).t).sum();
+    let per_field: Vec<f64> = fields.iter().map(|f| calc_field(f, 1.0).t).collect();
+    let total: f64 = per_field.iter().sum();
+    // Независимый оракул: base × площадь × коэффициенты, без вызова calc_field.
+    let expected: f64 = fields
+        .iter()
+        .map(|f| {
+            f.area.max(0.0)
+                * f.base.max(0.0)
+                * f.soil.unwrap_or(1.0)
+                * f.weather.unwrap_or(1.0)
+                * f.seed.unwrap_or(1.0)
+                * f.tech.unwrap_or(1.0)
+        })
+        .sum();
     let crops: BTreeSet<&str> = fields.iter().map(|f| f.crop.as_str()).collect();
-    let sum_ok = (total - fields.iter().map(|f| calc_field(f, 1.0).t).sum::<f64>()).abs() < 1e-8;
     let distinct = fields.len() >= 2 && crops.len() >= 2;
+    let sum_ok = per_field.iter().sum::<f64>() == total
+        && (total - expected).abs() <= 1e-6 * expected.abs().max(1.0);
     let ok = distinct && sum_ok;
     let input = fields
         .iter()
@@ -35,7 +49,10 @@ pub fn check_two_fields(fields: &[Field]) -> CheckResult {
         id: "two_fields".into(),
         name: "Два участка и общий объём".into(),
         input,
-        expected: "≥2 культуры, сумма отдельных сборов".into(),
+        expected: format!(
+            "{} т (независимо: площадь × база × коэффициенты), ≥2 культуры",
+            fmt_ru(expected, 2)
+        ),
         actual: format!("{} т; {} культуры", fmt_ru(total, 2), crops.len()),
         ok,
     }

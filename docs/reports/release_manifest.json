@@ -2,7 +2,7 @@
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "channel": "release-candidate",
-  "build_time_utc": "2026-12-22T08:41:28+00:00",
+  "build_time_utc": "2026-12-22T08:45:06+00:00",
   "source_base_commit": "46cba4b",
   "source_branch": "overnight/ultimate-lab",
   "platforms": [
@@ -13,8 +13,8 @@
   "artifacts": [
     {
       "path": "dist/windows/FiduceAgro.exe",
-      "bytes": 3280896,
-      "sha256": "be3cf5a378c1229bcdc329a3902dc73dcf0ddb0c34666844d90843198215ed69"
+      "bytes": 3281408,
+      "sha256": "d6f06510262584b4212122b51bc25b92f8cd92655283f267c0e29d9a6a83f7e2"
     },
     {
       "path": "dist/android/FiduceAgro.apk",

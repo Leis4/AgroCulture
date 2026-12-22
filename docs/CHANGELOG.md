@@ -3,6 +3,7 @@
 ## 0.9.0-rc.1 — 22.12.2026 (Overnight engineering lab update)
 
 ### Fiduce Agro 1.0 / Submission
+- Проверки ядра: `check_two_fields` подтверждает сумму через независимый оракул `площадь × база × коэффициенты` и явный ожидаемый итог 760 т; тест `two_fields_check_uses_independent_expected_total`.
 - Баннер: вместо растровой фотографии — зелёный градиент и три непрерывно дрейфующие SVG-волны (12/16/20 с, reduced-motion 48 с); `banner_motion_check.py`, `reference_check.py` и `visual_regression.py` PASS.
 - CLI: `agro-cli intelligence-report [FILE]` экспортирует воспроизводимый `intelligence_report.json` (проверки, сценарии, 5 ответов Intelligence, ограничения); добавлен `intelligence_report_check.py`.
 - Добавлен `scripts/build_submission.py`: конкурсный пакет `submission/` с EXE, APK, офлайн HTML, семью документами, 7-слайдовым `FIDUCE_AGRO_PITCH.pdf`, SHA256SUMS и ZIP; PDF проверен (7 страниц).
