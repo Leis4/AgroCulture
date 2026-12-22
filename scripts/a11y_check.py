@@ -7,6 +7,8 @@
 - отсутствие положительного tabindex;
 - landmarks (main), язык html, meta viewport с width=device-width;
 - у тостов role=status и aria-live=polite (динамическое создание);
+- активный пункт мобильной навигации помечен aria-current="page" (ровно один),
+  пункты бокового меню с .active также имеют aria-current="page" (0 или 1);
 - фокус-ловушка модального окна (уже покрыта e2e, здесь дублируется базовая проверка).
 
 Отчёт: docs/reports/a11y_check.json.
@@ -50,7 +52,11 @@ PROBE = """() => {
     viewport: document.querySelector('meta[name=viewport]')?.content || '',
     main: !!document.querySelector('main'),
     h1: document.querySelectorAll('h1').length,
-    inputs: controls.filter(el => ['INPUT','SELECT','TEXTAREA'].includes(el.tagName) && visible(el)).length
+    inputs: controls.filter(el => ['INPUT','SELECT','TEXTAREA'].includes(el.tagName) && visible(el)).length,
+    currentNav: [...document.querySelectorAll('#nav button[aria-current="page"]')].map(b => b.textContent.trim()),
+    currentBottom: [...document.querySelectorAll('#bottomnav button[aria-current="page"]')].map(b => b.textContent.trim()),
+    activeNav: document.querySelectorAll('#nav button.active').length,
+    activeBottom: document.querySelectorAll('#bottomnav button.active').length
   };
 }"""
 
@@ -84,6 +90,11 @@ def main() -> int:
                     report["errors"].append(f"{label}/{p}: viewport missing device-width")
                 if not r["main"]:
                     report["errors"].append(f"{label}/{p}: no main landmark")
+                if (len(r["currentNav"]) != r["activeNav"] or len(r["currentNav"]) > 1
+                        or len(r["currentBottom"]) != 1 or r["activeBottom"] != 1):
+                    report["errors"].append(
+                        f"{label}/{p}: aria-current nav={r['currentNav']} active={r['activeNav']} "
+                        f"bottom={r['currentBottom']}/{r['activeBottom']}")
             # Тост и модальное окно: доступные роли/имена.
             page.evaluate("p => go(p)", "home")
             dyn = page.evaluate("""async () => {

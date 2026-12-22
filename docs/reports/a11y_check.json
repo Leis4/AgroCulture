@@ -11,7 +11,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 4
+          "inputs": 4,
+          "currentNav": [
+            "Обзор"
+          ],
+          "currentBottom": [
+            "Главная"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "fields",
@@ -22,7 +30,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 24
+          "inputs": 24,
+          "currentNav": [
+            "Поля"
+          ],
+          "currentBottom": [
+            "Поля"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "analytics",
@@ -33,7 +49,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [
+            "Аналитика"
+          ],
+          "currentBottom": [
+            "Аналитика"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "scenarios",
@@ -44,7 +68,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [
+            "Сценарии"
+          ],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "tasks",
@@ -55,7 +87,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 5
+          "inputs": 5,
+          "currentNav": [
+            "Задачи2"
+          ],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "drones",
@@ -66,7 +106,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [
+            "Дроны"
+          ],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "reports",
@@ -77,7 +125,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [
+            "Отчёты"
+          ],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "formulas",
@@ -88,7 +144,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         },
         {
           "page": "assistant",
@@ -99,7 +161,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 1
+          "inputs": 1,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         },
         {
           "page": "settings",
@@ -110,7 +178,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 3
+          "inputs": 3,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         },
         {
           "page": "more",
@@ -121,7 +195,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         },
         {
           "page": "demo",
@@ -132,7 +212,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         }
       ],
       "dynamic": {
@@ -153,7 +239,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 4
+          "inputs": 4,
+          "currentNav": [
+            "Обзор"
+          ],
+          "currentBottom": [
+            "Главная"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "fields",
@@ -164,7 +258,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 24
+          "inputs": 24,
+          "currentNav": [
+            "Поля"
+          ],
+          "currentBottom": [
+            "Поля"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "analytics",
@@ -175,7 +277,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [
+            "Аналитика"
+          ],
+          "currentBottom": [
+            "Аналитика"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "scenarios",
@@ -186,7 +296,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [
+            "Сценарии"
+          ],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "tasks",
@@ -197,7 +315,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 5
+          "inputs": 5,
+          "currentNav": [
+            "Задачи2"
+          ],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "drones",
@@ -208,7 +334,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [
+            "Дроны"
+          ],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "reports",
@@ -219,7 +353,15 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [
+            "Отчёты"
+          ],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 1,
+          "activeBottom": 1
         },
         {
           "page": "formulas",
@@ -230,7 +372,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         },
         {
           "page": "assistant",
@@ -241,7 +389,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 1
+          "inputs": 1,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         },
         {
           "page": "settings",
@@ -252,7 +406,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 3
+          "inputs": 3,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         },
         {
           "page": "more",
@@ -263,7 +423,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         },
         {
           "page": "demo",
@@ -274,7 +440,13 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 0
+          "inputs": 0,
+          "currentNav": [],
+          "currentBottom": [
+            "Ещё"
+          ],
+          "activeNav": 0,
+          "activeBottom": 1
         }
       ],
       "dynamic": {

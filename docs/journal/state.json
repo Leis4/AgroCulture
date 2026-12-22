@@ -7,7 +7,7 @@
   "pr": 2,
   "phase": "overnight-ultimate-lab",
   "started_local": "2026-12-22T00:00:00+03:00",
-  "updated_local": "2026-12-22T03:47:45+03:00",
+  "updated_local": "2026-12-22T03:53:01+03:00",
   "status": "continuous_improvement_cycle",
   "completed": [
     "baseline hashes recorded",
@@ -49,7 +49,8 @@
     "hide zero task badge + accessible task count labels in nav/bells + task_ids_check PASS",
     "task search clear button + task_search_check PASS",
     "persist task search in sessionStorage + fix [hidden] display + task_search_check PASS",
-    "chat search clear button + computed display visibility check + chat_search_check PASS"
+    "chat search clear button + computed display visibility check + chat_search_check PASS",
+    "aria-current on active nav/bottomnav + a11y_check PASS"
   ],
   "next_steps": [
     "name winner for Hackathon; device validation of APK; production signing keys; historical calibration when dataset available"

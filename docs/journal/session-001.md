@@ -216,3 +216,9 @@
 - `chat_search_check.py` ужесточён: `visible` считается по `hidden===false` и `getComputedStyle(...).display!=='none'`, добавлена проверка `clearShown` для каждого запроса и сценарий клика по кнопке (обе пары видны, info пуст, подсветка снята, фокус в `#chatSearch`, кнопка скрыта); PASS. `task_search_check.py` PASS.
 - Проверки: cargo test --release 9+35+16 PASS, e2e_ui, reference 0 px, a11y 24 PASS; пересобраны EXE 3 289 600 Б SHA-256 `8EB27403…` и APK 6 266 199 Б SHA-256 `0399DDEC…`, verify/манифест (31 отчёт).
 - Следующий кандидат: подсказка о пустом поле в форме поля или подтверждение удаления задачи без выполненного состояния.
+
+## Автоцикл 03:54 — aria-current в навигации
+- `render()` добавляет `aria-current="page"` активному пункту бокового меню (`page===p`) и мобильной нижней навигации (включая «Ещё» для вложенных экранов).
+- `a11y_check.py` расширен: `currentNav`/`currentBottom` и `activeNav`/`activeBottom`; проверяется, что число `aria-current` совпадает с `.active` (в боковом меню 0 или 1, в нижнем ровно 1) на desktop и mobile для всех 12 экранов; PASS.
+- Проверки: cargo test --release 9+35+16 PASS, task_ids_check, chat_search_check, e2e_ui, reference 0 px, a11y 24 PASS; пересобраны EXE 3 289 600 Б SHA-256 `2289994E…` и APK 6 266 199 Б SHA-256 `2AD268A9…`, verify/манифест (31 отчёт).
+- Следующий кандидат: подсказка о пустом поле в форме поля или подтверждение удаления задачи без выполненного состояния.
