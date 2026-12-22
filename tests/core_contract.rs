@@ -659,6 +659,45 @@ fn profitability_advice_is_quantitative_and_actionable() {
 }
 
 #[test]
+fn yield_advice_is_quantitative_and_actionable() {
+    let s = State::demo();
+    let r = ask(&s, "Какой прогноз урожая?", 0);
+    assert!(r.answer.contains("Прогноз урожая"));
+    assert!(r.answer.contains("Сценарии: неблагоприятный"));
+    assert!(r.answer.contains("Поле «Северное поле»"));
+    assert!(r.answer.contains("Что сделать"));
+    assert!(r.answer.contains("проверить влажность"));
+
+    let mut limited = State::demo();
+    limited.fields[0].tech = Some(0.85);
+    let r2 = ask(&limited, "Какой прогноз урожая?", 0);
+    assert!(r2.answer.contains("Главный резерв — агротехника"));
+    assert!(r2.answer.contains("+77,4 т"), "{}", r2.answer);
+    assert!(r2.answer.contains("Потенциал при подтягивании"));
+
+    let mut missing = State::demo();
+    missing.fields[0].soil = None;
+    let r3 = ask(&missing, "Какой прогноз урожая?", 0);
+    assert!(r3.answer.contains("Нет данных: почва"));
+}
+
+#[test]
+fn risk_advice_is_quantitative_and_actionable() {
+    let mut s = State::demo();
+    s.fields[0].tech = Some(0.65);
+    let r = ask(&s, "Какие риски в хозяйстве?", 0);
+    assert_eq!(r.intent, "risks");
+    assert!(r.answer.contains("Оценка риска"));
+    assert!(r.answer.contains("высоких: 1"), "{}", r.answer);
+    assert!(r.answer.contains("• [высокий]"));
+    assert!(r.answer.contains("При неблагоприятном сценарии прибыль"));
+    assert!(r.answer.contains("минус 2"));
+    assert!(r.answer.contains("Что сделать"));
+    let d = evaluate(&s);
+    assert!(d.advice["risks"].contains("Оценка риска"));
+}
+
+#[test]
 fn two_fields_check_uses_independent_expected_total() {
     let s = State::demo();
     let c = agro_calculator::core::checks::check_two_fields(&s.fields);

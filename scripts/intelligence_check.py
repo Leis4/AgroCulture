@@ -4,6 +4,10 @@
 - естественный вопрос «Как улучшить прибыльность?» даёт количественный разбор:
   прибыль/выручку/затраты/рентабельность, три рычага с суммами, лучшее поле
   и зону внимания, порядок действий;
+- «Какой прогноз урожая?» — сценарии, поле, главный ограничитель с потенциалом
+  и порядок действий;
+- «Какие риски в хозяйстве?» — оценка потерь в неблагоприятном сценарии,
+  риск низкого коэффициента, действия;
 - вопрос про NDVI/формулы отвечает без технического шума и содержит ссылку
   на источники; страница «Формулы и источники» содержит три MathML-блока;
 - подпись советника не называет шаблоны генеративной LLM.
@@ -51,6 +55,27 @@ def main() -> int:
                 errors.append(f"answer missing {part!r}")
         if len(answer) < 400:
             errors.append(f"answer too short: {len(answer)}")
+
+        page.locator('input[name="q"]').fill("Какой прогноз урожая?")
+        page.locator("form.chatinput button").first.click()
+        page.wait_for_timeout(120)
+        yield_answer = page.evaluate("() => state.chat.at(-1)?.a || ''")
+        checks["yield_answer"] = yield_answer
+        for part in ["Прогноз урожая", "Сценарии: неблагоприятный",
+                     "Поле «Северное поле»", "Что сделать", "проверить влажность"]:
+            if part not in yield_answer:
+                errors.append(f"yield answer missing {part!r}")
+
+        page.evaluate("() => { state.fields[0].tech = 0.65; save(); }")
+        page.locator('input[name="q"]').fill("Какие риски в хозяйстве?")
+        page.locator("form.chatinput button").first.click()
+        page.wait_for_timeout(120)
+        risk_answer = page.evaluate("() => state.chat.at(-1)?.a || ''")
+        checks["risk_answer"] = risk_answer
+        for part in ["Оценка риска", "высоких: 1", "• [высокий]", "минус ",
+                     "Что сделать"]:
+            if part not in risk_answer:
+                errors.append(f"risk answer missing {part!r}")
         intro = page.evaluate("() => document.querySelector('#screen h1')?.parentElement?.textContent || ''")
         checks["intro"] = intro
         if "Fiduce Intelligence" not in intro or "Локальный расчёт" not in intro or "ML-модель" in intro:

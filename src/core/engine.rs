@@ -85,7 +85,7 @@ pub fn evaluate(state: &State) -> EngineDerived {
 
     let mut advice: BTreeMap<String, String> = BTreeMap::new();
     for intent in [
-        "yield", "weather", "soil", "money", "data", "list", "unknown",
+        "yield", "weather", "soil", "money", "risks", "data", "list", "unknown",
     ] {
         advice.insert(intent.to_string(), advice_text(state, intent));
     }

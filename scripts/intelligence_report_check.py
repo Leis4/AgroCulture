@@ -52,6 +52,16 @@ def main() -> int:
                  "Порядок действий"):
         if part not in profit:
             errors.append(f"profitability answer missing: {part}")
+    yield_a = answers.get("yield", {}).get("answer", "")
+    for part in ("Прогноз урожая", "Сценарии: неблагоприятный",
+                 "Поле «Северное поле»", "Что сделать", "проверить влажность"):
+        if part not in yield_a:
+            errors.append(f"yield answer missing: {part}")
+    risk_a = answers.get("risk", {}).get("answer", "")
+    for part in ("Оценка риска", "При неблагоприятном сценарии прибыль",
+                 "Что сделать"):
+        if part not in risk_a:
+            errors.append(f"risk answer missing: {part}")
     if "калибров" not in answers.get("data", {}).get("answer", "").lower():
         errors.append("data answer lacks calibration limitation")
     for a in answers.values():

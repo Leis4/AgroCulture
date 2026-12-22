@@ -286,3 +286,9 @@
 - В настройках добавлен чекбокс «Живой фон баннера» (`localStorage['fiduce-live-bg']`, in-memory fallback); дублирующий текст в «О приложении» очищен.
 - `scripts/banner_motion_check.py` переписан: 18 проверок PASS (покой, фазы, циклы, курсор/касание, вне экрана, visibility, reduced motion, переключатель, glass); `reference_check` 0 px, `visual_regression` 0 px, `responsive_qa` PASS (320–480), `a11y_check` 24 PASS, `motion_check` PASS, `e2e_ui_phase3` PASS, `security_check` PASS.
 - Утверждённый эталон и baseline PNG обновлены под новое фото+контуры. Пересобраны: EXE 3 297 280 Б `AF1CD7C4…`, APK 6 273 799 Б `9FC83701…` (verify PASS), release_manifest 34 отчёта, submission ZIP 6 289 059 Б. Origin переключён на `siberia-net/AgroCulture`.
+## Автоцикл 12:20 — Fiduce Intelligence 3.0: урожайность и риски
+- Rust `advisor.rs`: `yield_advice` (прогноз, сценарии −20%/+15%, коэффициенты по полю, главный ограничитель и потенциал при поднятии до 1,00, действия), `risk_answer` (число рисков и высоких, потери прибыли/выручки в неблагоприятном сценарии, сортировка по важности, действия и калибровка); `risks` добавлен в `advice_text` и `derived.advice`.
+- `analytics.rs`: риски низких коэффициентов (`low_factor_*`: <0,70 высокий, <0,90 средний); `engine.rs` включает `risks` в карту advice.
+- JS офлайн-фолбэк: `yieldAdvice()`, `riskAdvice()`, выбор `riskQ` в `askForm` до KB; новые ответы количественные и совпадают по смыслу с Rust.
+- Тесты: `cargo test` PASS (39 contract, 16 production, 7 unit); `intelligence_report_check.py` PASS (yield/risk в CLI-отчёте); `intelligence_check.py` PASS (JS yield/risk); `kb_js_check`, `a11y_check`, `e2e_ui_phase3`, `banner_motion_check`, `motion_check`, `reference_check` 0 px PASS.
+- Пересобраны: EXE 3 309 056 Б `4A47C3C0…`, APK 6 285 639 Б `92EF086A…` (verify PASS), release_manifest 34 отчёта, submission ZIP 6 304 273 Б.

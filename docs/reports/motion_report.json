@@ -6,11 +6,11 @@
         {
           "page": "home",
           "animated_cards": 8,
-          "animations_started": 15,
+          "animations_started": 14,
           "counter_values": [
-            "760 т",
-            "3,80 т/га",
-            "200 га"
+            "103т",
+            "0,51 т/га",
+            "27га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -22,9 +22,9 @@
           "animated_cards": 6,
           "animations_started": 7,
           "counter_values": [
-            "115т",
-            "0,57 т/га",
-            "30га"
+            "102т",
+            "0,51 т/га",
+            "27га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -36,8 +36,8 @@
           "animated_cards": 8,
           "animations_started": 14,
           "counter_values": [
-            "167т",
-            "0,83 т/га",
+            "169т",
+            "0,84 т/га",
             "44га"
           ],
           "running_after_820ms": 0,
@@ -148,8 +148,8 @@
           "animated_cards": 8,
           "animations_started": 13,
           "counter_values": [
-            "100т",
-            "0,50 т/га",
+            "99т",
+            "0,49 т/га",
             "26га"
           ],
           "running_after_820ms": 0,
@@ -162,9 +162,9 @@
           "animated_cards": 6,
           "animations_started": 7,
           "counter_values": [
-            "139т",
-            "0,69 т/га",
-            "37га"
+            "124т",
+            "0,62 т/га",
+            "33га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -176,9 +176,9 @@
           "animated_cards": 8,
           "animations_started": 14,
           "counter_values": [
-            "124т",
-            "0,62 т/га",
-            "33га"
+            "118т",
+            "0,59 т/га",
+            "31га"
           ],
           "running_after_820ms": 0,
           "unfinished_cards": 0,
@@ -375,9 +375,9 @@
     },
     "counter_animation": {
       "early": [
-        "154т",
-        "0,76 т/га",
-        "40га"
+        "117т",
+        "0,58 т/га",
+        "31га"
       ],
       "final": [
         "760 т",

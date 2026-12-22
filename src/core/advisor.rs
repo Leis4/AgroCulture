@@ -8,7 +8,7 @@ use crate::core::ml::{classify, model, Classification};
 use crate::core::model::{ChatMsg, Field, State, Task};
 use crate::core::scenarios::{BAD, BASE, GOOD};
 use crate::core::tasks::{add_task_full, delete_task, open_tasks, toggle_task};
-use crate::core::yield_model::{calc_field, factor_label, yield_per_hectare, FACTORS};
+use crate::core::yield_model::{calc_field, coefficient, factor_label, yield_per_hectare, FACTORS};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -667,12 +667,8 @@ pub fn advice_text(state: &State, intent: &str) -> String {
     let bad = farm_economics(&state.fields, BAD);
     let good = farm_economics(&state.fields, GOOD);
     match intent {
-        "yield" => format!(
-            "Прогноз: {} т с {} га, средняя урожайность {} т/га. Урожайность = базовая × почва × погода × сорт × агротехника; сбор = урожайность × площадь.",
-            fmt_ru(t.t, 2),
-            fmt_ru(t.a, 2),
-            fmt_ru(t.y, 2)
-        ),
+        "yield" => yield_advice(state),
+        "risks" => risk_answer(state),
         "weather" => format!(
             "При неблагоприятном сценарии {} т, базовом {} т, благоприятном {} т. Проверьте фактические осадки и влажность почвы.",
             fmt_ru(bad.t, 2),
@@ -696,6 +692,108 @@ pub fn advice_text(state: &State, intent: &str) -> String {
             }
         }
         _ => "Я локальный помощник по прогнозу, погодным сценариям, почве, экономике и задачам. Напишите, например: «Запиши задачу: проверить влажность поля 2».".into(),
+    }
+}
+
+/// Детерминированный разбор урожайности: сценарии, ограничители и потенциал.
+fn yield_advice(state: &State) -> String {
+    if state.fields.is_empty() {
+        return "Добавьте хотя бы одно поле, чтобы рассчитать урожайность.".into();
+    }
+    let base = farm_economics(&state.fields, BASE);
+    let bad = farm_economics(&state.fields, BAD);
+    let good = farm_economics(&state.fields, GOOD);
+    let pct = |v: f64| if base.t > 0.0 { (v / base.t - 1.0) * 100.0 } else { 0.0 };
+    let mut lines = vec![
+        format!(
+            "Прогноз урожая: {} т с {} га, средняя урожайность {} т/га.",
+            fmt_ru(base.t, 1),
+            fmt_ru(base.a, 1),
+            fmt_ru(base.y, 2)
+        ),
+        format!(
+            "Сценарии: неблагоприятный {} т ({}%), благоприятный {} т ({}%).",
+            fmt_ru(bad.t, 1),
+            signed_ru(pct(bad.t), 0),
+            fmt_ru(good.t, 1),
+            signed_ru(pct(good.t), 0)
+        ),
+    ];
+    let mut potential = 0.0;
+    for f in &state.fields {
+        let y = calc_field(f, BASE);
+        let mut coef_parts = Vec::new();
+        let mut missing = Vec::new();
+        for key in FACTORS {
+            match coefficient(f, key) {
+                Some(c) => coef_parts.push(format!("{} ×{}", factor_label(key), fmt2(c))),
+                None => {
+                    coef_parts.push(format!("{} ×1,00", factor_label(key)));
+                    missing.push(factor_label(key));
+                }
+            }
+        }
+        let mut line = format!(
+            "Поле «{}» ({}): {} т/га, сбор {} т; коэффициенты: {}.",
+            f.name,
+            f.crop,
+            fmt_ru(y.y, 2),
+            fmt_ru(y.t, 1),
+            coef_parts.join(", ")
+        );
+        if !missing.is_empty() {
+            line.push_str(&format!(" Нет данных: {} (принято 1,00).", missing.join(", ")));
+        }
+        let limit = FACTORS
+            .iter()
+            .filter_map(|&key| {
+                coefficient(f, key)
+                    .filter(|c| *c > 0.0 && *c < 0.9999)
+                    .map(|c| (key, c))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1));
+        if let Some((key, c)) = limit {
+            let mut trial = f.clone();
+            set_factor(&mut trial, key, 1.0);
+            let y2 = calc_field(&trial, BASE);
+            let gain = (y2.t - y.t).max(0.0);
+            if gain > 0.0 {
+                potential += gain;
+                line.push_str(&format!(
+                    " Главный резерв — {} ×{}: поднять до 1,00 → +{} т (сбор {} т).",
+                    factor_label(key),
+                    fmt2(c),
+                    fmt_ru(gain, 1),
+                    fmt_ru(y2.t, 1)
+                ));
+            }
+        } else if missing.is_empty() {
+            line.push_str(
+                " Все коэффициенты 1,00 — рост возможен через сорт и агротехнологии после полевой проверки.",
+            );
+        }
+        lines.push(line);
+    }
+    if potential > 0.0 {
+        lines.push(format!(
+            "Потенциал при подтягивании главного ограничителя по каждому полю — +{} т с {} га.",
+            fmt_ru(potential, 1),
+            fmt_ru(base.a, 1)
+        ));
+    }
+    lines.push(
+        "Что сделать: 1) проверить влажность и агрохимический анализ почвы; 2) скорректировать главный ограничитель на проблемном поле; 3) сравнить фактические данные с прогнозом после уборки.".into(),
+    );
+    lines.join("\n")
+}
+
+fn set_factor(f: &mut Field, key: &str, value: f64) {
+    match key {
+        "soil" => f.soil = Some(value),
+        "weather" => f.weather = Some(value),
+        "seed" => f.seed = Some(value),
+        "tech" => f.tech = Some(value),
+        _ => {}
     }
 }
 
@@ -977,20 +1075,59 @@ fn compare_answer(state: &State) -> String {
     )
 }
 
+fn severity_rank(s: &str) -> u8 {
+    match s {
+        "high" => 2,
+        "medium" => 1,
+        _ => 0,
+    }
+}
+
+fn severity_label(s: &str) -> &'static str {
+    match s {
+        "high" => "высокий",
+        "medium" => "средний",
+        _ => "низкий",
+    }
+}
+
 fn risk_answer(state: &State) -> String {
     let items = risks(state);
+    let e = farm_economics(&state.fields, BASE);
+    let bad = farm_economics(&state.fields, BAD);
+    let loss = (e.p - bad.p).max(0.0);
+    let rev_loss = (e.r - bad.r).max(0.0);
+    let high = items.iter().filter(|r| r.severity == "high").count();
     if items.is_empty() {
-        return "Явных факторов риска в данных не найдено. Коэффициенты требуют калибровки по полевым измерениям — проверьте влажность, агрохимический анализ и фактические осадки.".into();
+        return format!(
+            "Оценка риска: явных факторов риска в данных не найдено. При неблагоприятном сценарии прибыль {} ₽ вместо {} ₽ (разница {} ₽). Что сделать: проверьте влажность, агрохимический анализ и фактические осадки.",
+            fmt_ru(bad.p, 0),
+            fmt_ru(e.p, 0),
+            fmt_ru(loss, 0)
+        );
     }
-    let lines: Vec<String> = items
-        .iter()
-        .take(8)
-        .map(|r| format!("• {}", r.message))
-        .collect();
-    format!(
-        "Факторы риска и ограничения:\n{}\nЭто не заменяет агрономическую проверку; результат требует калибровки.",
-        lines.join("\n")
-    )
+    let mut lines = vec![format!(
+        "Оценка риска: найдено ограничений: {} (высоких: {}). При неблагоприятном сценарии прибыль {} ₽ вместо {} ₽ (минус {} ₽), выручка ниже на {} ₽.",
+        items.len(),
+        high,
+        fmt_ru(bad.p, 0),
+        fmt_ru(e.p, 0),
+        fmt_ru(loss, 0),
+        fmt_ru(rev_loss, 0)
+    )];
+    let mut ordered = items.clone();
+    ordered.sort_by(|a, b| {
+        severity_rank(&b.severity)
+            .cmp(&severity_rank(&a.severity))
+            .then_with(|| a.code.cmp(&b.code))
+    });
+    for r in ordered.iter().take(6) {
+        lines.push(format!("• [{}] {}", severity_label(&r.severity), r.message));
+    }
+    lines.push(
+        "Что сделать: 1) закрыть высокие риски — внести недостающие данные и проверить коэффициенты; 2) сверить влажность, агрохимический анализ и фактические осадки; 3) пересчитать сценарий после обновления данных. Коэффициенты требуют калибровки по полевым измерениям. Это не заменяет агрономическую проверку.".into(),
+    );
+    lines.join("\n")
 }
 
 fn fields_list_answer(state: &State) -> String {

@@ -212,6 +212,29 @@ pub fn risks(state: &State) -> Vec<RiskItem> {
                 field_id: Some(f.id),
             });
         }
+        for key in FACTORS {
+            if let Some(c) = coefficient(f, key) {
+                if c > 0.0 && c < 0.9 {
+                    let (severity, note) = if c < 0.7 {
+                        ("high", "ниже 0,70 — высокий риск потери урожая")
+                    } else {
+                        ("medium", "ниже 0,90 — умеренное ограничение")
+                    };
+                    out.push(RiskItem {
+                        code: format!("low_factor_{key}"),
+                        severity: severity.into(),
+                        message: format!(
+                            "Поле «{}»: {} ×{:.2} {}.",
+                            f.name,
+                            factor_label(key),
+                            c,
+                            note
+                        ),
+                        field_id: Some(f.id),
+                    });
+                }
+            }
+        }
         let area = f.area.max(0.0);
         if area > 0.0 {
             let weather = f.weather.unwrap_or(1.0);
