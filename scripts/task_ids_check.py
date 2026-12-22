@@ -9,6 +9,9 @@
 - deleteTask(id второй) удаляет ровно одну задачу;
 - toggleTask(id третьей) переключает ровно одну;
 - текст обрезается до 300 символов; пустой текст не добавляется;
+- бейдж активных задач в меню не показывается при 0, имеет aria-hidden=true,
+  а кнопка меню и обе кнопки-колокольчика получают aria-label
+  «Задачи: активных N»;
 - поле новой задачи имеет maxlength=300 и aria-describedby=taskLen, счётчик
   «Символов: N / 300» и « · достигнут лимит» на 300, очищается при пустом поле;
 - на экране «Задачи» сводка скрыта при пустом списке и показывает
@@ -50,7 +53,16 @@ def main() -> int:
         page.wait_for_timeout(150)
         res = page.evaluate("""async () => {
           state.tasks = []; save();
+          const navInfo = () => {
+            const b = document.querySelector('#nav button[aria-label^="Задачи"]');
+            const c = b?.querySelector('.count');
+            return {label: b?.getAttribute('aria-label') || '', badge: c ? c.textContent : '',
+                    hidden: c?.getAttribute('aria-hidden') || '',
+                    bell: document.getElementById('bellIcon')?.getAttribute('aria-label') || '',
+                    mobileBell: document.getElementById('mobileBell')?.getAttribute('aria-label') || ''};
+          };
           go('tasks');
+          const navEmpty = navInfo();
           const emptySummary = !!document.getElementById('tasksSummary');
           const emptyFilter = !!document.getElementById('screen').querySelector('[role="group"][aria-label="Фильтр задач"]');
           const taskInput = document.getElementById('screen').querySelector('input[name="task"]');
@@ -82,6 +94,7 @@ def main() -> int:
           await toggleTask(idC);
           const done = state.tasks.map(t => ({text: t.text.slice(0, 12), done: t.done}));
           go('tasks');
+          const navActive = navInfo();
           const summary = document.getElementById('tasksSummary')?.textContent || '';
           const a11y = {
             checks: [...document.querySelectorAll('#screen .taskrow input[type="checkbox"]')].map(i => i.getAttribute('aria-label')),
@@ -111,7 +124,7 @@ def main() -> int:
                              summary: document.getElementById('tasksSummary')?.textContent || ''};
           setTaskFilter('done');
           const persisted = localStorage.getItem('fiduce-task-filter');
-          return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary, taskLimit, lenFive, lenFull, lenEmpty,
+          return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary, navEmpty, navActive, taskLimit, lenFive, lenFull, lenEmpty,
                   emptyFilter, a11y, filterResults, hasClearBtn: !!clearBtn, confirmText, afterCancel,
                   afterClear, afterUndo, persisted,
                   lenC: state.tasks.find(t => t.id === idC)?.text.length || 0};
@@ -142,6 +155,10 @@ def main() -> int:
               and len(res["done"]) == 2 and res["done"][0]["done"] is False
               and res["done"][1]["done"] is True and res["lenC"] == 300
               and res["emptySummary"] is False
+              and res["navEmpty"] == {"label": "Задачи: активных 0", "badge": "", "hidden": "",
+                                      "bell": "Задачи: активных 0", "mobileBell": "Задачи: активных 0"}
+              and res["navActive"] == {"label": "Задачи: активных 1", "badge": "1", "hidden": "true",
+                                       "bell": "Задачи: активных 1", "mobileBell": "Задачи: активных 1"}
               and res["summary"] == "Всего задач: 2 · выполнено: 1 · осталось: 1"
               and res["emptyFilter"] is False
               and res["taskLimit"] == {"maxlength": "300", "describedBy": "taskLen"}

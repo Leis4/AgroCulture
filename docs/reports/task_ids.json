@@ -26,6 +26,20 @@
     ],
     "summary": "Всего задач: 2 · выполнено: 1 · осталось: 1",
     "emptySummary": false,
+    "navEmpty": {
+      "label": "Задачи: активных 0",
+      "badge": "",
+      "hidden": "",
+      "bell": "Задачи: активных 0",
+      "mobileBell": "Задачи: активных 0"
+    },
+    "navActive": {
+      "label": "Задачи: активных 1",
+      "badge": "1",
+      "hidden": "true",
+      "bell": "Задачи: активных 1",
+      "mobileBell": "Задачи: активных 1"
+    },
     "taskLimit": {
       "maxlength": "300",
       "describedBy": "taskLen"
