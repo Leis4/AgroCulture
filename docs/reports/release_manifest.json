@@ -2,7 +2,7 @@
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "channel": "release-candidate",
-  "build_time_utc": "2026-12-22T07:57:52+00:00",
+  "build_time_utc": "2026-12-22T08:35:26+00:00",
   "source_base_commit": "46cba4b",
   "source_branch": "overnight/ultimate-lab",
   "platforms": [
@@ -66,6 +66,7 @@
     "docs/reports/task_search.json": "PASS",
     "docs/reports/field_delete.json": "PASS",
     "docs/reports/intelligence.json": "PASS",
+    "docs/reports/intelligence_report.json": null,
     "docs/reports/chat_export.json": "PASS",
     "docs/reports/fields_export.json": "PASS",
     "docs/reports/task_ids.json": "PASS",

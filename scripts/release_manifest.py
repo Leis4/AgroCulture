@@ -48,6 +48,7 @@ REPORTS = [
     "docs/reports/task_search.json",
     "docs/reports/field_delete.json",
     "docs/reports/intelligence.json",
+    "docs/reports/intelligence_report.json",
     "docs/reports/chat_export.json",
     "docs/reports/fields_export.json",
     "docs/reports/task_ids.json",

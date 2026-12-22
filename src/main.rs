@@ -5,6 +5,7 @@
 //!   agro-cli check            — три обязательные проверки на учебном примере
 //!   agro-cli evaluate         — JSON производного результата для примера
 //!   agro-cli ask "вопрос"     — ответ локального советника
+//!   agro-cli intelligence-report [FILE] — воспроизводимый intelligence_report.json
 //!   agro-cli eval-json FILE   — пакетная оценка советника по JSON-набору запросов
 //!   agro-cli bench            — микро-замеры ядра (без внешних зависимостей)
 
@@ -72,6 +73,77 @@ fn main() {
             let reply = ask(&state, &question, 0);
             println!("intent: {} | tool: {}", reply.intent, reply.tool);
             println!("{}", reply.answer);
+        }
+        Some("intelligence-report") => {
+            let state = State::demo();
+            let derived = evaluate(&state);
+            let questions = [
+                ("profitability", "Как улучшить прибыльность?"),
+                ("yield", "Какой прогноз урожая?"),
+                ("risk", "Какие риски на полях?"),
+                ("weather", "Что будет при неблагоприятной погоде?"),
+                ("data", "Какие данные нужны для точного прогноза?"),
+            ];
+            let answers: Vec<serde_json::Value> = questions
+                .iter()
+                .map(|(id, q)| {
+                    let r = ask(&state, q, 0);
+                    json!({
+                        "id": id,
+                        "question": q,
+                        "intent": r.intent,
+                        "tool": r.tool,
+                        "answer": r.answer,
+                    })
+                })
+                .collect();
+            let checks: Vec<serde_json::Value> = three_checks(&state)
+                .into_iter()
+                .map(|c| json!({"name": c.name, "ok": c.ok, "input": c.input,
+                                 "expected": c.expected, "actual": c.actual}))
+                .collect();
+            let scenarios: Vec<serde_json::Value> = derived
+                .scenarios
+                .iter()
+                .map(|(k, e)| json!({"key": k, "revenue": e.r, "cost": e.c, "profit": e.p,
+                                      "volume": e.t, "note": "сценарий чувствительности, не вероятность"}))
+                .collect();
+            let report = json!({
+                "schema": "fiduce-intelligence-report/1.0",
+                "version": "1.0",
+                "source": "agro-cli intelligence-report",
+                "deterministic": true,
+                "example": "контрольный пример 760 т на 200 га",
+                "checks": checks,
+                "scenarios": scenarios,
+                "answers": answers,
+                "derived": derived,
+                "limitations": [
+                    "Коэффициенты требуют калибровки по локальным измерениям.",
+                    "NDVI не входит в формулу урожайности.",
+                    "Сценарии — чувствительность, а не вероятностный интервал.",
+                    "Спутниковая сетка и БПЛА модельные; погодные API не подключены.",
+                ],
+            });
+            let text = match serde_json::to_string_pretty(&report) {
+                Ok(s) => s + "\n",
+                Err(e) => {
+                    eprintln!("ошибка сериализации: {e}");
+                    std::process::exit(1);
+                }
+            };
+            if let Some(path) = args.get(1) {
+                if let Err(e) = std::fs::write(path, text) {
+                    eprintln!("не удалось записать {path}: {e}");
+                    std::process::exit(1);
+                }
+                println!("intelligence report: {path}");
+            } else {
+                print!("{text}");
+            }
+            if !checks.iter().all(|c| c["ok"] == true) {
+                std::process::exit(1);
+            }
         }
         Some("eval-json") => {
             let Some(path) = args.get(1) else {

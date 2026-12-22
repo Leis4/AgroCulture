@@ -260,3 +260,8 @@
 - `scripts/build_submission.py` собирает `submission/`: EXE, APK, офлайн HTML, README_RU, MODEL, PARAMETERS_AND_SOURCES, SCENARIOS, CONTROL_EXAMPLE, REQUIRED_LOCAL_DATA, SOURCE_AND_BUILD, 7 скриншотов, SHA256SUMS, `FIDUCE_AGRO_PITCH.pdf` (7 слайдов ReportLab, проверено PyMuPDF = 7 стр.) и `FIDUCE_AGRO_SUBMISSION.zip` (~6,28 МБ).
 - EXE пересобран после остановки старого процесса (3 295 232 Б), APK 6 271 559 Б (`C428CCE3…`), `verify_android` PASS; release_manifest = 33 отчёта.
 - Ограничения без выдуманных данных: `data_sufficiency` остаётся insufficient (нужны ≥30 наблюдений на культуру), спутник/БПЛА помечены модельными, прибыль — сценарная оценка.
+
+## Финализация 11:35 — CLI intelligence-report
+- `agro-cli intelligence-report [FILE]` формирует воспроизводимый `intelligence_report.json` (схема `fiduce-intelligence-report/1.0`): контрольные проверки, сценарии экономики, 5 вопросов (прибыльность/урожай/риск/погода/данные) с intent/tool/answer, derived-данные и ограничения; exit 1 при провале проверок.
+- `scripts/intelligence_report_check.py`: двойной запуск на побайтовую воспроизводимость, 760 т, actionable-ответ по прибыли, ограничения, сценарии с пометкой «не вероятность»; PASS. Отчёт `docs/reports/intelligence_report.json` добавлен в release-manifest (34 отчёта).
+- Автоматизация: по прямой просьбе создано задание `aut_29ce252380015wVybCgh1iZdQ5` (каждые 5 минут, только текущая сессия, истекает через 8 ч); оно не создаёт других автоматизаций.
