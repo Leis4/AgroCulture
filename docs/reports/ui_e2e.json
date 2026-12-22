@@ -85,7 +85,7 @@
     {
       "name": "modal_focus_restored",
       "ok": true,
-      "detail": "Открыть демо-режим"
+      "detail": "Экспорт отчёта"
     },
     {
       "name": "mobile_no_overflow_new_pages",

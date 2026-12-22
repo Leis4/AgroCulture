@@ -187,9 +187,9 @@ def main() -> int:
         record("fold_expands_parameters", bool(fold_open), str(fold_open))
 
         # 5. Модальное окно: role=dialog, фокус внутри, Escape закрывает и возвращает фокус.
-        page.evaluate("() => go('more')")
+        page.evaluate("() => go('settings')")
         page.wait_for_timeout(80)
-        opener = page.locator("button", has_text="Демо-режим").first
+        opener = page.locator("button", has_text="Экспорт отчёта").first
         opener.focus()
         focus_before = page.evaluate("() => document.activeElement?.textContent || ''")
         page.evaluate("() => searchDialog()")
@@ -209,7 +209,7 @@ def main() -> int:
         page.wait_for_timeout(260)
         closed = page.evaluate("() => document.getElementById('dialog').innerHTML === ''")
         record("modal_escape_closes", closed)
-        focus_restored = page.evaluate("() => (document.activeElement?.textContent || '').toLowerCase().includes('демо-режим')")
+        focus_restored = page.evaluate("() => (document.activeElement?.textContent || '').toLowerCase().includes('экспорт отчёта')")
         record("modal_focus_restored", focus_restored, page.evaluate("() => document.activeElement?.textContent || ''"))
 
         # 6. Мобильная раскладка новых экранов без горизонтального переполнения.
