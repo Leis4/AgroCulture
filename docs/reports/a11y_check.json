@@ -178,7 +178,7 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 3,
+          "inputs": 4,
           "currentNav": [],
           "currentBottom": [
             "Ещё"
@@ -406,7 +406,7 @@
           "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
           "main": true,
           "h1": 1,
-          "inputs": 3,
+          "inputs": 4,
           "currentNav": [],
           "currentBottom": [
             "Ещё"

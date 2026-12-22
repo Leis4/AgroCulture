@@ -2,12 +2,12 @@
   "project": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "session": "overnight-2026-12-22",
-  "branch": "overnight/ultimate-lab",
+  "branch": "main",
   "base_commit": "46cba4b",
   "pr": 2,
   "phase": "overnight-ultimate-lab",
   "started_local": "2026-12-22T00:00:00+03:00",
-  "updated_local": "2026-12-22T11:49:03+03:00",
+  "updated_local": "2026-12-22T12:01:08+03:00",
   "status": "continuous_improvement_cycle",
   "completed": [
     "baseline hashes recorded",
@@ -60,10 +60,15 @@
     "CLI intelligence-report + deterministic report check + manifest 34 reports",
     "animated SVG waves banner replacing raster, approved baseline updated, banner/reference/visual checks PASS; APK+EXE rebuilt",
     "two_fields independent expected 760 t oracle + test; EXE rebuilt",
-    "settings quick actions big buttons + reset modal + dead demo removed + e2e/a11y PASS; artifacts rebuilt"
+    "settings quick actions big buttons + reset modal + dead demo removed + e2e/a11y PASS; artifacts rebuilt",
+    "banner: brand field photo restored + 5 SVG field-contour lines continuously deform (10-15 s cycles, distinct phases, pointer/touch, pause offscreen/hidden, settings toggle); banner_motion 18 checks PASS; EXE 3 297 280 B AF1CD7C4, APK 6 273 799 B 9FC83701, submission ZIP 6 289 062 B rebuilt"
   ],
   "next_steps": [
-    "name winner for Hackathon; device validation of APK; production signing keys; historical calibration when dataset available"
+    "repository simplification to compact layout (scripts/docs consolidation, own temp outside repo, cleanup)",
+    "Fiduce Intelligence 3.0 actionable answers for profit/yield/risk with checks",
+    "experimental LLM integration insulated from stable competition build",
+    "physical Android device/emulator validation; production signing keys",
+    "refresh 7-slide PDF/submission after final UI changes"
   ],
   "blockers": [
     "physical Android device/emulator run not available in environment",

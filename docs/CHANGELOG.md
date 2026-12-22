@@ -5,7 +5,7 @@
 ### Fiduce Agro 1.0 / Submission
 - Настройки: крупные кнопки быстрых действий (экспорт отчёта, резервная копия, импорт, сброс), модальное подтверждение сброса, убрана мёртвая кнопка «Демо-режим»; e2e/a11y PASS.
 - Проверки ядра: `check_two_fields` подтверждает сумму через независимый оракул `площадь × база × коэффициенты` и явный ожидаемый итог 760 т; тест `two_fields_check_uses_independent_expected_total`.
-- Баннер: вместо растровой фотографии — зелёный градиент и три непрерывно дрейфующие SVG-волны (12/16/20 с, reduced-motion 48 с); `banner_motion_check.py`, `reference_check.py` и `visual_regression.py` PASS.
+- Баннер: фирменное фото поля возвращено в `::after`; поверх него 5 SVG-контурных линий без заливки и градиентов непрерывно деформируются (циклы 10–15 с, разные фазы соседних линий, реакция на курсор/касание, остановка вне экрана/в скрытой вкладке/reduced-motion, чекбокс «Живой фон баннера» в настройках); `banner_motion_check.py` (18 проверок), `reference_check.py` и `visual_regression.py` PASS.
 - CLI: `agro-cli intelligence-report [FILE]` экспортирует воспроизводимый `intelligence_report.json` (проверки, сценарии, 5 ответов Intelligence, ограничения); добавлен `intelligence_report_check.py`.
 - Добавлен `scripts/build_submission.py`: конкурсный пакет `submission/` с EXE, APK, офлайн HTML, семью документами, 7-слайдовым `FIDUCE_AGRO_PITCH.pdf`, SHA256SUMS и ZIP; PDF проверен (7 страниц).
 - Fiduce Agro 1.0 / Intelligence
