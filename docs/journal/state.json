@@ -61,7 +61,7 @@
     "animated SVG waves banner replacing raster, approved baseline updated, banner/reference/visual checks PASS; APK+EXE rebuilt",
     "two_fields independent expected 760 t oracle + test; EXE rebuilt",
     "settings quick actions big buttons + reset modal + dead demo removed + e2e/a11y PASS; artifacts rebuilt",
-    "banner: brand field photo restored + 5 SVG field-contour lines continuously deform (10-15 s cycles, distinct phases, pointer/touch, pause offscreen/hidden, settings toggle); banner_motion 18 checks PASS; EXE 3 297 280 B AF1CD7C4, APK 6 273 799 B 9FC83701, submission ZIP 6 289 062 B rebuilt"
+    "banner: brand field photo restored + 5 SVG field-contour lines continuously deform (10-15 s cycles, distinct phases, pointer/touch, pause offscreen/hidden, settings toggle); banner_motion 18 checks PASS; EXE 3 297 280 B AF1CD7C4, APK 6 273 799 B 9FC83701, submission ZIP 6 289 059 B rebuilt"
   ],
   "next_steps": [
     "repository simplification to compact layout (scripts/docs consolidation, own temp outside repo, cleanup)",
