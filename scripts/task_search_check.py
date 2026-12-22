@@ -3,8 +3,10 @@
 Сценарий: две задачи (активная «Проверить влажность поля 2», выполненная
 «Купить семена подсолнечника»), экран «Задачи»:
 - ввод «влажн» скрывает выполненную задачу, оставляет активную, счётчик
-  «Найдено: 1 из 2», фокус остаётся в поле поиска (DOM не перерисовывается);
-- очистка возвращает обе задачи и пустой счётчик;
+  «Найдено: 1 из 2», фокус остаётся в поле поиска (DOM не перерисовывается),
+  появляется кнопка «Очистить поиск»;
+- кнопка «Очистить поиск» возвращает обе задачи, пустой счётчик, фокус в поле
+  и скрывает себя;
 - запрос без совпадений показывает «Нет задач по запросу» и «Найдено: 0 из 2»;
 - фильтр «Выполненные (1)» + поиск «купить» → 1 из 1;
 - фильтр «Выполненные (1)» + поиск «влажн» → 0 из 1, пустое состояние;
@@ -52,14 +54,17 @@ def main() -> int:
               info: document.getElementById('taskFilterInfo')?.textContent || '',
               emptyShown: !!(empty && !empty.hidden),
               emptyText: empty?.textContent || '',
-              focus: document.activeElement?.id || ''
+              focus: document.activeElement?.id || '',
+              clearShown: (() => { const b = document.getElementById('taskSearchClear');
+                return !!(b && b.style.display !== 'none'); })()
             };
           };
           const input = document.getElementById('taskSearch');
           input.focus();
           input.value = 'влажн'; input.dispatchEvent(new Event('input'));
           const queryHit = snap();
-          input.value = ''; input.dispatchEvent(new Event('input'));
+          const clear = document.getElementById('taskSearchClear');
+          clear.click();
           const queryClear = snap();
           input.value = 'нет такого'; input.dispatchEvent(new Event('input'));
           const queryMiss = snap();
@@ -81,9 +86,11 @@ def main() -> int:
         }""")
         checks.update(res)
         qh, qc, qm = res["queryHit"], res["queryClear"], res["queryMiss"]
-        if qh["visible"] != ["Проверить влажность поля 2"] or qh["info"] != "Найдено: 1 из 2" or qh["focus"] != "taskSearch":
+        if (qh["visible"] != ["Проверить влажность поля 2"] or qh["info"] != "Найдено: 1 из 2"
+                or qh["focus"] != "taskSearch" or not qh["clearShown"]):
             errors.append(f"query hit wrong: {qh}")
-        if qc["visible"] != ["Проверить влажность поля 2", "Купить семена подсолнечника"] or qc["info"] != "":
+        if (qc["visible"] != ["Проверить влажность поля 2", "Купить семена подсолнечника"]
+                or qc["info"] != "" or qc["focus"] != "taskSearch" or qc["clearShown"]):
             errors.append(f"query clear wrong: {qc}")
         if qm["visible"] != [] or qm["info"] != "Найдено: 0 из 2" or not qm["emptyShown"] or qm["emptyText"] != "Нет задач по запросу":
             errors.append(f"query miss wrong: {qm}")

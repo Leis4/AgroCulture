@@ -9,7 +9,8 @@
       "info": "Найдено: 1 из 2",
       "emptyShown": false,
       "emptyText": "Нет задач по запросу",
-      "focus": "taskSearch"
+      "focus": "taskSearch",
+      "clearShown": true
     },
     "queryClear": {
       "visible": [
@@ -20,7 +21,8 @@
       "info": "",
       "emptyShown": false,
       "emptyText": "Нет задач в этом фильтре",
-      "focus": "taskSearch"
+      "focus": "taskSearch",
+      "clearShown": false
     },
     "queryMiss": {
       "visible": [],
@@ -28,7 +30,8 @@
       "info": "Найдено: 0 из 2",
       "emptyShown": true,
       "emptyText": "Нет задач по запросу",
-      "focus": "taskSearch"
+      "focus": "taskSearch",
+      "clearShown": true
     },
     "doneAll": {
       "visible": [
@@ -39,6 +42,7 @@
       "emptyShown": false,
       "emptyText": "Нет задач в этом фильтре",
       "focus": "",
+      "clearShown": false,
       "searchPresent": true,
       "inputValue": ""
     },
@@ -50,7 +54,8 @@
       "info": "Найдено: 1 из 1",
       "emptyShown": false,
       "emptyText": "Нет задач по запросу",
-      "focus": "taskSearch"
+      "focus": "taskSearch",
+      "clearShown": true
     },
     "doneMiss": {
       "visible": [],
@@ -58,7 +63,8 @@
       "info": "Найдено: 0 из 1",
       "emptyShown": true,
       "emptyText": "Нет задач по запросу",
-      "focus": "taskSearch"
+      "focus": "taskSearch",
+      "clearShown": true
     },
     "doneClear": {
       "visible": [
@@ -68,7 +74,8 @@
       "info": "",
       "emptyShown": false,
       "emptyText": "Нет задач в этом фильтре",
-      "focus": "taskSearch"
+      "focus": "taskSearch",
+      "clearShown": false
     },
     "allBack": {
       "visible": [
@@ -79,7 +86,8 @@
       "info": "",
       "emptyShown": false,
       "emptyText": "Нет задач в этом фильтре",
-      "focus": ""
+      "focus": "",
+      "clearShown": false
     },
     "js_errors": []
   },
