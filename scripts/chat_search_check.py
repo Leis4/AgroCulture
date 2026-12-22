@@ -7,7 +7,10 @@
 - пустой запрос → снова 2 из 2, info пуст;
 - скрытые пары имеют hidden=true и display:none (реально не видны);
 - кнопка «Очистить поиск» видна только при непустом запросе, сбрасывает
-  фильтр и подсветку, возвращает фокус в поле и скрывается.
+  фильтр и подсветку, возвращает фокус в поле и скрывается;
+- запрос хранится в sessionStorage `fiduce-chat-query`: после reload и
+  перехода в советник поле, фильтр, подсветка и кнопка восстанавливаются;
+  клик по кнопке очищает ключ, фильтр, подсветку и поле.
 
 Отчёт: docs/reports/chat_search.json.
 """
@@ -113,6 +116,41 @@ def main() -> int:
         c = counts(page)
         if c["visible"] != 1:
             errors.append(f"typing filter failed: {c}")
+        # Запрос сохраняется в sessionStorage и восстанавливается после перезагрузки.
+        page.reload()
+        page.wait_for_timeout(150)
+        page.evaluate("() => go('assistant')")
+        page.wait_for_timeout(50)
+        rq = page.evaluate("""() => {
+          const pairs = [...document.querySelectorAll('#chatlog .chatpair')];
+          return {stored: sessionStorage.getItem('fiduce-chat-query'),
+                  value: document.getElementById('chatSearch')?.value || '',
+                  visible: pairs.filter(p => getComputedStyle(p).display !== 'none').length,
+                  info: document.getElementById('chatFilterInfo')?.textContent || '',
+                  clearShown: (() => { const b = document.getElementById('chatSearchClear');
+                    return !!(b && b.style.display !== 'none'); })(),
+                  marks: document.querySelectorAll('#chatlog mark').length};
+        }""")
+        checks["restored_after_reload"] = rq
+        if rq != {"stored": "NDVI", "value": "NDVI", "visible": 1, "info": "Найдено: 1 из 2",
+                  "clearShown": True, "marks": 4}:
+            errors.append(f"query restore wrong: {rq}")
+        page.locator("#chatSearchClear").click()
+        page.wait_for_timeout(30)
+        rq_cleared = page.evaluate("""() => {
+          const pairs = [...document.querySelectorAll('#chatlog .chatpair')];
+          const b = document.getElementById('chatSearchClear');
+          return {stored: sessionStorage.getItem('fiduce-chat-query'),
+                  value: document.getElementById('chatSearch')?.value || '',
+                  visible: pairs.filter(p => getComputedStyle(p).display !== 'none').length,
+                  info: document.getElementById('chatFilterInfo')?.textContent || '',
+                  clearShown: !!(b && b.style.display !== 'none'),
+                  marks: document.querySelectorAll('#chatlog mark').length};
+        }""")
+        checks["cleared_after_reload"] = rq_cleared
+        if rq_cleared != {"stored": None, "value": "", "visible": 2, "info": "",
+                          "clearShown": False, "marks": 0}:
+            errors.append(f"query clear after reload wrong: {rq_cleared}")
         checks["js_errors"] = errs
         errors.extend(f"js: {e}" for e in errs)
         browser.close()

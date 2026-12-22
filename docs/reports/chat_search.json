@@ -57,6 +57,22 @@
       "tag": "INPUT",
       "id": "chatSearch"
     },
+    "restored_after_reload": {
+      "stored": "NDVI",
+      "value": "NDVI",
+      "visible": 1,
+      "info": "Найдено: 1 из 2",
+      "clearShown": true,
+      "marks": 4
+    },
+    "cleared_after_reload": {
+      "stored": null,
+      "value": "",
+      "visible": 2,
+      "info": "",
+      "clearShown": false,
+      "marks": 0
+    },
     "js_errors": []
   },
   "errors": []

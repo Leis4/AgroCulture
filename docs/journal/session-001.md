@@ -234,3 +234,9 @@
 - Добавлен `scripts/field_delete_check.py` (отчёт `field_delete.json`): модалка и её текст, «Отмена» сохраняет 2 поля, «Удалить» оставляет «Поле Бета» + toast, undo возвращает оба поля и 2 карточки, единственное поле блокируется toast-ом; PASS. Отчёт добавлен в `release_manifest.py` (32 отчёта).
 - Проверки: cargo test --release 9+35+16 PASS, task_ids_check, fields_export_check, e2e_ui, reference 0 px, a11y 24 PASS; пересобраны EXE 3 289 600 Б SHA-256 `B5B5BBA2…` и APK 6 266 327 Б SHA-256 `2ECB3AB7…`, verify/манифест (32 отчёта).
 - Следующий кандидат: подсказка о пустом поле в форме поля или сохранение поиска по истории чата.
+
+## Автоцикл 04:09 — Сохранение поиска по истории чата
+- Добавлены `chatQuery` (из `sessionStorage['fiduce-chat-query']`) и `saveChatQuery(q)`; `filterChat()` сохраняет запрос, поле `#chatSearch` рендерит `value`, кнопка очистки видна по непустому запросу; `render()` на экране `assistant` вызывает `filterChat(chatQuery)` для восстановления фильтра/подсветки; `clearChat()` сбрасывает запрос.
+- `chat_search_check.py` дополнен проверками `restored_after_reload` (stored NDVI, поле, 1 видимая пара, info «Найдено: 1 из 2», кнопка видна, 4 mark) и `cleared_after_reload` (ключ null, поле пусто, 2 пары, info пуст, кнопка скрыта, 0 mark); PASS. `chat_clear_check`, `chat_export_check` PASS.
+- Проверки: cargo test --release 9+35+16 PASS, e2e_ui, reference 0 px, a11y 24 PASS; пересобраны EXE 3 289 600 Б SHA-256 `B474B668…` и APK 6 266 391 Б SHA-256 `00EE08CF…`, verify/манифест (32 отчёта).
+- Следующий кандидат: подсказка о пустом поле в форме поля или отмена удаления одной задачи из toast (кнопка «Отменить»).
