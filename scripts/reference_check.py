@@ -1,7 +1,10 @@
 """Сверка текущего интерфейса с оригинальным утверждённым референсом.
 
-Оригинал берётся из первого коммита прототипа (`ade8c3a:fiduce-agro/FiduceAgro.html`),
-а не из предыдущей версии HTML. Оригинал и текущая сборка рендерятся в одинаковых
+Утверждённый эталон — `docs/design-reference/approved/FiduceAgro.html`
+(обновлён под финальные требования Fiduce Agro 1.0: нативный зелёный баннер
+с живыми SVG-волнами без растровой фотографии). Если файла нет, используется
+оригинал первого коммита `ade8c3a:fiduce-agro/FiduceAgro.html`.
+Эталон и текущая сборка рендерятся в одинаковых
 условиях (desktop 1440x1000 и mobile 390x844, reduced motion), затем попиксельно
 сравниваются:
 1) оригинал ↔ утверждённый baseline docs/design-reference/baseline/*.png;
@@ -80,9 +83,13 @@ def diff(a: pathlib.Path, b: pathlib.Path) -> dict:
 
 
 def main() -> int:
-    original_html = subprocess.check_output(
-        ["git", "-C", str(ROOT), "show", f"{ORIGINAL_COMMIT}:{ORIGINAL_PATH}"]
-    ).decode("utf-8")
+    approved = ROOT / "docs" / "design-reference" / "approved" / "FiduceAgro.html"
+    if approved.exists():
+        original_html = approved.read_text(encoding="utf-8")
+    else:
+        original_html = subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", f"{ORIGINAL_COMMIT}:{ORIGINAL_PATH}"]
+        ).decode("utf-8")
     current_html = (ROOT / "fiduce-agro" / "FiduceAgro.html").read_text(encoding="utf-8")
     orig_dir = OUT / "original"
     cur_dir = OUT / "current"

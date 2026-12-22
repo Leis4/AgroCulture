@@ -7,11 +7,17 @@
         "anim": "mHeroReveal"
       }
     },
-    "intro_finishes_idle_static": {
+    "intro_finishes_waves_always_run": {
       "ok": true,
       "detail": {
         "cls": "hero",
-        "running": 0,
+        "running": 3,
+        "waveCount": 3,
+        "waveAnims": [
+          "hw-drift-1",
+          "hw-drift-2",
+          "hw-drift-3"
+        ],
         "transform": "none"
       }
     },
@@ -22,7 +28,7 @@
         "hx": "2.54px",
         "hy": "-1.31px",
         "hs": "1.008",
-        "transform": "matrix(1.00709, 0, 0, 1.00709, 2.2501, -1.16048)"
+        "transform": "matrix(1.00743, 0, 0, 1.00743, 2.358, -1.21613)"
       }
     },
     "pointer_leave_returns_static": {
@@ -40,12 +46,12 @@
         "hy": "-1.80px"
       }
     },
-    "scroll_settles_static": {
+    "scroll_parallax_settles_waves_run": {
       "ok": true,
       "detail": {
         "cls": "hero",
         "hy": "0px",
-        "running": 0
+        "running": 3
       }
     },
     "cta_immediate_linked_transition": {

@@ -2,7 +2,8 @@
 
 Сценарии:
 1. Запуск: баннер получает класс m-hero-intro и мягко проявляется, затем
-   класс снимается и анимаций в покое нет (нет бесконечного цикла).
+   класс снимается; три SVG-волны hero-waves непрерывно дрейфуют
+   (hw-drift-1/2/3) даже в покое — фирменное живое полотно без фото.
 2. Наведение на кнопку «Запустить расчёт»: временный GPU-слой m-hero-live,
    небольшой сдвиг/масштаб; после ухода возврат к статическому состоянию.
 3. Прокрутка: едва заметное смещение фонового слоя, затем возврат и снятие слоя.
@@ -53,12 +54,16 @@ def main() -> int:
         page.wait_for_timeout(760)
         idle = page.evaluate("""() => {
           const h = document.querySelector('.hero');
+          const waves = [...document.querySelectorAll('.hero-waves path')];
           return {cls: h && h.className,
                   running: document.getAnimations().filter(a => a.playState === 'running').length,
+                  waveCount: waves.length,
+                  waveAnims: waves.map(p => getComputedStyle(p).animationName),
                   transform: getComputedStyle(h, '::after').transform};
         }""")
-        check("intro_finishes_idle_static",
-              "m-hero-intro" not in (idle["cls"] or "") and idle["running"] == 0
+        check("intro_finishes_waves_always_run",
+              "m-hero-intro" not in (idle["cls"] or "") and idle["running"] >= 3
+              and idle["waveCount"] == 3 and idle["waveAnims"] == ["hw-drift-1", "hw-drift-2", "hw-drift-3"]
               and idle["transform"] in ("none", "matrix(1, 0, 0, 1, 0, 0)"), idle)
 
         btn = page.locator(".hero button").first
@@ -99,8 +104,8 @@ def main() -> int:
           return {cls: h.className, hy: h.style.getPropertyValue('--hy'),
                   running: document.getAnimations().filter(a => a.playState === 'running').length};
         }""")
-        check("scroll_settles_static",
-              "m-hero-live" not in rest["cls"] and rest["hy"] == "0px" and rest["running"] == 0, rest)
+        check("scroll_parallax_settles_waves_run",
+              "m-hero-live" not in rest["cls"] and rest["hy"] == "0px" and rest["running"] >= 3, rest)
 
         page.locator(".hero button").first.click()
         page.wait_for_timeout(40)

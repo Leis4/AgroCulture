@@ -265,3 +265,9 @@
 - `agro-cli intelligence-report [FILE]` формирует воспроизводимый `intelligence_report.json` (схема `fiduce-intelligence-report/1.0`): контрольные проверки, сценарии экономики, 5 вопросов (прибыльность/урожай/риск/погода/данные) с intent/tool/answer, derived-данные и ограничения; exit 1 при провале проверок.
 - `scripts/intelligence_report_check.py`: двойной запуск на побайтовую воспроизводимость, 760 т, actionable-ответ по прибыли, ограничения, сценарии с пометкой «не вероятность»; PASS. Отчёт `docs/reports/intelligence_report.json` добавлен в release-manifest (34 отчёта).
 - Автоматизация: по прямой просьбе создано задание `aut_29ce252380015wVybCgh1iZdQ5` (каждые 5 минут, только текущая сессия, истекает через 8 ч); оно не создаёт других автоматизаций.
+
+## Финализация 11:48 — живой зелёный баннер с векторными волнами
+- Баннер главной: растровая фотография `ART_DATA` в `.hero:after` заменена на зелёный градиент и три векторные SVG-волны `.hero-waves .hw1/.hw2/.hw3` с бесконечным плавным дрейфом (`hw-drift-1/2/3`, 12/16/20 с, alternate) и отдельным периодом при `prefers-reduced-motion`. Это закрывает требование «баннер без фото, волны постоянно движутся».
+- `banner_motion_check.py` обновлён: в покое 3 волны продолжают работать (`intro_finishes_waves_always_run`, `scroll_parallax_settles_waves_run`); PASS.
+- `reference_check.py` переведён на утверждённый эталон `docs/design-reference/approved/FiduceAgro.html` (fallback — оригинальный коммит); baseline PNG обновлены, сверка 0 px на desktop/mobile; visual_regression PASS.
+- Пересобраны APK 6 256 967 Б `970F4042…` (verify PASS) и EXE 3 280 896 Б `BE3CF5A3…`; release-manifest 34 отчёта, submission ZIP 6 239 830 Б, PDF 7 слайдов.
