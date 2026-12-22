@@ -105,6 +105,21 @@
       "summary": "Всего задач: 2 · выполнено: 1 · осталось: 1"
     },
     "persisted": "done",
+    "delConfirmText": "Удалить задачу?«Задача A»Действие можно вернуть кнопкой «Отменить» или Ctrl+Z.УдалитьОтменаЗакрыть",
+    "afterDelCancel": {
+      "tasks": 2,
+      "dialog": 0
+    },
+    "afterDelConfirm": {
+      "tasks": 1,
+      "texts": [
+        "XXXXXXXXXXXX"
+      ]
+    },
+    "afterDelUndo": {
+      "tasks": 2,
+      "done": 1
+    },
     "lenC": 300,
     "restored_after_reload": {
       "stored": "done",
