@@ -15,7 +15,9 @@
   показывает только невыполненные, выполненные — только отмеченные,
   «Все» — обе; панель фильтра скрыта при пустом списке;
 - «Очистить выполненные»: кнопка есть только при наличии отмеченных,
-  подтверждение через модалку, удаление выполненных, undo возвращает их.
+  подтверждение через модалку, удаление выполненных, undo возвращает их;
+- выбранный фильтр сохраняется в localStorage `fiduce-task-filter` и
+  восстанавливается после перезагрузки; неизвестное значение сбрасывается на «Все».
 
 Отчёт: docs/reports/task_ids.json.
 """
@@ -90,11 +92,32 @@ def main() -> int:
           await undo();
           const afterUndo = {tasks: state.tasks.length, done: state.tasks.filter(t => t.done).length,
                              summary: document.getElementById('tasksSummary')?.textContent || ''};
+          setTaskFilter('done');
+          const persisted = localStorage.getItem('fiduce-task-filter');
           return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary,
                   emptyFilter, filterResults, hasClearBtn: !!clearBtn, confirmText, afterCancel,
-                  afterClear, afterUndo,
+                  afterClear, afterUndo, persisted,
                   lenC: state.tasks.find(t => t.id === idC)?.text.length || 0};
         }""")
+        page.wait_for_timeout(40)
+        page.reload()
+        page.wait_for_timeout(150)
+        restored = page.evaluate("""() => {
+          go('tasks');
+          return {stored: localStorage.getItem('fiduce-task-filter'),
+                  pressed: [...document.querySelectorAll('#screen button[aria-pressed="true"]')].map(b => b.textContent),
+                  rows: [...document.querySelectorAll('#screen .taskrow label')].map(l => l.textContent.slice(0, 12))};
+        }""")
+        page.evaluate("() => localStorage.setItem('fiduce-task-filter', 'bogus')")
+        page.reload()
+        page.wait_for_timeout(150)
+        fallback = page.evaluate("""() => {
+          go('tasks');
+          return {pressed: [...document.querySelectorAll('#screen button[aria-pressed="true"]')].map(b => b.textContent),
+                  rows: [...document.querySelectorAll('#screen .taskrow label')].length};
+        }""")
+        res["restored_after_reload"] = restored
+        res["invalid_filter_fallback"] = fallback
         checks = res
         ok = (res["empty"] is False and res["unique"] and res["increasing"]
               and len(res["afterDelete"]) == 2 and res["afterDelete"][0] == "Задача A"
@@ -113,7 +136,12 @@ def main() -> int:
                                         "summary": "Всего задач: 1 · выполнено: 0 · осталось: 1",
                                         "clearBtn": False}
               and res["afterUndo"] == {"tasks": 2, "done": 1,
-                                       "summary": "Всего задач: 2 · выполнено: 1 · осталось: 1"})
+                                       "summary": "Всего задач: 2 · выполнено: 1 · осталось: 1"}
+              and res["persisted"] == "done"
+              and res["restored_after_reload"] == {"stored": "done",
+                                                   "pressed": ["Выполненные (1)"],
+                                                   "rows": ["XXXXXXXXXXXX"]}
+              and res["invalid_filter_fallback"] == {"pressed": ["Все (2)"], "rows": 2})
         if not ok:
             errors.append(f"task id/behavior invalid: {res}")
         checks["js_errors"] = errs

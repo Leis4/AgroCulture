@@ -73,7 +73,23 @@
       "done": 1,
       "summary": "Всего задач: 2 · выполнено: 1 · осталось: 1"
     },
+    "persisted": "done",
     "lenC": 300,
+    "restored_after_reload": {
+      "stored": "done",
+      "pressed": [
+        "Выполненные (1)"
+      ],
+      "rows": [
+        "XXXXXXXXXXXX"
+      ]
+    },
+    "invalid_filter_fallback": {
+      "pressed": [
+        "Все (2)"
+      ],
+      "rows": 2
+    },
     "js_errors": []
   },
   "errors": []
