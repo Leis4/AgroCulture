@@ -127,6 +127,9 @@ pub struct Field {
     pub source: String,
     #[serde(with = "opt_num")]
     pub ndvi: Option<f64>,
+    /// Влажность почвы в процентах от наименьшей влагоёмкости (НВ).
+    #[serde(with = "opt_num")]
+    pub moisture: Option<f64>,
 }
 
 impl Default for Field {
@@ -146,11 +149,12 @@ impl Default for Field {
             fixed_cost: 0.0,
             source: "Региональный ориентир (уточните по анализам)".into(),
             ndvi: None,
+            moisture: None,
         }
     }
 }
 
-/// Задача. Новые поля (field_id, due, priority) необязательны и
+/// Задача. Поля привязки к участку и чек-листу необязательны и
 /// совместимы со старым форматом {id, text, done}.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
@@ -164,6 +168,8 @@ pub struct Task {
     pub due: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub priority: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub checklist_action: Option<String>,
 }
 
 impl Default for Task {
@@ -175,6 +181,7 @@ impl Default for Task {
             field_id: None,
             due: None,
             priority: None,
+            checklist_action: None,
         }
     }
 }
@@ -183,6 +190,10 @@ impl Default for Task {
 pub struct ChatMsg {
     pub q: String,
     pub a: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub task_ids: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub awaiting_field: Option<bool>,
 }
 
 /// Полное состояние приложения (совместимо с `fiduce-agro-v1` прототипа).
@@ -225,6 +236,7 @@ impl State {
                     fixed_cost: 0.0,
                     source: "Контрольный пример (760 т, проверка формулы)".into(),
                     ndvi: None,
+                    moisture: Some(68.0),
                 },
                 Field {
                     id: 2,
@@ -241,6 +253,7 @@ impl State {
                     fixed_cost: 0.0,
                     source: "Контрольный пример (760 т, проверка формулы)".into(),
                     ndvi: None,
+                    moisture: None,
                 },
             ],
             tasks: vec![
