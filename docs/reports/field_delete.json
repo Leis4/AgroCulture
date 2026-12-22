@@ -15,14 +15,16 @@
       ],
       "cards": 1,
       "dialog": 0,
-      "toast": "Поле удалено"
+      "toast": "Поле удаленоОтменить",
+      "toastBtn": "Отменить"
     },
     "after_undo": {
       "fields": [
         "Поле Альфа",
         "Поле Бета"
       ],
-      "cards": 2
+      "cards": 2,
+      "toastBtn": 0
     },
     "single_guard": {
       "fields": 1,

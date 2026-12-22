@@ -4,8 +4,9 @@
 - кнопка «Удалить» в карточке поля открывает модалку «Удалить поле?»
   с названием поля и предупреждением об отмене через undo/Ctrl+Z;
 - «Отмена» закрывает модалку и сохраняет оба поля;
-- «Удалить» удаляет выбранное поле, показывает toast «Поле удалено»;
-- undo возвращает поле и исходный порядок;
+- «Удалить» удаляет выбранное поле, показывает toast «Поле удалено»
+  с кнопкой «Отменить»;
+- кнопка «Отменить» в toast возвращает поле и исходный порядок;
 - при единственном поле удаление блокируется toast-ом без модалки.
 
 Отчёт: docs/reports/field_delete.json.
@@ -56,22 +57,26 @@ def main() -> int:
             errors.append(f"cancel wrong: {after_cancel}")
         page.locator(".fieldtop .linkbtn").first.click()
         page.wait_for_timeout(30)
+        page.evaluate("() => document.querySelectorAll('.toast').forEach(e => e.remove())")
         page.locator("#dialog button.primary", has_text="Удалить").click()
         page.wait_for_timeout(80)
         after_delete = page.evaluate("""() => ({fields: state.fields.map(f => f.name),
           cards: document.querySelectorAll('.fieldtop h3').length,
           dialog: document.querySelectorAll('#dialog .overlay').length,
-          toast: [...document.querySelectorAll('.toast')].map(e => e.textContent).pop() || ''})""")
+          toast: [...document.querySelectorAll('.toast')].map(e => e.textContent).pop() || '',
+          toastBtn: [...document.querySelectorAll('.toast button')].map(b => b.textContent).pop() || ''})""")
         checks["after_delete"] = after_delete
-        if after_delete != {"fields": ["Поле Бета"], "cards": 1, "dialog": 0, "toast": "Поле удалено"}:
+        if after_delete != {"fields": ["Поле Бета"], "cards": 1, "dialog": 0,
+                             "toast": "Поле удаленоОтменить", "toastBtn": "Отменить"}:
             errors.append(f"delete wrong: {after_delete}")
-        after_undo = page.evaluate("""async () => {
-          await undo();
-          return {fields: state.fields.map(f => f.name),
-                  cards: document.querySelectorAll('.fieldtop h3').length};
-        }""")
+        page.locator(".toast button", has_text="Отменить").click()
+        page.wait_for_timeout(50)
+        after_undo = page.evaluate("""() => ({
+          fields: state.fields.map(f => f.name),
+          cards: document.querySelectorAll('.fieldtop h3').length,
+          toastBtn: document.querySelectorAll('.toast button').length})""")
         checks["after_undo"] = after_undo
-        if after_undo != {"fields": ["Поле Альфа", "Поле Бета"], "cards": 2}:
+        if after_undo != {"fields": ["Поле Альфа", "Поле Бета"], "cards": 2, "toastBtn": 0}:
             errors.append(f"undo wrong: {after_undo}")
         page.evaluate("""() => {
           state.fields = [state.fields[0]];
