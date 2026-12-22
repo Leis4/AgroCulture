@@ -25,7 +25,7 @@
 
 | Направление | Статус | Ключевое доказательство |
 |---|---|---|
-| Rust-ядро, 3 проверки, экономика, сценарии | Готово | 53 теста, 0 падений; независимый расчёт Python совпал с Rust |
+| Rust-ядро, 3 проверки, экономика, сценарии | Готово | `cargo test`: 68 тестов, 0 падений; независимый расчёт Python совпал с Rust |
 | Дизайн 1:1 | Готово | Текущий UI ↔ оригинал `ade8c3a` ↔ baseline: **0 отличающихся пикселей** (1440×1000 и 390×844) |
 | Motion-движок | Готово | `motion_report.json` PASS: 11+11 страниц, reduced-motion, счётчики, тосты |
 | ML-советник v2 | Готово | hashed LogReg, 130 893 Б, holdout 96,67%, CV5 0,9875, ECE 0,023, аудит утечек |
@@ -104,7 +104,7 @@ EXE не подписан Authenticode.
 ## 4. Проверки (воспроизведение)
 
 ```powershell
-cargo test --release                                  # 53 passed
+cargo test --release                                  # 68 passed
 cargo run --release --example fuzz_core               # 15500 cases, 0 panics
 cargo run --release --example bench_core              # docs/evidence.json: perf_core.json
 python src/scientific_validation.py               # PASS
@@ -271,7 +271,7 @@ memory PASS, frame perf PASS, Android verify PASS, Native E2E OK.
 
 | Проверка | Результат | Файл |
 |---|---|---|
-| Rust unit/contract/production | 7 / 35 / 16 passed | `cargo test --release` |
+| Rust unit/contract/production | 11 / 41 / 16 passed (всего 68) | `cargo test --release` |
 | UI E2E Phase 3 | PASS, 20/20 | `docs/evidence.json: ui_e2e.json` |
 | Reference check | PASS, 0 px | `docs/evidence.json: reference_check.json` |
 | Visual regression | PASS, 0 px | `docs/evidence.json: screenshots_report.json` |
@@ -523,8 +523,8 @@ SVG-рендер в `src/app.html` + Rust-функция `forecast_chart` (7/30
 
 | Проверка | Команда | Результат |
 |---|---|---|
-| Rust unit | `cargo test --release --lib` | 7 passed (ML, storage, knowledge, …) |
-| Rust contract | `cargo test --release --test core_contract` | 35 passed |
+| Rust unit | `cargo test --release --lib` | 11 passed (ML, storage, knowledge, …) |
+| Rust contract | `cargo test --release --test core_contract` | 41 passed |
 | Rust production | `cargo test --release --test production_quality` | 16 passed (включая KB и advisor) |
 | UI E2E | `python src/e2e_ui_phase3.py` | `ui_e2e.json`: PASS, 20/20 проверок |
 | Reference | `python src/reference_check.py` | `reference_check.json`: PASS, 0 px |
@@ -899,7 +899,7 @@ Rust не требует GC и даёт детерминированное ос�
 
 ## Проверка
 
-- `cargo test --release`: 7 unit-тестов (2 из них — knowledge: валидность всех
+- `cargo test --release`: 11 unit-тестов (включая knowledge: валидность всех
   записей/уникальность id, детерминированный поиск и наличие источника) +
   16 production-тестов (включая `advisor_uses_local_knowledge_base_with_sources`).
 - `tests/production_quality.rs`: вопрос «Что показывает NDVI?» → `knowledge.kb_ndvi`,
@@ -1499,7 +1499,7 @@ EXE скопирован в `E:\KARDON_WORK\temp\opencode\Fiduce Agro — тес
 | Научная часть | PASS с ограничением | `scientific_validation.json` PASS; исторических данных для калибровки нет (`scientific_data_audit.json`: insufficient) |
 | Android APK | Статически PASS, на устройстве не тестировался | `android_verification.json`, чек-лист `docs/ANDROID_TEST_PLAN.md` |
 | Безопасность | PASS | `security_report.json` |
-| Rust-тесты | 55/55 PASS | 5 модульных + 35 контрактных + 15 качества/устойчивости |
+| Rust-тесты | 68/68 PASS | 11 модульных + 41 контрактный + 16 качества/устойчивости |
 | Нативные сборки | Готовы | Windows EXE 3,26 МБ, Android APK 6,23 МБ, манифест SHA-256 |
 
 ## 2. Что добавлено в продукт
@@ -1936,9 +1936,9 @@ Python-скрипт заново считает формулы и сравнив
 
 ## 1. Автотесты
 
-- `cargo test --release`: **53 теста, 0 падений** (5 unit-тестов lib, 35 основных,
-  13 `production_quality.rs`; доктесты отсутствуют).
-- `tests/production_quality.rs` (13 тестов): граничные/нечисловые значения, лимиты
+- `cargo test --release`: **68 тестов, 0 падений** (11 unit-тестов lib, 41 основной,
+  16 `production_quality.rs`; доктесты отсутствуют).
+- `tests/production_quality.rs` (16 тестов): граничные/нечисловые значения, лимиты
   строк, 1 МиБ состояния, пустое имя → предупреждение, функции урожайности/экономики,
   сценарная монотонность, отчёты/дашборд, сериализация, лимиты импорта,
   восстановление из `.bak` и имитация аварии при записи, конкурентные сохранения

@@ -28,6 +28,7 @@ DIST = ROOT / "dist"
 QA = DIST / "qa"
 BUILD_TOOLS = pathlib.Path(r"E:\KARDON_WORK\tools\android\sdk\build-tools\36.0.0")
 JDK = pathlib.Path(r"E:\KARDON_WORK\tools\android\jdk17")
+VERSION = "1.1.1"
 
 
 def llm_android_dir() -> pathlib.Path:
@@ -224,18 +225,19 @@ def cmd_verify_android() -> int:
     native_code = [ln for ln in badging if ln.startswith("native-code:")]
     if internet:
         failures.append("APK requests INTERNET permission")
-    if "1.1.0" not in package:
-        failures.append("version 1.1.0 not found in badging")
+    if VERSION not in package:
+        failures.append(f"version {VERSION} not found in badging")
     if not any("arm64-v8a" in n for n in native_code):
         failures.append("arm64-v8a native code missing")
     html = ui.read_text(encoding="utf-8") if ui.exists() else ""
     markers = {k: (k in html) for k in ["mHeroReveal", "--m-banner", "prefers-reduced-transparency", "heroCta"]}
     if not all(markers.values()):
         failures.append(f"desktop UI missing markers: {markers}")
-    if not re.search(r"lib/arm64-v8a/libfiduce_agro_lib\.so", str(apk)):
-        pass
     with zipfile.ZipFile(apk) as zf:
         apk_names = zf.namelist()
+    core_lib = "lib/arm64-v8a/libfiduce_agro_lib.so" in apk_names
+    if not core_lib:
+        failures.append("APK does not contain lib/arm64-v8a/libfiduce_agro_lib.so")
     llm_libs = sorted(n for n in apk_names if n.startswith("lib/arm64-v8a/") and ("fiduce_llm" in n or "llama" in n or "ggml" in n))
     llm_ok = "lib/arm64-v8a/libfiduce_llm.so" in llm_libs and "lib/arm64-v8a/libllama.so" in llm_libs
     no_weights_in_apk = not any(n.lower().endswith(".gguf") for n in apk_names)
@@ -245,6 +247,8 @@ def cmd_verify_android() -> int:
         failures.append("APK unexpectedly contains .gguf weights")
     report = {
         "apk": "dist/android/FiduceAgro.apk",
+        "core_native_lib": core_lib,
+        "core_native_libs": sorted(n for n in apk_names if n.startswith("lib/arm64-v8a/libfiduce_agro")),
         "llm_native_libs": llm_libs,
         "llm_integrated": llm_ok,
         "weights_embedded": not no_weights_in_apk,
@@ -255,7 +259,7 @@ def cmd_verify_android() -> int:
         "signature_schemes": {f"Verified using v{k} scheme": v for k, v in schemes.items()},
         "certificate": cert_lines,
         "internet_permission": internet,
-        "embedded_version_found": "1.1.0" in package,
+        "embedded_version_found": VERSION in package,
         "desktop_ui_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest() if html else None,
         "desktop_ui_markers": markers,
         "failures": failures,
@@ -296,7 +300,7 @@ def cmd_manifest() -> int:
         checks[p.relative_to(ROOT).as_posix()] = res or "PASS"
     report = {
         "name": "Fiduce Agro",
-        "version": "1.1.0",
+        "version": VERSION,
         "build_time_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "artifacts": artifacts,
         "checks": checks,
@@ -567,29 +571,46 @@ def scenarios_doc() -> str:
 def control_doc() -> str:
     return """# Три проверки на контрольном примере (760 т)
 
-## 1. Урожайность и сбор
+## Обязательные проверки
 
-| Поле | Площадь | База | Множители | Урожайность | Сбор |
-|---|---|---|---|---|---|
-| Северное | 120 га | 4,30 т/га | 1,00 | 4,30 т/га | 516 т |
-| Южное | 80 га | 3,05 т/га | 1,00 | 3,05 т/га | 244 т |
-| Итого | 200 га | — | — | 3,80 т/га | **760 т** |
+### 1. Два участка и общий объём
 
-## 2. Двойной учёт
+- **Входные данные:** поле 1 — 120 га × 4,30 т/га; поле 2 — 80 га × 3,05 т/га; коэффициенты 1,00.
+- **Ожидаемый результат:** 120 × 4,30 = 516 т; 80 × 3,05 = 244 т; всего 516 + 244 = 760 т; средняя урожайность 760 / 200 = 3,80 т/га.
+- **Фактический результат:** поле 1 — 516 т, поле 2 — 244 т, всего 760 т, средняя урожайность 3,80 т/га.
 
-Площадь применяется только в `Q = Y × S`; коэффициенты уже в Y и повторно не
-умножаются. Тест `double_count` в `scientific_validation` PASS.
+### 2. Удвоение площади первого поля
 
-## 3. Экономика
+- **Входные данные:** площадь поля 1 увеличена со 120 до 240 га; база 4,30 т/га; второе поле 80 га × 3,05 т/га без изменений.
+- **Ожидаемый результат:** 240 × 4,30 = 1 032 т на первом поле; всего 1 032 + 244 = 1 276 т; урожайность остаётся неизменной (4,30 т/га).
+- **Фактический результат:** 1 032 т на первом поле; 1 276 т всего; урожайность 4,30 т/га не изменилась.
 
-Выручка и затраты считаются по каждому полю из цен ₽/т и издержек ₽/га.
-Разница — прибыль до налогообложения. Цены редактируются, поэтому сумма
-зависит от введённых пользователем значений.
+### 3. Отсутствие коэффициента почвы
+
+- **Входные данные:** коэффициент почвы пуст (нет данных), остальные коэффициенты равны 1,00.
+- **Ожидаемый результат:** применяется коэффициент 1,00 и показывается предупреждение об отсутствии данных.
+- **Фактический результат:** применён коэффициент 1,00; выводится предупреждение «Почва: отсутствует».
+
+## Экономика контрольного примера
+
+- **Входные данные:** поле 1 — 516 т по 16 000 ₽/т, издержки 42 000 ₽/га на 120 га; поле 2 — 244 т по 32 000 ₽/т, издержки 48 000 ₽/га на 80 га.
+- **Выручка:** 516 × 16 000 + 244 × 32 000 = 8 256 000 + 7 808 000 = **16 064 000 ₽**.
+- **Издержки:** 120 × 42 000 + 80 × 48 000 = 5 040 000 + 3 840 000 = **8 880 000 ₽**.
+- **Прибыль:** 16 064 000 − 8 880 000 = **7 184 000 ₽**.
+- **Рентабельность затрат:** 7 184 000 / 8 880 000 × 100 = **80,90 %**.
+
+## Учебный пример планирования хранилища
+
+При урожае 760 т и условной вместимости хранилища 600 т требуется дополнительно
+**160 т** вместимости (760 − 600 = 160). Это учебный пример для планирования;
+отдельная подсистема хранения в приложении не реализуется.
 
 ## Границы
 
 760 т — контрольный пример, а не прогноз конкретного хозяйства. Для реального
 прогноза выберите региональную базу и откалибруйте коэффициенты по своим полям.
+Площадь применяется только в `Q = Y × S`; коэффициенты уже входят в Y и повторно
+не умножаются.
 """
 
 
@@ -606,8 +627,8 @@ def required_data_doc() -> str:
 - сорт/гибрид и даты сева/уборки;
 - фактические цены реализации и издержки на 1 га.
 
-Поля для загрузки: `Pest`/CSV-импорт в разделе «Ещё → Импорт», ручное
-редактирование карточек полей и параметров.
+Поля для загрузки: JSON-импорт резервной копии в разделе «Ещё → Импорт»
+(экспорт полей — CSV), ручное редактирование карточек полей и параметров.
 
 При загрузке данных приложение проверяет схему, показывает ошибки и позволяет
 отменить импорт (undo). Без данных приложение остаётся калькулятором с

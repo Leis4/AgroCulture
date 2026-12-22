@@ -9,7 +9,26 @@ use agro_calculator::core::model::State;
 use agro_calculator::core::storage::Storage;
 use serde::Serialize;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Emitter, Manager};
+
+static LLM_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+struct LlmBusyGuard;
+
+impl Drop for LlmBusyGuard {
+    fn drop(&mut self) {
+        LLM_ACTIVE.store(false, Ordering::SeqCst);
+    }
+}
+
+fn ensure_state_unlocked() -> Result<(), String> {
+    if LLM_ACTIVE.load(Ordering::SeqCst) {
+        Err("Дождитесь завершения ответа LLM или остановите генерацию".into())
+    } else {
+        Ok(())
+    }
+}
 
 #[derive(Serialize)]
 struct Loaded {
@@ -79,6 +98,7 @@ fn evaluate_state(state: State) -> EngineDerived {
 
 #[tauri::command]
 fn commit_state(app: tauri::AppHandle, state: State) -> Result<Loaded, String> {
+    ensure_state_unlocked()?;
     let storage = storage_for(&app);
     storage.save(&state).map_err(|e| e.to_string())?;
     Ok(loaded(state))
@@ -90,6 +110,7 @@ fn ask_advisor(
     state: State,
     question: String,
 ) -> Result<AskResponse, String> {
+    ensure_state_unlocked()?;
     let reply = ask(&state, &question, 0);
     let storage = storage_for(&app);
     storage.save(&reply.state).map_err(|e| e.to_string())?;
@@ -116,6 +137,13 @@ async fn ask_advisor_llm(
     question: String,
     request_id: Option<String>,
 ) -> Result<AskResponse, String> {
+    if LLM_ACTIVE
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return Err("Генерация уже выполняется".into());
+    }
+    let _busy = LlmBusyGuard;
     let rid = request_id.unwrap_or_default();
     let q = question.clone();
     let win = window.clone();
@@ -175,6 +203,7 @@ fn llm_status() -> serde_json::Value {
 
 #[tauri::command]
 fn import_state(app: tauri::AppHandle, json: String) -> Result<Loaded, String> {
+    ensure_state_unlocked()?;
     let state = Storage::import(&json).map_err(|e| e.to_string())?;
     let storage = storage_for(&app);
     storage.save(&state).map_err(|e| e.to_string())?;
@@ -183,6 +212,7 @@ fn import_state(app: tauri::AppHandle, json: String) -> Result<Loaded, String> {
 
 #[tauri::command]
 fn reset_demo(app: tauri::AppHandle) -> Result<Loaded, String> {
+    ensure_state_unlocked()?;
     let state = State::demo();
     let storage = storage_for(&app);
     storage.save(&state).map_err(|e| e.to_string())?;

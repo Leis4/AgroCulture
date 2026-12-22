@@ -29,6 +29,8 @@ Fiduce Agro — гибридный помощник. Числа, урожайн�
   Источник: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF
 - Обёртка собрана MSVC x64 (Windows) и NDK r27 clang (Android arm64).
   Исходники заголовков llama.cpp и ggml лежат в `src/llm/` для воспроизводимости.
+- Полные оригинальные тексты лицензий llama.cpp, GGML и Qwen — в
+  `THIRD_PARTY_NOTICES.md`.
 
 ## Развёртывание
 
@@ -52,7 +54,7 @@ cargo run --bin agro-cli -- llm-ask "Привет! Что ты умеешь?"
 
 ## Проверка
 
-- `cargo test`: 100+ тестов ядра и контрактов, включая fallback LLM и снимок инструментов.
+- `cargo test`: 68 тестов ядра и контрактов, включая fallback LLM и снимок инструментов.
 - `python src/qa.py all`: браузерная проверка HTML, доступности, потокового
   интерфейса и визуальная регрессия.
 - `docs/llm_runtime_smoke.json` — реальный прогон обёртки: модель загружена,
