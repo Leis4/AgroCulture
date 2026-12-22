@@ -292,3 +292,9 @@
 - JS офлайн-фолбэк: `yieldAdvice()`, `riskAdvice()`, выбор `riskQ` в `askForm` до KB; новые ответы количественные и совпадают по смыслу с Rust.
 - Тесты: `cargo test` PASS (39 contract, 16 production, 7 unit); `intelligence_report_check.py` PASS (yield/risk в CLI-отчёте); `intelligence_check.py` PASS (JS yield/risk); `kb_js_check`, `a11y_check`, `e2e_ui_phase3`, `banner_motion_check`, `motion_check`, `reference_check` 0 px PASS.
 - Пересобраны: EXE 3 309 056 Б `4A47C3C0…`, APK 6 285 639 Б `92EF086A…` (verify PASS), release_manifest 34 отчёта, submission ZIP 6 304 273 Б.
+## Автоцикл 12:35 — 5 честных сценариев
+- `SCENARIOS` (Rust) и `scs` (JS): Засушливый ×0,65, Неблагоприятный ×0,80, Базовый ×1,00, Благоприятный ×1,15, Оптимистичный ×1,30; `evaluate` считает все 5 ключей, демо-сбор 494/608/760/874/988 т.
+- Домашний баннер и страница «Сценарии» показывают 5 карточек; диапазон 494–988 т; делитель полосы исправлен на 1,30 (устранён overflow 113% на 320–480 px, responsive PASS).
+- Синхронизированы README, SCENARIO_ENGINE.md, SCIENTIFIC_VALIDATION.md, KB (`kb_weather_scenarios`), `build_submission.py`, `perf_frame.py` (переключение 5 сценариев), `scientific_validation.py` (независимый расчёт всех 5, PASS).
+- Тесты: `cargo test` PASS (39 contract, 16 production, 9 unit); `intelligence_check.py` PASS (5 сценариев, 494–988, оговорка «не вероятностный интервал»); `reference_check` 0 px, `visual_regression` 0 px, `a11y_check` 24 PASS, `e2e_ui_phase3` 20/20.
+- Пересобраны EXE 3 309 568 Б `9F246752…4AC083A6`, APK 6 286 263 Б `99B65B44…D0644A13` (verify PASS), release_manifest 34 отчёта, submission ZIP 6 304 795 Б.

@@ -37,6 +37,27 @@ def main() -> int:
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.goto(HTML.resolve().as_uri())
         page.wait_for_timeout(150)
+        sc = page.evaluate("""async () => {
+          const names = scs.map(x => x[0]);
+          const blocks = total(.65).t, optimistic = total(1.3).t;
+          go('scenarios');
+          await new Promise(r => setTimeout(r, 60));
+          const rows = document.querySelectorAll('#screen .grid.three > button.card').length;
+          const text = document.getElementById('screen').textContent;
+          return {names, blocks, optimistic, rows,
+                  hasRange: text.includes('494 – 988 т'),
+                  hasDisclaimer: text.includes('не вероятностный интервал')};
+        }""")
+        checks["scenarios"] = sc
+        if len(sc["names"]) != 5:
+            errors.append(f"scenarios count: {len(sc['names'])}")
+        if sc["names"] != ["Засушливый", "Неблагоприятный", "Базовый",
+                            "Благоприятный", "Оптимистичный"]:
+            errors.append(f"scenario names: {sc['names']}")
+        if abs(sc["blocks"] - 494.0) > 1e-6 or abs(sc["optimistic"] - 988.0) > 1e-6:
+            errors.append(f"scenario volumes: {sc['blocks']} {sc['optimistic']}")
+        if sc["rows"] != 5 or not sc["hasRange"] or not sc["hasDisclaimer"]:
+            errors.append(f"scenarios UI: {sc}")
         page.evaluate("() => go('assistant')")
         page.wait_for_timeout(50)
         page.locator('input[name="q"]').fill("Как улучшить прибыльность?")

@@ -14,7 +14,7 @@ use crate::core::economics::{farm_economics, Economics};
 use crate::core::ml::model;
 use crate::core::model::State;
 use crate::core::reports::report_text;
-use crate::core::scenarios::{scenario_key, BAD, BASE, GOOD};
+use crate::core::scenarios::{scenario_key, BASE, SCENARIOS};
 use crate::core::validation::{validate_state, Issue};
 use crate::core::yield_model::{calc_field, factor_label, FieldYield};
 use serde::{Deserialize, Serialize};
@@ -68,18 +68,18 @@ pub fn limitations_text(state: &State) -> String {
 
 /// Полный производный результат для состояния.
 pub fn evaluate(state: &State) -> EngineDerived {
-    let scenarios_keys = [BAD, BASE, GOOD];
+    let scenarios_keys: Vec<f64> = SCENARIOS.iter().map(|(_, k, _)| *k).collect();
     let mut fields_map: BTreeMap<String, BTreeMap<String, FieldYield>> = BTreeMap::new();
     for f in &state.fields {
         let mut per_scenario = BTreeMap::new();
-        for k in scenarios_keys {
+        for &k in &scenarios_keys {
             per_scenario.insert(scenario_key(k), calc_field(f, k));
         }
         fields_map.insert(f.id.to_string(), per_scenario);
     }
 
     let mut scenarios: BTreeMap<String, Economics> = BTreeMap::new();
-    for k in scenarios_keys {
+    for &k in &scenarios_keys {
         scenarios.insert(scenario_key(k), farm_economics(&state.fields, k));
     }
 

@@ -42,7 +42,7 @@ fn effective(v: Option<f64>) -> f64 {
     }
 }
 
-/// Урожайность поля при сценарии `scenario` (0.8 / 1.0 / 1.15).
+/// Урожайность поля при сценарии `scenario` (0.65 / 0.80 / 1.0 / 1.15 / 1.30).
 pub fn yield_per_hectare(f: &Field, scenario: f64) -> f64 {
     let base = if f.base.is_finite() {
         f.base.max(0.0)

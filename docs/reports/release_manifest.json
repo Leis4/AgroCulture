@@ -2,7 +2,7 @@
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "channel": "release-candidate",
-  "build_time_utc": "2026-12-22T09:11:02+00:00",
+  "build_time_utc": "2026-12-22T09:21:10+00:00",
   "source_base_commit": "46cba4b",
   "source_branch": "overnight/ultimate-lab",
   "platforms": [
@@ -13,33 +13,33 @@
   "artifacts": [
     {
       "path": "dist/windows/FiduceAgro.exe",
-      "bytes": 3309056,
-      "sha256": "4a47c3c0eb6a437f1c81aea5c825a10bcbfe9152f97c80e1932da12bf10464dd"
+      "bytes": 3309568,
+      "sha256": "9f246752a73374a7df2eaf7023faa6800b08120eb0e471d0705736924ac083a6"
     },
     {
       "path": "dist/android/FiduceAgro.apk",
-      "bytes": 6285639,
-      "sha256": "92ef086a5ba3319b2e4287354712f5867eabc5809c75022522b54302e548fb9a"
+      "bytes": 6286263,
+      "sha256": "99b65b44a32b9e2ea3ee59a3f1393fbef03b50deb710814dc0682eb4d0644a13"
     },
     {
       "path": "dist/desktop/index.html",
-      "bytes": 281257,
-      "sha256": "f3621df007d54c3897f6506955fcf0fea9cb68f6611f7f05e86f4504035d43dc"
+      "bytes": 281444,
+      "sha256": "fea823bb67d5556520f0d539e5b82c0b5cc6e9572dd98e008742d77f17c8779b"
     },
     {
       "path": "fiduce-agro/FiduceAgro.html",
-      "bytes": 280197,
-      "sha256": "596bb5a41be36c4fe37a5ddef231149c101b451bb1d895c1675065d9ffbc28f4"
+      "bytes": 280384,
+      "sha256": "03cd3598951fa9866433927f6abe8233c42079f02705d64f74247aae17d68b45"
     },
     {
       "path": "fiduce-agro/FiduceAgro.apk",
-      "bytes": 6285639,
-      "sha256": "92ef086a5ba3319b2e4287354712f5867eabc5809c75022522b54302e548fb9a"
+      "bytes": 6286263,
+      "sha256": "99b65b44a32b9e2ea3ee59a3f1393fbef03b50deb710814dc0682eb4d0644a13"
     },
     {
       "path": "fiduce-agro/app.html",
-      "bytes": 109520,
-      "sha256": "625748063126385bf5cbf8c488e6358a7f30f218a99fa1db12051789eec1aa9c"
+      "bytes": 109625,
+      "sha256": "fb18c291f9b9d8c404222f5dc23d760e0f3fbc98c63a1d8b15bca3c406fec0e7"
     },
     {
       "path": "fiduce-agro/model.json",
@@ -48,8 +48,8 @@
     },
     {
       "path": "knowledge/knowledge_base.json",
-      "bytes": 13965,
-      "sha256": "7d437590a87298b6f10b4b2f1973f96a042ff62514c0f942d6d4c6a38fb173eb"
+      "bytes": 14047,
+      "sha256": "3cd78d3cbaced4aaa42bdb84504f769ca1003f6bef8d62527d6a33fe888c74fa"
     }
   ],
   "checks": {
@@ -89,8 +89,8 @@
     "ml/evaluation/model_comparison.json": "compared 5 candidates; selected hashed LR"
   },
   "reference_baseline_sha256": {
-    "desktop-1440x1000.png": "bfb62c01c57b11035111f51be5882bd16127c62cf7ffe5b30054a4133591fede",
-    "mobile-390x844.png": "0ccf836638f34211d8b4df94e69cb2e25e0be27ea1d0a01004aa9e76681c2f2b"
+    "desktop-1440x1000.png": "c86676054bf2e1d00a1ee3e5cd6afeffa817ca02f7c284aa7f5edf3eabb780da",
+    "mobile-390x844.png": "37cb503939bca53a10375eae0884ce6382856d86c1b215bbb45a3a03da0fc550"
   },
   "known_limitations": [
     "Android APK не запускался на физическом устройстве/эмуляторе в среде сборки; чек-лист в docs/ANDROID_TEST_PLAN.md.",

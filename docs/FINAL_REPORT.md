@@ -7,11 +7,11 @@
 [`CHANGELOG.md`](CHANGELOG.md).
 
 Статус RC:
-- Windows EXE: `dist/windows/FiduceAgro.exe` (3 309 056 Б, SHA-256 `4A47C3C0…F10464DD`).
-- Android APK: `dist/android/FiduceAgro.apk` (6 285 639 Б, v2 signed, SHA-256 `92EF086A…E548FB9A`).
-- Browser offline: `dist/desktop/index.html` (281 257 Б).
+- Windows EXE: `dist/windows/FiduceAgro.exe` (3 309 568 Б, SHA-256 `9F246752…4AC083A6`).
+- Android APK: `dist/android/FiduceAgro.apk` (6 286 263 Б, v2 signed, SHA-256 `99B65B44…D0644A13`).
+- Browser offline: `dist/desktop/index.html` (281 444 Б).
 - Checksums/инфо: `dist/checksums.sha256`, `dist/BUILD_INFO.json`, `dist/README_RU.md`.
-- Проверки: `ui_e2e` 20/20, contract 39, production 16, unit 7, reference 0 px,
+- Проверки: `ui_e2e` 20/20, contract 39, production 16, unit 9, reference 0 px,
   security PASS, motion/banner/responsive/memory/frame PASS, Android verify PASS,
   Native E2E OK.
 - Ограничения: см. `reports/OVERNIGHT_LAB_REPORT.md` §2 и

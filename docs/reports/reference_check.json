@@ -1,8 +1,8 @@
 {
   "original_commit": "ade8c3a",
   "original_path": "fiduce-agro/FiduceAgro.html",
-  "original_sha256": "596bb5a41be36c4fe37a5ddef231149c101b451bb1d895c1675065d9ffbc28f4",
-  "current_sha256": "596bb5a41be36c4fe37a5ddef231149c101b451bb1d895c1675065d9ffbc28f4",
+  "original_sha256": "03cd3598951fa9866433927f6abe8233c42079f02705d64f74247aae17d68b45",
+  "current_sha256": "03cd3598951fa9866433927f6abe8233c42079f02705d64f74247aae17d68b45",
   "viewports": {
     "desktop-1440x1000": {
       "original_vs_baseline": {
@@ -98,12 +98,12 @@
       "original_css": {
         "sw": 390,
         "iw": 390,
-        "sh": 1367
+        "sh": 1423
       },
       "current_css": {
         "sw": 390,
         "iw": 390,
-        "sh": 1367
+        "sh": 1423
       }
     }
   },

@@ -110,7 +110,7 @@ pub fn farm_economics(fields: &[Field], scenario: f64) -> Economics {
     e
 }
 
-/// Все три сценария экономики хозяйства.
+/// Все пять сценариев экономики хозяйства.
 pub fn all_scenarios(fields: &[Field]) -> Vec<(&'static str, f64, Economics)> {
     SCENARIOS
         .iter()

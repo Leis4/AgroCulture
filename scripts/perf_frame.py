@@ -125,7 +125,7 @@ def main() -> int:
         ("idle_home", None, 1800),
         ("page_transitions", """async (wait, pages) => { for (const p of pages) { go(p); await wait(260); } }""", 300),
         ("analytics_chart", """async (wait) => { go('analytics'); await wait(950); }""", 200),
-        ("scenario_switching", """async (wait) => { go('scenarios'); await wait(700); for (let i = 0; i < 6; i++) { scenarioMode = [1, .8, 1.15][i % 3]; render(); await wait(320); } }""", 150),
+        ("scenario_switching", """async (wait) => { go('scenarios'); await wait(700); for (let i = 0; i < 6; i++) { scenarioMode = [1, .8, 1.15, .65, 1.3][i % 5]; render(); await wait(320); } }""", 150),
         ("modal_open_close", """async (wait) => { go('more'); await wait(350); for (let i = 0; i < 3; i++) { searchDialog(); await wait(250); closeModal(); await wait(200); } }""", 150),
         ("home_scroll", """async (wait) => { go('home'); await wait(500); window.scrollTo(0, document.body.scrollHeight); await wait(350); window.scrollTo(0, 0); await wait(350); }""", 200),
     ]

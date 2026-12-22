@@ -206,9 +206,15 @@ fn scenarios_match_prototype() {
     assert_eq!(fmt_ru(bad.t, 2), "608");
     assert_eq!(fmt_ru(good.t, 2), "874");
     let d = evaluate(&s);
+    assert_eq!(d.scenarios.len(), 5);
+    assert!(approx(d.scenarios["0.65"].t, 494.0, 1e-9));
     assert!(approx(d.scenarios["0.8"].t, 608.0, 1e-9));
     assert!(approx(d.scenarios["1"].t, 760.0, 1e-9));
     assert!(approx(d.scenarios["1.15"].t, 874.0, 1e-9));
+    assert!(approx(d.scenarios["1.3"].t, 988.0, 1e-9));
+    let scenario_names: Vec<&str> = d.scenarios.keys().map(|k| agro_calculator::core::scenarios::scenario_name(k.parse().unwrap())).collect();
+    assert!(scenario_names.contains(&"Засушливый"));
+    assert!(scenario_names.contains(&"Оптимистичный"));
 }
 
 #[test]
