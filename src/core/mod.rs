@@ -9,6 +9,7 @@ pub mod checks;
 pub mod economics;
 pub mod engine;
 pub mod knowledge;
+pub use crate::llm_runtime as llm;
 pub mod ml;
 pub mod model;
 pub mod storage;

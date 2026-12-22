@@ -29,6 +29,26 @@ BUILD_TOOLS = pathlib.Path(r"E:\KARDON_WORK\tools\android\sdk\build-tools\36.0.0
 JDK = pathlib.Path(r"E:\KARDON_WORK\tools\android\jdk17")
 
 
+def llm_android_dir() -> pathlib.Path:
+    return pathlib.Path(os.environ.get("FIDUCE_LLM_ANDROID", r"E:\KARDON_WORK\models\fiduce-llm-android"))
+
+
+def install_android_llm_libs(jni: pathlib.Path) -> list[str]:
+    """Положить C++ runtime llama.cpp в jniLibs/arm64-v8a (веса в APK не входят)."""
+    src = llm_android_dir()
+    if not src.exists():
+        print(f"prepare_android: LLM runtime dir not found: {src}")
+        return []
+    dst = jni / "arm64-v8a"
+    dst.mkdir(parents=True, exist_ok=True)
+    installed = []
+    for so in sorted(src.glob("*.so")):
+        shutil.copy2(so, dst / so.name)
+        installed.append(so.name)
+    print(f"prepare_android: LLM native libs installed: {len(installed)} ({sum((dst / n).stat().st_size for n in installed)} bytes)")
+    return installed
+
+
 def build_ui(out: pathlib.Path, with_bridge: bool) -> None:
     html = (SRC / "app.html").read_text(encoding="utf-8")
     html = html.replace("ART_DATA", "data:image/jpeg;base64," + base64.b64encode((DATA / "field-art.jpg").read_bytes()).decode())
@@ -110,6 +130,8 @@ def prepare_android() -> int:
         print("prepare_android: no gen/android - run `tauri android init` first")
         return 1
     text = gradle.read_text(encoding="utf-8")
+    # В установленном SDK есть только platform 36; шаблон Tauri может просить 37.
+    text = text.replace("compileSdk = 37", "compileSdk = 36").replace("targetSdk = 37", "targetSdk = 36")
     if "fiduceStore" not in text:
         marker = "android {\n    compileSdk = 36"
         insert = '''val fiduceStore = System.getenv("FIDUCE_KEYSTORE") ?: ""
@@ -154,6 +176,10 @@ android {
             return 1
         text = text.replace(old, '    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\n', 1)
     manifest.write_text(text, encoding="utf-8", newline="\n")
+    jni = base / "app" / "src" / "main" / "jniLibs"
+    installed = install_android_llm_libs(jni)
+    if not installed:
+        print("prepare_android: warning: libfiduce_llm.so not installed; APK will use core-only fallback")
     print("prepare_android: signing + offline manifest ready")
     return 0
 
@@ -194,8 +220,8 @@ def cmd_verify_android() -> int:
     native_code = [ln for ln in badging if ln.startswith("native-code:")]
     if internet:
         failures.append("APK requests INTERNET permission")
-    if "0.9.0-rc.1" not in package:
-        failures.append("version 0.9.0-rc.1 not found in badging")
+    if "1.0.0" not in package:
+        failures.append("version 1.0.0 not found in badging")
     if not any("arm64-v8a" in n for n in native_code):
         failures.append("arm64-v8a native code missing")
     html = ui.read_text(encoding="utf-8") if ui.exists() else ""
@@ -204,8 +230,20 @@ def cmd_verify_android() -> int:
         failures.append(f"desktop UI missing markers: {markers}")
     if not re.search(r"lib/arm64-v8a/libfiduce_agro_lib\.so", str(apk)):
         pass
+    with zipfile.ZipFile(apk) as zf:
+        apk_names = zf.namelist()
+    llm_libs = sorted(n for n in apk_names if n.startswith("lib/arm64-v8a/") and ("fiduce_llm" in n or "llama" in n or "ggml" in n))
+    llm_ok = "lib/arm64-v8a/libfiduce_llm.so" in llm_libs and "lib/arm64-v8a/libllama.so" in llm_libs
+    no_weights_in_apk = not any(n.lower().endswith(".gguf") for n in apk_names)
+    if not llm_ok:
+        failures.append("APK does not contain native LLM runtime (libfiduce_llm.so/libllama.so)")
+    if not no_weights_in_apk:
+        failures.append("APK unexpectedly contains .gguf weights")
     report = {
         "apk": "dist/android/FiduceAgro.apk",
+        "llm_native_libs": llm_libs,
+        "llm_integrated": llm_ok,
+        "weights_embedded": not no_weights_in_apk,
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "badging": badging[:12],
@@ -213,7 +251,7 @@ def cmd_verify_android() -> int:
         "signature_schemes": {f"Verified using v{k} scheme": v for k, v in schemes.items()},
         "certificate": cert_lines,
         "internet_permission": internet,
-        "embedded_version_found": "0.9.0-rc.1" in package,
+        "embedded_version_found": "1.0.0" in package,
         "desktop_ui_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest() if html else None,
         "desktop_ui_markers": markers,
         "failures": failures,
@@ -254,12 +292,12 @@ def cmd_manifest() -> int:
         checks[p.relative_to(ROOT).as_posix()] = res or "PASS"
     report = {
         "name": "Fiduce Agro",
-        "version": "0.9.0-rc.1",
+        "version": "1.0.0",
         "build_time_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "artifacts": artifacts,
         "checks": checks,
         "structure": "src/ (ядро, UI, ML, QA, сборка), platforms/ (Tauri Windows+Android), docs/, tests/",
-        "next_step": "Следующий крупный этап: интеграция локальной LLM через llama.cpp с офлайн-моделью и проверяемым fallback на детерминированный советник.",
+        "next_step": "Выполнено: локальная LLM (llama.cpp, Qwen2.5-1.5B GGUF) подключена через C++/Rust FFI с потоковым ответом, отменой и fallback на расчётное ядро; Windows и Android артефакты собраны и проверены.",
     }
     DIST.mkdir(parents=True, exist_ok=True)
     (DIST / "release_manifest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -736,3 +774,4 @@ def build_submission() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

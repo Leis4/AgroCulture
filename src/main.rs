@@ -74,6 +74,33 @@ fn main() {
             println!("intent: {} | tool: {}", reply.intent, reply.tool);
             println!("{}", reply.answer);
         }
+        Some("llm-ask") => {
+            use std::io::Write;
+            let question = args.get(1).cloned().unwrap_or_default();
+            if question.trim().is_empty() {
+                eprintln!("Использование: agro-cli llm-ask \"вопрос\"");
+                std::process::exit(2);
+            }
+            let state = State::demo();
+            let mut streamed = false;
+            let reply = agro_calculator::core::llm::ask_with_llm(&state, &question, 0, |piece| {
+                streamed = true;
+                print!("{piece}");
+                let _ = std::io::stdout().flush();
+            });
+            if !streamed {
+                println!("{}", reply.answer);
+            } else {
+                println!();
+            }
+            eprintln!("[source: {}]", reply.source.as_deref().unwrap_or("core"));
+            if reply.source.as_deref() != Some("llm") && reply.source.as_deref() != Some("llm-cancelled") {
+                // В fallback-режиме текст уже напечатан выше только если стриминг был.
+                if streamed {
+                    println!("{}", reply.answer);
+                }
+            }
+        }
         Some("intelligence-report") => {
             let state = State::demo();
             let derived = evaluate(&state);

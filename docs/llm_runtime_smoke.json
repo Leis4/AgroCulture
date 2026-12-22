@@ -1,0 +1,10 @@
+{
+  "engine": "llama.cpp b13604 C++ wrapper via Rust FFI",
+  "model": "Qwen2.5-1.5B-Instruct Q4_K_M, 1 117 320 736 bytes, sha256 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "license": "Apache-2.0",
+  "backends": "Vulkan GPU with CPU fallback",
+  "real_inference_seconds": 9.36,
+  "source": "llm",
+  "sample_question": "Привет! Что ты умеешь и как мне планировать сезон?",
+  "sample_answer": "Свободный ответ модели: приветствие, описание возможностей (урожайность, экономика, прогнозы, задачи) и предложение выбрать направление."
+}

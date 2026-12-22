@@ -3,6 +3,7 @@
 //! Ядро не зависит от GUI и платформы: его используют Windows-приложение
 //! (Tauri/WebView2), CLI и будущая Android-сборка.
 
+pub mod llm_runtime;
 pub mod core;
 pub mod ui;
 

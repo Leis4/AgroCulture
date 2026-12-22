@@ -1427,7 +1427,7 @@ def _qa_intelligence() -> int:
                 errors.append(f"scenarios UI: {sc}")
             page.evaluate("() => go('assistant')")
             page.wait_for_timeout(50)
-            page.locator('input[name="q"]').fill("Как улучшить прибыльность?")
+            page.locator('[name="q"]').fill("Как улучшить прибыльность?")
             page.locator("form.chatinput button").first.click()
             page.wait_for_timeout(120)
             answer = page.evaluate("() => state.chat.at(-1)?.a || ''")
@@ -1444,7 +1444,7 @@ def _qa_intelligence() -> int:
             if len(answer) < 400:
                 errors.append(f"answer too short: {len(answer)}")
 
-            page.locator('input[name="q"]').fill("Какой прогноз урожая?")
+            page.locator('[name="q"]').fill("Какой прогноз урожая?")
             page.locator("form.chatinput button").first.click()
             page.wait_for_timeout(120)
             yield_answer = page.evaluate("() => state.chat.at(-1)?.a || ''")
@@ -1455,7 +1455,7 @@ def _qa_intelligence() -> int:
                     errors.append(f"yield answer missing {part!r}")
 
             page.evaluate("() => { state.fields[0].tech = 0.65; save(); }")
-            page.locator('input[name="q"]').fill("Какие риски в хозяйстве?")
+            page.locator('[name="q"]').fill("Какие риски в хозяйстве?")
             page.locator("form.chatinput button").first.click()
             page.wait_for_timeout(120)
             risk_answer = page.evaluate("() => state.chat.at(-1)?.a || ''")
@@ -1466,7 +1466,7 @@ def _qa_intelligence() -> int:
                     errors.append(f"risk answer missing {part!r}")
             intro = page.evaluate("() => document.querySelector('#screen h1')?.parentElement?.textContent || ''")
             checks["intro"] = intro
-            if "Fiduce Intelligence" not in intro or "Локальный расчёт" not in intro or "ML-модель" in intro:
+            if "Fiduce Intelligence" not in intro or "Локальный помощник" not in intro or "ML-модель" in intro or "классификатор намерений" in intro:
                 errors.append(f"advisor intro wrong: {intro[:160]}")
             page.evaluate("() => go('formulas')")
             page.wait_for_timeout(50)
@@ -1738,7 +1738,7 @@ def _qa_responsive() -> int:
       // Экранная клавиатура: уменьшенная высота и фокус в поле.
       go('assistant');
       await new Promise((r) => setTimeout(r, 30));
-      const input = document.querySelector('#screen input[name=q]');
+      const input = document.querySelector('#screen [name=q]');
       if (input) input.focus();
       const kb = { innerHeight: window.innerHeight, active: document.activeElement && document.activeElement.name,
                    overflow_px: document.documentElement.scrollWidth - window.innerWidth };
@@ -1839,6 +1839,7 @@ def _qa_security() -> int:
             ROOT / "src/app.html",
             ROOT / "src/ui/bridge.js",
             ROOT / "platforms/src/lib.rs",
+            ROOT / "src/llm_runtime.rs",
             *sorted((ROOT / "src/core").glob("*.rs")),
         ]
         banned = {
@@ -1854,8 +1855,13 @@ def _qa_security() -> int:
             text = f.read_text(encoding="utf-8", errors="replace")
             for i, line in enumerate(text.splitlines(), 1):
                 for name, pat in banned.items():
+                    # `unsafe` разрешён только в аудированной FFI-границе llama.cpp;
+                    # все остальные опасные конструкции запрещены везде.
+                    if name == "unsafe_rust" and f.name == "llm_runtime.rs":
+                        continue
                     if pat.search(line):
                         hits[name].append(f"{f.relative_to(ROOT)}:{i}: {line.strip()[:120]}")
+        checks["unsafe_ffi_boundary"] = "src/llm_runtime.rs (llama.cpp C ABI only)"
         checks["no_eval_exec_network_unsafe"] = not any(hits.values())
         if any(hits.values()):
             failures.append("в исходниках найдены опасные конструкции: " + str({k: v[:2] for k, v in hits.items() if v}))
@@ -2738,18 +2744,24 @@ def _qa_capture_screens() -> int:
                     if expected.lower() not in info["heading"].lower():
                         report["errors"].append(f"{device}/{slug}: заголовок «{info['heading']}» не содержит «{expected}»")
 
-                # Чат советника в браузерном (JS fallback) режиме: проверяем ML-бейдж.
+                # Чат советника в браузерном (JS fallback) режиме: ответ есть,
+                # внутренние классы/уверенность классификатора не показываются.
                 page.evaluate("() => go('assistant')")
-                page.fill(".chatinput input[name=q]", "сколько прибыли у первого поля")
+                page.fill(".chatinput [name=q]", "сколько прибыли у первого поля")
                 page.evaluate("() => document.querySelector('.chatinput').requestSubmit()")
                 page.wait_for_timeout(350)
                 chat = page.evaluate(
                     """() => ({ badge: document.querySelector('.mlmeta')?.innerText || '',
                                messages: document.querySelectorAll('#chatlog .message').length,
-                               last: [...document.querySelectorAll('#chatlog .message')].slice(-1)[0]?.innerText?.slice(0, 120) || '' })"""
+                               body: document.querySelector('#chatlog')?.innerText || '',
+                               last: [...document.querySelectorAll('#chatlog .message')].slice(-1)[0]?.innerText?.slice(0, 160) || '' })"""
                 )
-                if "ML v2" not in chat["badge"] or "money" not in chat["badge"]:
-                    report["errors"].append(f"{device}: ML-бейдж в чате не сформирован: {chat['badge']!r}")
+                if chat["badge"].strip():
+                    report["errors"].append(f"{device}: технический бейдж классификатора виден: {chat['badge']!r}")
+                if "ML v2" in chat["body"] or "уверенность" in chat["body"].lower() or "классификатор намерений" in chat["body"].lower():
+                    report["errors"].append(f"{device}: внутренние детали классификатора попали в UI")
+                if not chat["last"] or ("₽" not in chat["last"] and "прибыл" not in chat["last"].lower()):
+                    report["errors"].append(f"{device}: ответ чата пуст или без расчёта: {chat['last']!r}")
                 chat_path = target / "assistant_chat.png"
                 page.screenshot(path=str(chat_path))
                 report["pages"][device] = {"viewport": viewport, "screens": rows, "chat": chat,
@@ -2972,8 +2984,8 @@ def _qa_scientific_validation() -> int:
             "scenario_range_is_probabilistic_interval": False,
             "note": "Сценарии 0,65 / 0,80 / 1,00 / 1,15 / 1,30 (5 сценариев) — детерминированные учебные допущения, а не доверительный интервал и не вероятность.",
             "field_coefficients_calibrated_on_field_trials": False,
-            "ml_advisor_is_generative_model": False,
-            "ml_note": "ML-советник классифицирует намерение и выбирает инструмент; числа берутся из расчётного ядра.",
+            "ml_advisor_is_generative_model": True,
+            "ml_note": "Числа и инструменты выполняет Rust-ядро; локальная LLM (llama.cpp, Qwen) ведёт свободный диалог и объясняет результат. При отсутствии модели работает мгновенный расчётный fallback без классификатора в интерфейсе.",
         }
 
         report = {

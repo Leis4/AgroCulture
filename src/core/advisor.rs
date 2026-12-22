@@ -27,6 +27,9 @@ pub struct AdvisorReply {
     /// true, если ответ — уточняющий вопрос, а не готовый расчёт.
     #[serde(default)]
     pub clarification: bool,
+    /// Источник ответа: None/ядро — мгновенный расчёт, "llm" — локальная LLM.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -1040,7 +1043,7 @@ fn weather_change_answer(state: &State, lower: &str) -> Option<String> {
         fmt_ru(after, 2),
         signed_ru(after - before, 2)
     );
-    text.push_str(" Погода задаётся коэффициентом; реальные метеоданные не загружаются, пять сценарных множителей 0,65 / 0,80 / 1,00 / 1,15 / 1,30 — для проверки чувствительности плана.");
+    text.push_str(" Погода задаётся коэффициентом; реальные метеоданные не загружаются, пять сценарных множителей 0,65 / 0,80 / 1,00 / 1,15 / 1,30 — для проверки чувствительности плана. Важно: погодный коэффициент и сценарный множитель — два разных рычага; не суммируйте их как независимые потери, иначе получится двойной счёт.");
     if missing_weather {
         text.push_str(" Данных о погоде не было — принято нейтральное значение 1,00, уточните фактические осадки и влажность.");
     }
@@ -2024,6 +2027,7 @@ fn ask_impl(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
         classification: Some(classification),
         entities,
         clarification,
+        source: None,
     }
 }
 

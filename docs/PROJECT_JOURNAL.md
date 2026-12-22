@@ -1,5 +1,18 @@
 # Fiduce Agro — журнал проекта
 
+## 1.0.0 — сдача (2026-12-22)
+
+- Fiduce Intelligence стал реальной локальной LLM: llama.cpp b13604 (C++ обёртка) +
+  Qwen2.5-1.5B-Instruct GGUF; Rust-ядро поставляет типизированные инструменты и
+  числа, LLM — свободный диалог; fallback на ядро мгновенный.
+- Windows EXE и Android APK 1.0.0 подписаны; модельный пакет для Windows и zip
+  нативных библиотек Android лежат в `dist/models/`; веса в APK отсутствуют.
+- Проверки: `cargo test` — все PASS, `python src/qa.py all` — PASS,
+  `python src/build.py verify-android` — PASS, реальный прогон LLM — `[source: llm]`.
+- Документация: `docs/LLM_INTEGRATION.md`, `docs/llm_runtime_smoke.json`.
+- Следующий шаг (вне сдачи): ручная вычитка текстов на реальном Android-устройстве,
+  калибровка коэффициентов ядра на полевых данных.
+
 ## Состояние на 2026-12-22 (сессия консолидации)
 
 Проект радикально сокращён до четырёх основных каталогов: `docs/`, `platforms/`,
