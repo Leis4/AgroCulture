@@ -240,3 +240,9 @@
 - `chat_search_check.py` дополнен проверками `restored_after_reload` (stored NDVI, поле, 1 видимая пара, info «Найдено: 1 из 2», кнопка видна, 4 mark) и `cleared_after_reload` (ключ null, поле пусто, 2 пары, info пуст, кнопка скрыта, 0 mark); PASS. `chat_clear_check`, `chat_export_check` PASS.
 - Проверки: cargo test --release 9+35+16 PASS, e2e_ui, reference 0 px, a11y 24 PASS; пересобраны EXE 3 289 600 Б SHA-256 `B474B668…` и APK 6 266 391 Б SHA-256 `00EE08CF…`, verify/манифест (32 отчёта).
 - Следующий кандидат: подсказка о пустом поле в форме поля или отмена удаления одной задачи из toast (кнопка «Отменить»).
+
+## Автоцикл 04:13 — Кнопка «Отменить» в toast удаления задачи
+- `toast(s, action)` поддерживает необязательную кнопку действия (`.toastbtn`, min-height 32px, время показа 4 с вместо 2.4 с); `deleteTask` показывает `toast('Задача удалена',{label:'Отменить',run:()=>undo()})`.
+- `task_ids_check.py` дополнен: toast «Задача удалена» + кнопка «Отменить», клик возвращает 2 задачи (1 выполненную) и убирает кнопку toast; PASS. `task_search_check.py`, `field_delete_check.py` PASS.
+- Проверки: cargo test --release 9+35+16 PASS, e2e_ui, reference 0 px, a11y 24 PASS; пересобраны EXE 3 289 600 Б SHA-256 `07ADB8C2…` и APK 6 266 519 Б SHA-256 `BAD4F9E3…`, verify/манифест (32 отчёта).
+- Следующий кандидат: подсказка о пустом поле в форме поля или кнопка «Отменить» в toast удаления поля.

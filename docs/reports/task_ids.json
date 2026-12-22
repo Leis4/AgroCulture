@@ -120,6 +120,12 @@
       "tasks": 2,
       "done": 1
     },
+    "toastText": "Задача удаленаОтменить",
+    "afterToastUndo": {
+      "tasks": 2,
+      "done": 1,
+      "toastUndoGone": true
+    },
     "lenC": 300,
     "restored_after_reload": {
       "stored": "done",

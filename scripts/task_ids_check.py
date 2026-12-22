@@ -20,8 +20,9 @@
   показывает только невыполненные, выполненные — только отмеченные,
   «Все» — обе; панель фильтра скрыта при пустом списке;
 - удаление одной задачи: кнопка строки открывает модалку «Удалить задачу?»
-  с текстом задачи, «Отмена» сохраняет список, подтверждение удаляет,
-  undo возвращает задачу;
+  с текстом задачи, «Отмена» сохраняет список, подтверждение удаляет
+  и показывает toast «Задача удалена» с кнопкой «Отменить», возвращающей
+  задачу; undo также возвращает задачу;
 - «Очистить выполненные»: кнопка есть только при наличии отмеченных,
   подтверждение через модалку, удаление выполненных, undo возвращает их;
 - выбранный фильтр сохраняется в localStorage `fiduce-task-filter` и
@@ -137,11 +138,20 @@ def main() -> int:
           const afterDelConfirm = {tasks: state.tasks.length, texts: state.tasks.map(t => t.text.slice(0, 12))};
           await undo();
           const afterDelUndo = {tasks: state.tasks.length, done: state.tasks.filter(t => t.done).length};
+          document.querySelectorAll('.toast').forEach(e => e.remove());
+          await deleteTaskConfirmed(idA);
+          const toastText = [...document.querySelectorAll('.toast')].map(e => e.textContent).pop() || '';
+          const toastUndo = [...document.querySelectorAll('.toast button')].find(b => b.textContent === 'Отменить');
+          if (toastUndo) toastUndo.click();
+          await new Promise(r => setTimeout(r, 30));
+          const afterToastUndo = {tasks: state.tasks.length, done: state.tasks.filter(t => t.done).length,
+                                  toastUndoGone: !document.querySelector('.toast button')};
+          document.querySelectorAll('.toast').forEach(e => e.remove());
           setTaskFilter('done');
           const persisted = localStorage.getItem('fiduce-task-filter');
           return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary, navEmpty, navActive, taskLimit, lenFive, lenFull, lenEmpty,
                   emptyFilter, a11y, filterResults, hasClearBtn: !!clearBtn, confirmText, afterCancel,
-                  afterClear, afterUndo, persisted, delConfirmText, afterDelCancel, afterDelConfirm, afterDelUndo,
+                  afterClear, afterUndo, persisted, delConfirmText, afterDelCancel, afterDelConfirm, afterDelUndo, toastText, afterToastUndo,
                   lenC: state.tasks.find(t => t.id === idC)?.text.length || 0};
         }""")
         page.wait_for_timeout(40)
@@ -196,6 +206,8 @@ def main() -> int:
               and res["afterDelCancel"] == {"tasks": 2, "dialog": 0}
               and res["afterDelConfirm"] == {"tasks": 1, "texts": ["XXXXXXXXXXXX"]}
               and res["afterDelUndo"] == {"tasks": 2, "done": 1}
+              and res["toastText"] == "Задача удаленаОтменить"
+              and res["afterToastUndo"] == {"tasks": 2, "done": 1, "toastUndoGone": True}
               and res["persisted"] == "done"
               and res["restored_after_reload"] == {"stored": "done",
                                                    "pressed": ["Выполненные (1)"],
