@@ -1,0 +1,117 @@
+"""Проверка поиска по задачам (офлайн HTML, file://).
+
+Сценарий: две задачи (активная «Проверить влажность поля 2», выполненная
+«Купить семена подсолнечника»), экран «Задачи»:
+- ввод «влажн» скрывает выполненную задачу, оставляет активную, счётчик
+  «Найдено: 1 из 2», фокус остаётся в поле поиска (DOM не перерисовывается);
+- очистка возвращает обе задачи и пустой счётчик;
+- запрос без совпадений показывает «Нет задач по запросу» и «Найдено: 0 из 2»;
+- фильтр «Выполненные (1)» + поиск «купить» → 1 из 1;
+- фильтр «Выполненные (1)» + поиск «влажн» → 0 из 1, пустое состояние;
+- очистка поиска возвращает выполненную задачу; «Все (2)» → обе.
+
+Отчёт: docs/reports/task_search.json.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+HTML = ROOT / "fiduce-agro" / "FiduceAgro.html"
+OUT = ROOT / "docs" / "reports" / "task_search.json"
+
+
+def main() -> int:
+    errors: list[str] = []
+    checks: dict[str, object] = {}
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+        errs: list[str] = []
+        page.on("pageerror", lambda e: errs.append(str(e)))
+        page.goto(HTML.resolve().as_uri())
+        page.wait_for_timeout(150)
+        res = page.evaluate("""async () => {
+          state.tasks = [
+            {id: 101, text: 'Проверить влажность поля 2', done: false},
+            {id: 102, text: 'Купить семена подсолнечника', done: true}
+          ];
+          await commit();
+          go('tasks');
+          const snap = () => {
+            const rows = [...document.querySelectorAll('#taskList .taskrow')];
+            const vis = rows.filter(r => !r.hidden);
+            const empty = document.getElementById('taskEmpty');
+            return {
+              visible: vis.map(r => r.querySelector('label').textContent),
+              total: rows.length,
+              info: document.getElementById('taskFilterInfo')?.textContent || '',
+              emptyShown: !!(empty && !empty.hidden),
+              emptyText: empty?.textContent || '',
+              focus: document.activeElement?.id || ''
+            };
+          };
+          const input = document.getElementById('taskSearch');
+          input.focus();
+          input.value = 'влажн'; input.dispatchEvent(new Event('input'));
+          const queryHit = snap();
+          input.value = ''; input.dispatchEvent(new Event('input'));
+          const queryClear = snap();
+          input.value = 'нет такого'; input.dispatchEvent(new Event('input'));
+          const queryMiss = snap();
+          input.value = ''; input.dispatchEvent(new Event('input'));
+          setTaskFilter('done');
+          const doneAll = {...snap(), searchPresent: !!document.getElementById('taskSearch'),
+                          inputValue: document.getElementById('taskSearch')?.value || ''};
+          const input2 = document.getElementById('taskSearch');
+          input2.focus();
+          input2.value = 'купить'; input2.dispatchEvent(new Event('input'));
+          const doneHit = snap();
+          input2.value = 'влажн'; input2.dispatchEvent(new Event('input'));
+          const doneMiss = snap();
+          input2.value = ''; input2.dispatchEvent(new Event('input'));
+          const doneClear = snap();
+          setTaskFilter('all');
+          const allBack = snap();
+          return {queryHit, queryClear, queryMiss, doneAll, doneHit, doneMiss, doneClear, allBack};
+        }""")
+        checks.update(res)
+        qh, qc, qm = res["queryHit"], res["queryClear"], res["queryMiss"]
+        if qh["visible"] != ["Проверить влажность поля 2"] or qh["info"] != "Найдено: 1 из 2" or qh["focus"] != "taskSearch":
+            errors.append(f"query hit wrong: {qh}")
+        if qc["visible"] != ["Проверить влажность поля 2", "Купить семена подсолнечника"] or qc["info"] != "":
+            errors.append(f"query clear wrong: {qc}")
+        if qm["visible"] != [] or qm["info"] != "Найдено: 0 из 2" or not qm["emptyShown"] or qm["emptyText"] != "Нет задач по запросу":
+            errors.append(f"query miss wrong: {qm}")
+        da = res["doneAll"]
+        if da["visible"] != ["Купить семена подсолнечника"] or not da["searchPresent"] or da["inputValue"] != "":
+            errors.append(f"done filter wrong: {da}")
+        if res["doneHit"]["visible"] != ["Купить семена подсолнечника"] or res["doneHit"]["info"] != "Найдено: 1 из 1":
+            errors.append(f"done hit wrong: {res['doneHit']}")
+        dm = res["doneMiss"]
+        if dm["visible"] != [] or dm["info"] != "Найдено: 0 из 1" or not dm["emptyShown"] or dm["emptyText"] != "Нет задач по запросу":
+            errors.append(f"done miss wrong: {dm}")
+        if res["doneClear"]["visible"] != ["Купить семена подсолнечника"] or res["doneClear"]["info"] != "":
+            errors.append(f"done clear wrong: {res['doneClear']}")
+        if res["allBack"]["visible"] != ["Проверить влажность поля 2", "Купить семена подсолнечника"]:
+            errors.append(f"all back wrong: {res['allBack']}")
+        checks["js_errors"] = errs
+        errors.extend(f"js: {e}" for e in errs)
+        browser.close()
+    result = "PASS" if not errors else "FAIL"
+    OUT.write_text(json.dumps({"result": result, "checks": checks, "errors": errors},
+                              ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print("TASK SEARCH CHECK:", result)
+    for k, v in checks.items():
+        print(" ", k, "=>", str(v)[:170])
+    for e in errors:
+        print("  ERROR:", e)
+    return 0 if result == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

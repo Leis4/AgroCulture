@@ -1,0 +1,87 @@
+{
+  "result": "PASS",
+  "checks": {
+    "queryHit": {
+      "visible": [
+        "Проверить влажность поля 2"
+      ],
+      "total": 2,
+      "info": "Найдено: 1 из 2",
+      "emptyShown": false,
+      "emptyText": "Нет задач по запросу",
+      "focus": "taskSearch"
+    },
+    "queryClear": {
+      "visible": [
+        "Проверить влажность поля 2",
+        "Купить семена подсолнечника"
+      ],
+      "total": 2,
+      "info": "",
+      "emptyShown": false,
+      "emptyText": "Нет задач в этом фильтре",
+      "focus": "taskSearch"
+    },
+    "queryMiss": {
+      "visible": [],
+      "total": 2,
+      "info": "Найдено: 0 из 2",
+      "emptyShown": true,
+      "emptyText": "Нет задач по запросу",
+      "focus": "taskSearch"
+    },
+    "doneAll": {
+      "visible": [
+        "Купить семена подсолнечника"
+      ],
+      "total": 1,
+      "info": "",
+      "emptyShown": false,
+      "emptyText": "Нет задач в этом фильтре",
+      "focus": "",
+      "searchPresent": true,
+      "inputValue": ""
+    },
+    "doneHit": {
+      "visible": [
+        "Купить семена подсолнечника"
+      ],
+      "total": 1,
+      "info": "Найдено: 1 из 1",
+      "emptyShown": false,
+      "emptyText": "Нет задач по запросу",
+      "focus": "taskSearch"
+    },
+    "doneMiss": {
+      "visible": [],
+      "total": 1,
+      "info": "Найдено: 0 из 1",
+      "emptyShown": true,
+      "emptyText": "Нет задач по запросу",
+      "focus": "taskSearch"
+    },
+    "doneClear": {
+      "visible": [
+        "Купить семена подсолнечника"
+      ],
+      "total": 1,
+      "info": "",
+      "emptyShown": false,
+      "emptyText": "Нет задач в этом фильтре",
+      "focus": "taskSearch"
+    },
+    "allBack": {
+      "visible": [
+        "Проверить влажность поля 2",
+        "Купить семена подсолнечника"
+      ],
+      "total": 2,
+      "info": "",
+      "emptyShown": false,
+      "emptyText": "Нет задач в этом фильтре",
+      "focus": ""
+    },
+    "js_errors": []
+  },
+  "errors": []
+}

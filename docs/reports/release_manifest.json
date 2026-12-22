@@ -2,7 +2,7 @@
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "channel": "release-candidate",
-  "build_time_utc": "2026-12-22T00:11:41+00:00",
+  "build_time_utc": "2026-12-22T00:17:33+00:00",
   "source_base_commit": "46cba4b",
   "source_branch": "overnight/ultimate-lab",
   "platforms": [
@@ -13,33 +13,33 @@
   "artifacts": [
     {
       "path": "dist/windows/FiduceAgro.exe",
-      "bytes": 3288576,
-      "sha256": "5d179bde17503f4c33a37f615c75f338b67f1253fb727cacc3041bef7cc7dc84"
+      "bytes": 3289088,
+      "sha256": "f9c87371ee7bcc5b9aff191772361e4070781a65939077b2f76eae4dcba0bf46"
     },
     {
       "path": "dist/android/FiduceAgro.apk",
-      "bytes": 6265367,
-      "sha256": "36bf4f2f3d1cae85d2f42a9ce8a14bc0f2f267fc694b478aa3740c574e8cd7ed"
+      "bytes": 6265687,
+      "sha256": "862b7719dd1d90efa94597e930c5b99bac8ef539c2edb549339e85e0d7892dde"
     },
     {
       "path": "dist/desktop/index.html",
-      "bytes": 260184,
-      "sha256": "695737e6c482e5af6d68dc5204c9000bd30839a86b443c9596fba5ef9fc51782"
+      "bytes": 261768,
+      "sha256": "934e3f5ec6f20f500d93e5c6a7f2c956034022f3421d997c57a1aaadbfb75813"
     },
     {
       "path": "fiduce-agro/FiduceAgro.html",
-      "bytes": 259124,
-      "sha256": "a71137200eb7a9913369e75d0118778439763403a18ca429609ba90af75e42b3"
+      "bytes": 260708,
+      "sha256": "e1e7014751a06c6f43f7092898a1dc872e36e85f46ce0f7c0d36b179837b7b9d"
     },
     {
       "path": "fiduce-agro/FiduceAgro.apk",
-      "bytes": 6265367,
-      "sha256": "36bf4f2f3d1cae85d2f42a9ce8a14bc0f2f267fc694b478aa3740c574e8cd7ed"
+      "bytes": 6265687,
+      "sha256": "862b7719dd1d90efa94597e930c5b99bac8ef539c2edb549339e85e0d7892dde"
     },
     {
       "path": "fiduce-agro/app.html",
-      "bytes": 88405,
-      "sha256": "83f30f39374bc90958a91c007beb4d4034c006215a7a58a256f58425205e1868"
+      "bytes": 89994,
+      "sha256": "80ad91a609b1c7e1f0d888b2dcc95a6816d44d8395f78de8281960b7ed3e33bd"
     },
     {
       "path": "fiduce-agro/model.json",
@@ -63,6 +63,7 @@
     "docs/reports/chat_scroll.json": "PASS",
     "docs/reports/import_undo.json": "PASS",
     "docs/reports/report.json": "PASS",
+    "docs/reports/task_search.json": "PASS",
     "docs/reports/chat_export.json": "PASS",
     "docs/reports/fields_export.json": "PASS",
     "docs/reports/task_ids.json": "PASS",
