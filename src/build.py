@@ -36,7 +36,7 @@ def llm_android_dir() -> pathlib.Path:
 
 
 def install_android_llm_libs(jni: pathlib.Path) -> list[str]:
-    """Положить C++ runtime llama.cpp в jniLibs/arm64-v8a (веса в APK не входят)."""
+    """Копирует C++ runtime llama.cpp и libc++_shared.so в jniLibs/arm64-v8a."""
     src = llm_android_dir()
     if not src.exists():
         print(f"prepare_android: LLM runtime dir not found: {src}")
@@ -47,6 +47,18 @@ def install_android_llm_libs(jni: pathlib.Path) -> list[str]:
     for so in sorted(src.glob("*.so")):
         shutil.copy2(so, dst / so.name)
         installed.append(so.name)
+    ndk = pathlib.Path(os.environ.get("ANDROID_NDK_HOME") or os.environ.get("NDK_HOME") or r"E:\KARDON_WORK\tools\android\sdk\ndk\27.0.12077973")
+    candidates = [
+        ndk / "toolchains" / "llvm" / "prebuilt" / "windows-x86_64" / "sysroot" / "usr" / "lib" / "aarch64-linux-android" / "libc++_shared.so",
+        ndk / "toolchains" / "llvm" / "prebuilt" / "linux-x86_64" / "sysroot" / "usr" / "lib" / "aarch64-linux-android" / "libc++_shared.so",
+    ]
+    cxx = next((p for p in candidates if p.is_file()), None)
+    if cxx is not None:
+        shutil.copy2(cxx, dst / "libc++_shared.so")
+        if "libc++_shared.so" not in installed:
+            installed.append("libc++_shared.so")
+    else:
+        print("prepare_android: warning: libc++_shared.so not found in NDK")
     print(f"prepare_android: LLM native libs installed: {len(installed)} ({sum((dst / n).stat().st_size for n in installed)} bytes)")
     return installed
 
@@ -171,6 +183,30 @@ android {
             return 1
         text = text.replace(marker2, repl2, 1)
         gradle.write_text(text, encoding="utf-8", newline="\n")
+    gradle_text = gradle.read_text(encoding="utf-8")
+    if "useLegacyPackaging = true" not in gradle_text:
+        marker_compile = "    compileSdk = 36\n"
+        add_android = (
+            "    compileSdk = 36\n"
+            "    packaging {\n"
+            "        jniLibs {\n"
+            "            useLegacyPackaging = true\n"
+            "        }\n"
+            "    }\n"
+            "    androidResources {\n"
+            "        noCompress += \"gguf\"\n"
+            "    }\n"
+        )
+        if marker_compile not in gradle_text:
+            print("prepare_android: compileSdk = 36 not found for packaging patch")
+            return 1
+        gradle_text = gradle_text.replace(marker_compile, add_android, 1)
+        gradle.write_text(gradle_text, encoding="utf-8", newline="\n")
+    main_template = ROOT / "platforms" / "android" / "MainActivity.kt"
+    main_dst = base / "app" / "src" / "main" / "java" / "ru" / "rgau" / "fiduceagro" / "MainActivity.kt"
+    if main_template.is_file():
+        main_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(main_template, main_dst)
     text = manifest.read_text(encoding="utf-8")
     if "xmlns:tools" not in text:
         text = text.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">', 1)
@@ -180,6 +216,8 @@ android {
             print("prepare_android: INTERNET permission line not found")
             return 1
         text = text.replace(old, '    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\n', 1)
+    if "android:extractNativeLibs=" not in text:
+        text = text.replace('    <application\n', '    <application\n        android:extractNativeLibs="true"\n', 1)
     manifest.write_text(text, encoding="utf-8", newline="\n")
     jni = base / "app" / "src" / "main" / "jniLibs"
     installed = install_android_llm_libs(jni)

@@ -266,7 +266,22 @@ pub fn find_field(state: &State, lower: &str) -> Option<usize> {
             {
                 continue;
             }
-            let stem: String = token.chars().take(4).collect();
+            let mut chars: Vec<char> = token.chars().collect();
+            // У прилагательных в названии поля («Южное поле») при склонении
+            // выпадает гласная: «южным», «южного». Отбрасываем окончание -ое/-ая/-ее/-ые.
+            let ends_adjective = token.ends_with("ое")
+                || token.ends_with("ая")
+                || token.ends_with("яя")
+                || token.ends_with("ее")
+                || token.ends_with("ые")
+                || token.ends_with("ие")
+                || token.ends_with("ый")
+                || token.ends_with("ий")
+                || token.ends_with("ой");
+            if ends_adjective && chars.len() > 4 {
+                chars.truncate(chars.len() - 2);
+            }
+            let stem: String = chars.iter().take(4).collect();
             if stem.chars().count() >= 3 && lower.contains(&stem) {
                 name_forms.push(i);
                 break;

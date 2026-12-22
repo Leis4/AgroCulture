@@ -1,0 +1,2 @@
+applications/FiduceAgro-Setup.exe filter=lfs diff=lfs merge=lfs -text
+applications/FiduceAgro-Full.apk filter=lfs diff=lfs merge=lfs -text

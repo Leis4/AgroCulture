@@ -638,16 +638,164 @@ fn fact_text(tools: &FarmTools) -> String {
     s
 }
 
-fn build_prompt(state: &State, question: &str, core_answer: &str) -> String {
+fn lower_question(question: &str) -> String {
+    question.trim().to_lowercase().replace('ё', "е")
+}
+
+fn contains_any_text(lower: &str, words: &[&str]) -> bool {
+    words.iter().any(|w| lower.contains(w))
+}
+
+/// Явный агроконтекст: поле, культура, хозяйство, урожай, экономика или погода.
+/// Нужен, чтобы случайное совпадение ML-класса не перехватывало общий вопрос.
+fn has_agri_context(state: &State, lower: &str) -> bool {
+    if crate::core::advisor::find_field(state, lower).is_some() {
+        return true;
+    }
+    contains_any_text(
+        lower,
+        &[
+            "пол", "урожа", "урожай", "сбор", "валов", "намолот", "почв", "грунт", "погод",
+            "засух", "дожд", "посев", "посад", "растен", "культур", "пшениц", "подсолнеч",
+            "ячмен", "кукуруз", "хозяйств", "агро", "удобрен", "урожайност", "прибыл",
+            "выручк", "затрат", "издержк", "рентабель", "окуп", "экономик", "риск",
+        ],
+    )
+}
+
+fn farm_intent_has_cue(intent: &str, lower: &str) -> bool {
+    match intent {
+        "money" => contains_any_text(
+            lower,
+            &[
+                "прибыл", "выручк", "затрат", "издержк", "рентабель", "окуп", "доход",
+                "расход", "финанс", "себестоимост", "маржа", "экономик", "деньг",
+            ],
+        ),
+        "yield" => contains_any_text(
+            lower,
+            &["урожа", "урожай", "сбор", "валов", "намолот", "урожайност", "зерн"],
+        ),
+        "risks" => contains_any_text(
+            lower,
+            &["риск", "ограничен", "проблем", "слаб", "что проверить", "фактор риска"],
+        ),
+        "compare" => contains_any_text(
+            lower,
+            &["сравн", "разниц", "какое поле", "поля", "полям", "полей"],
+        ),
+        "explain" => contains_any_text(lower, &["урожа", "урожай", "сбор", "пол", "почему"]),
+        "fields" => contains_any_text(lower, &["пол", "хозяйств"]),
+        _ => false,
+    }
+}
+
+/// Результат Rust-инструмента, который нужно передать Qwen как точный контекст.
+/// Общие вопросы, рекомендации и арифметика сюда не попадают, даже если старый
+/// ML-классификатор ошибочно поставил им агрономический intent.
+fn core_result<'a>(state: &State, question: &str, base: &'a AdvisorReply) -> Option<&'a str> {
+    let lower = lower_question(question);
+    let tool = base.tool.as_str();
+    if matches!(
+        tool,
+        "yield.simulate_area"
+            | "yield.simulate_weather"
+            | "yield.breakdown"
+            | "economics.field"
+            | "yield.field"
+            | "fields.summary"
+    ) {
+        return Some(base.answer.as_str());
+    }
+    if matches!(tool, "analytics.risks" | "analytics.compare") && has_agri_context(state, &lower) {
+        return Some(base.answer.as_str());
+    }
+    if tool.starts_with("knowledge.") {
+        return None;
+    }
+    if tool == "multi" {
+        return Some(base.answer.as_str());
+    }
+    if tool.starts_with("advisor.")
+        && has_agri_context(state, &lower)
+        && farm_intent_has_cue(&base.intent, &lower)
+    {
+        return Some(base.answer.as_str());
+    }
+    None
+}
+
+/// Числовая проверка ответа LLM нужна только для фактов хозяйства/расчётов,
+/// а не для общих знаний и арифметики в свободном диалоге.
+fn needs_numeric_grounding(state: &State, question: &str, base: &AdvisorReply) -> bool {
+    if core_result(state, question, base).is_some() {
+        return true;
+    }
+    let lower = lower_question(question);
+    crate::core::advisor::find_field(state, &lower).is_some()
+}
+
+/// Операции изменения состояния и явные команды задач остаются полностью
+/// детерминированными в Rust и не отдаются генеративной модели.
+fn must_return_core(base: &AdvisorReply, question: &str) -> bool {
+    if base.task_added {
+        return true;
+    }
+    match base.tool.as_str() {
+        "tasks.add" | "tasks.delete" | "tasks.toggle" | "tasks.list" => true,
+        "tasks.clarify" => {
+            let lower = lower_question(question);
+            contains_any_text(
+                &lower,
+                &[
+                    "задач", "напомин", "список дел", "сделай", "добавь", "запиши", "удали",
+                    "отметь", "выполни", "заверши", "верни",
+                ],
+            )
+        }
+        _ => false,
+    }
+}
+
+fn build_prompt(
+    state: &State,
+    question: &str,
+    core_answer: Option<&str>,
+    field_idx: Option<usize>,
+) -> String {
     let tools = tools_snapshot(state);
     let facts = fact_text(&tools);
+    let field_hint = match field_idx.and_then(|i| tools.fields.get(i)) {
+        Some(f) => format!(
+            "Вопрос относится к полю «{}» ({}): площадь {} га; урожайность {} т/га; сбор {} т; выручка {} ₽; затраты {} ₽; прибыль {} ₽; рентабельность {}%. Используй эти подписанные значения строго по названиям, не переставляй выручку, затраты и прибыль.\n",
+            f.name,
+            f.crop,
+            num(f.area_ha),
+            num(f.yield_t_ha),
+            num(f.volume_t),
+            num(f.revenue_rub),
+            num(f.cost_rub),
+            num(f.profit_rub),
+            num(f.profitability_percent)
+        ),
+        None => String::new(),
+    };
+    let core_block = match core_answer {
+        Some(a) => format!(
+            "РЕЗУЛЬТАТ ИНСТРУМЕНТА ЯДРА НА ТЕКУЩИЙ ВОПРОС (числа, единицы и действия обязательны): {}",
+            a
+        ),
+        None => "РЕЗУЛЬТАТ ИНСТРУМЕНТА ЯДРА: для этого вопроса числовой инструмент не требуется; ответь по существу.".to_string(),
+    };
     let system = format!(
-        "Ты — Fiduce Intelligence, встроенный офлайн-агрономический и экономический помощник хозяйства. \
-Отвечай по-русски, понятно и по делу. Все числа, их смысл, единицы измерения, урожайность, прибыль, риски, задачи и факты о хозяйстве бери ТОЛЬКО из блока ФАКТЫ ЯДРА, РЕЗУЛЬТАТА ИНСТРУМЕНТА и истории диалога. Не пересчитывай, не округляй, не меняй единицы и не приписывай число к другому показателю; не придумывай источники и научные показатели. Если данных не хватает — прямо скажи, что нужно уточнить. \
+        "Ты — Fiduce Intelligence, основной универсальный локальный генеративный помощник. \
+Отвечай по-русски, понятно и по делу. Пиши только на русском языке, без английских и китайских слов и без Markdown-разметки. Ты ведёшь приветствия, обычный разговор, отвечаешь на общие вопросы, даёшь общие знания и рекомендации, объясняешь и выполняешь арифметику, а также помогаешь по хозяйству. \
+Все числа о хозяйстве, их смысл, единицы измерения, урожайность, прибыль, риски, задачи и факты о хозяйстве бери ТОЛЬКО из блока ФАКТЫ ЯДРА, РЕЗУЛЬТАТА ИНСТРУМЕНТА и истории диалога. Не пересчитывай, не округляй, не меняй единицы и не приписывай число к другому показателю; не придумывай источники и научные показатели. Если данных о хозяйстве не хватает — прямо скажи, что нужно уточнить. \
+Если вопрос не о хозяйстве (приветствие, разговор, общие знания, рекомендации, арифметика), отвечай сам, используя свои знания; не подменяй его данными хозяйства и не ограничивай такие ответы фактами хозяйства. \
 Не упоминай внутренние классификаторы, модели, обучение, токены, температуру, вероятность, уверенность и метрики inference. Не используй Markdown-таблицы и жирный шрифт; короткие списки допустимы. Обычно отвечай 2–6 предложениями и предлагай практичное действие. \
 Если вопрос про урожайность, прибыль, риски, погоду, почву, сценарии или задачи — опирайся на РЕЗУЛЬТАТ ИНСТРУМЕНТА ЯДРА и ФАКТЫ ЯДРА, не меняй его числа и выводы. Если это свободный вопрос или продолжение диалога — ответь естественно, используя историю и данные хозяйства.\n\
-ФАКТЫ ЯДРА:\n{facts}\n\
-РЕЗУЛЬТАТ ИНСТРУМЕНТА ЯДРА НА ТЕКУЩИЙ ВОПРОС (числа, единицы и действия обязательны): {core_answer}"
+{}\nФАКТЫ ЯДРА:\n{}\n{}",
+        field_hint, facts, core_block
     );
     let mut prompt = String::new();
     prompt.push_str("<|im_start|>system\n");
@@ -724,20 +872,25 @@ pub fn ask_with_llm_progress<P: FnMut(&str), F: FnMut(&str)>(
     on_progress("Анализирую…");
     let mut base = advisor::ask(state, question, now_ms);
     on_progress("Считаю…");
-    // Числовые/инструментальные вопросы всегда отвечает детерминированное
-    // ядро: LLM не пересчитывает и не искажает числа. Свободный диалог и
-    // объяснения (intent/tool = unknown) генерирует локальная LLM.
-    if base.task_added || (base.tool != "unknown" && base.tool != "advisor.clarify") || !availability() {
+    // Изменение задач и явные команды задач полностью контролирует Rust.
+    if must_return_core(&base, question) || !availability() {
         return base;
     }
-    let prompt = build_prompt(state, question, &base.answer);
+    let lower = lower_question(question);
+    let field_idx = advisor::find_field(state, &lower);
+    let core = core_result(state, question, &base);
+    let require_grounding = needs_numeric_grounding(state, question, &base);
+    let prompt = build_prompt(state, question, core, field_idx);
     let tools = tools_snapshot(state);
     let facts = fact_text(&tools);
     on_progress("Формирую ответ…");
     let result = generate(&prompt, 420, &mut on_token);
     match result {
         Ok(gen) => {
-            let grounded = numerically_grounded(&gen.text, &facts, &base.answer, question);
+            // Для фактов хозяйства и расчётов не пропускаем изменённые числа.
+            // Общие знания, разговор и арифметика не ограничиваются фактами.
+            let grounded = !require_grounding
+                || numerically_grounded(&gen.text, &facts, core.unwrap_or(""), question);
             if !gen.text.trim().is_empty() && (grounded || gen.cancelled) {
                 base.answer = gen.text;
                 base.source = Some(if gen.cancelled { "llm-cancelled".into() } else { "llm".into() });
@@ -778,5 +931,46 @@ mod tests {
         assert_eq!(tools.fields.len(), 2);
         assert!((tools.total_volume_t - 760.0).abs() < 1e-6);
         assert_eq!(tools.scenarios.len(), SCENARIOS.len());
+    }
+
+    #[test]
+    fn free_dialog_and_general_knowledge_are_not_intercepted() {
+        let state = State::demo();
+        for q in [
+            "Привет! Как твои дела?",
+            "Какие растения стоит посадить?",
+            "Как там дела с моим южным полем?",
+            "Почему небо голубое?",
+            "Сколько будет 25 × 4?",
+            "Как улучшить состояние почвы?",
+        ] {
+            let base = advisor::ask(&state, q, 0);
+            assert!(!must_return_core(&base, q), "свободный вопрос перехвачен: {q}");
+            if q != "Как там дела с моим южным полем?" {
+                assert!(core_result(&state, q, &base).is_none(), "лишний core-контекст: {q} -> {}", base.tool);
+                assert!(!needs_numeric_grounding(&state, q, &base), "лишняя числовая проверка: {q}");
+            } else {
+                assert!(needs_numeric_grounding(&state, q, &base), "факты поля должны проверяться");
+            }
+        }
+    }
+
+    #[test]
+    fn farm_calculations_use_core_results_and_grounding() {
+        let state = State::demo();
+        for q in [
+            "Сколько прибыли хозяйства?",
+            "Какая урожайность первого поля?",
+            "Какой прогноз урожая?",
+            "Какие риски на полях?",
+        ] {
+            let base = advisor::ask(&state, q, 0);
+            assert!(!must_return_core(&base, q), "расчёт можно объяснить через Qwen: {q}");
+            assert!(core_result(&state, q, &base).is_some(), "нет результата Rust: {q} -> {}", base.tool);
+            assert!(needs_numeric_grounding(&state, q, &base), "нужна проверка чисел: {q}");
+        }
+        let add = advisor::ask(&state, "Запиши задачу: осмотреть южное поле завтра", 1_797_847_200_000);
+        assert!(add.task_added);
+        assert!(must_return_core(&add, "Запиши задачу: осмотреть южное поле завтра"));
     }
 }
