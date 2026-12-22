@@ -2870,6 +2870,21 @@ def _qa_scientific_validation() -> int:
         if not {"Региональная статистика 2024", "Учебное значение", "Учебное допущение"} <= set(status_counts):
             failures.append("в parameters.csv должны присутствовать статистика, учебные значения и допущения")
 
+        # Проверяем синхронизацию справочника и таблицы параметров.
+        with (PARAMS.parent / "regional_yield_2024.csv").open(encoding="utf-8", newline="") as fh:
+            regional = list(csv.DictReader(fh, delimiter=";"))
+        keys = set()
+        for row in regional:
+            key = (row["region"], row["crop"], row["year"])
+            if key in keys or float(row["yield_t_ha"]) <= 0 or not row["source"].startswith("https://"):
+                failures.append(f"Некорректная запись справочника: {key}")
+            keys.add(key)
+            if not any(p["status"] == "Региональная статистика 2024" and row["region"] in p["parameter"] and p["source"] == row["source"] and float(p["value"].replace(",", ".")) == float(row["yield_t_ha"]) for p in params):
+                failures.append(f"Нет записи справочника в таблице параметров: {key}")
+        for name, value in zip(SCENARIO_NAMES, SCENARIOS.values()):
+            if not any(p["parameter"] == name + " сценарий" and float(p["value"].replace(",", ".")) == value for p in params):
+                failures.append(f"Не синхронизирован сценарий: {name}")
+
         # 2. Независимый контрольный расчёт.
         independent = {label: calc_farm(DEMO_FIELDS, k) for label, k in SCENARIOS.items()}
         checks_independent = {
@@ -2890,7 +2905,7 @@ def _qa_scientific_validation() -> int:
                 "note": "KC=1.0 при отсутствии данных, предупреждение формирует ядро",
             },
         }
-        if checks_independent["two_fields"]["expected"] != [516.0, 244.0, 760.0]:
+        if not all(close(checks_independent["two_fields"][k], expected) for k, expected in zip(("field1_volume", "field2_volume", "total"), (516.0, 244.0, 760.0))):
             failures.append("независимая проверка двух полей не сошлась")
         if not close(checks_independent["area_doubling"]["first_field_doubled"], 1276.0):
             failures.append("независимая проверка удвоения площади не сошлась")

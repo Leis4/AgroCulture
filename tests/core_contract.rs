@@ -734,3 +734,13 @@ fn two_fields_check_uses_independent_expected_total() {
     assert!(c.actual.contains("760"), "actual: {}", c.actual);
     assert!(c.expected.contains("независимо"));
 }
+
+#[test]
+fn regional_root_crops_are_not_flagged_as_grain_yields() {
+    let mut f = State::demo().fields[0].clone();
+    for (crop, base) in [("Картофель", 22.3), ("Сахарная свёкла", 47.7)] {
+        f.crop = crop.into();
+        f.base = base;
+        assert!(!validate_field(&f).iter().any(|i| i.code == "extreme_base"));
+    }
+}

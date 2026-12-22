@@ -94,7 +94,10 @@ pub fn validate_field(f: &Field) -> Vec<Issue> {
                 f.name
             ),
         );
-    } else if f.base > 20.0 {
+    } else if f.base > match f.crop.as_str() {
+        "Картофель" | "Сахарная свёкла" => 100.0,
+        _ => 20.0,
+    } {
         push(
             &mut out,
             id,
