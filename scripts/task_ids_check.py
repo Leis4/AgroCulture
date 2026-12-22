@@ -9,6 +9,8 @@
 - deleteTask(id второй) удаляет ровно одну задачу;
 - toggleTask(id третьей) переключает ровно одну;
 - текст обрезается до 300 символов; пустой текст не добавляется;
+- поле новой задачи имеет maxlength=300 и aria-describedby=taskLen, счётчик
+  «Символов: N / 300» и « · достигнут лимит» на 300, очищается при пустом поле;
 - на экране «Задачи» сводка скрыта при пустом списке и показывает
   «Всего задач: N · выполнено: X · осталось: Y» после добавления/отметки;
 - фильтр задач «Все / Активные / Выполненные» с aria-pressed: активные
@@ -51,6 +53,15 @@ def main() -> int:
           go('tasks');
           const emptySummary = !!document.getElementById('tasksSummary');
           const emptyFilter = !!document.getElementById('screen').querySelector('[role="group"][aria-label="Фильтр задач"]');
+          const taskInput = document.getElementById('screen').querySelector('input[name="task"]');
+          updateTaskLen('abcde');
+          const lenFive = document.getElementById('taskLen')?.textContent || '';
+          updateTaskLen('Y'.repeat(300));
+          const lenFull = document.getElementById('taskLen')?.textContent || '';
+          updateTaskLen('');
+          const lenEmpty = document.getElementById('taskLen')?.textContent || '';
+          const taskLimit = {maxlength: taskInput?.getAttribute('maxlength') || '',
+                             describedBy: taskInput?.getAttribute('aria-describedby') || ''};
           const realNow = Date.now;
           Date.now = () => 1800000000000;
           let empty = false, addedA = false;
@@ -100,7 +111,7 @@ def main() -> int:
                              summary: document.getElementById('tasksSummary')?.textContent || ''};
           setTaskFilter('done');
           const persisted = localStorage.getItem('fiduce-task-filter');
-          return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary,
+          return {empty, addedA, ids, unique, increasing, afterDelete, done, summary, emptySummary, taskLimit, lenFive, lenFull, lenEmpty,
                   emptyFilter, a11y, filterResults, hasClearBtn: !!clearBtn, confirmText, afterCancel,
                   afterClear, afterUndo, persisted,
                   lenC: state.tasks.find(t => t.id === idC)?.text.length || 0};
@@ -133,6 +144,10 @@ def main() -> int:
               and res["emptySummary"] is False
               and res["summary"] == "Всего задач: 2 · выполнено: 1 · осталось: 1"
               and res["emptyFilter"] is False
+              and res["taskLimit"] == {"maxlength": "300", "describedBy": "taskLen"}
+              and res["lenFive"] == "Символов: 5 / 300"
+              and res["lenFull"] == "Символов: 300 / 300 · достигнут лимит"
+              and res["lenEmpty"] == ""
               and res["a11y"]["checks"] == ["Отметить выполненной: Задача A", "Снять отметку: " + "X" * 80 + "…"]
               and res["a11y"]["deletes"] == ["Удалить задачу: Задача A", "Удалить задачу: " + "X" * 80 + "…"]
               and res["filterResults"]["active"] == {"rows": ["Задача A"], "pressed": ["Активные (1)"]}

@@ -26,6 +26,13 @@
     ],
     "summary": "Всего задач: 2 · выполнено: 1 · осталось: 1",
     "emptySummary": false,
+    "taskLimit": {
+      "maxlength": "300",
+      "describedBy": "taskLen"
+    },
+    "lenFive": "Символов: 5 / 300",
+    "lenFull": "Символов: 300 / 300 · достигнут лимит",
+    "lenEmpty": "",
     "emptyFilter": false,
     "a11y": {
       "checks": [

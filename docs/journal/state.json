@@ -7,7 +7,7 @@
   "pr": 2,
   "phase": "overnight-ultimate-lab",
   "started_local": "2026-12-22T00:00:00+03:00",
-  "updated_local": "2026-12-22T03:21:55+03:00",
+  "updated_local": "2026-12-22T03:25:39+03:00",
   "status": "continuous_improvement_cycle",
   "completed": [
     "baseline hashes recorded",
@@ -44,7 +44,8 @@
     "persist task filter in localStorage with fallback + task_ids_check PASS",
     "task checkbox/delete accessible names include action and truncated text + task_ids_check PASS",
     "task search with live DOM filter + counter + task_search_check PASS",
-    "disable import submit button over 1 MiB limit + import_undo_check PASS"
+    "disable import submit button over 1 MiB limit + import_undo_check PASS",
+    "task input maxlength 300 + live counter with aria-describedby + task_ids_check PASS"
   ],
   "next_steps": [
     "name winner for Hackathon; device validation of APK; production signing keys; historical calibration when dataset available"
