@@ -2,7 +2,9 @@
 
 ## 0.9.0-rc.1 — 22.12.2026 (Overnight engineering lab update)
 
-### Fiduce Agro 1.0 / Intelligence
+### Fiduce Agro 1.0 / Submission
+- Добавлен `scripts/build_submission.py`: конкурсный пакет `submission/` с EXE, APK, офлайн HTML, семью документами, 7-слайдовым `FIDUCE_AGRO_PITCH.pdf`, SHA256SUMS и ZIP; PDF проверен (7 страниц).
+- Fiduce Agro 1.0 / Intelligence
 - Fiduce Intelligence: на естественный вопрос «Как улучшить прибыльность?» Rust- и JS-ответ дают количественный разбор (прибыль, выручка, затраты, рентабельность, три рычага с суммами, лучшее поле, зона внимания, порядок действий); подпись советника и KB очищены от «учебной ML-модели».
 - Формулы: три ключевых уравнения переведены в доступную MathML-типографику (`mathblock`, `aria-label`, дроби и суммы), текст стартового примера объясняет контрольные 760 т.
 - Windows: окно запускается в светлой системной теме (`theme: Light`, `set_theme(Light)`); исходники проходят security-check без `unsafe`.

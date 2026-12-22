@@ -255,3 +255,8 @@
 - Новый `scripts/intelligence_check.py` (отчёт `intelligence.json`, добавлен в release-manifest): PASS; `scientific_validation`, `security_check`, `a11y 24`, `reference 0 px`, `e2e_ui`, `task_ids`, `task_search`, `field_delete`, `kb_js`, `report_check` PASS.
 - Пересобран APK 6 271 559 Б SHA-256 `C428CCE3…`, `verify_android` PASS. `data_sufficiency`: insufficient (0 кандидатов, нужна выгрузка ≥30 наблюдений на культуру).
 - Следующий крупный блок: submission-архив, таблица источников/параметров, 7 слайдов и речевой сценарий; без выдумывания данных.
+
+## Финализация 10:58 — конкурсный пакет submission/
+- `scripts/build_submission.py` собирает `submission/`: EXE, APK, офлайн HTML, README_RU, MODEL, PARAMETERS_AND_SOURCES, SCENARIOS, CONTROL_EXAMPLE, REQUIRED_LOCAL_DATA, SOURCE_AND_BUILD, 7 скриншотов, SHA256SUMS, `FIDUCE_AGRO_PITCH.pdf` (7 слайдов ReportLab, проверено PyMuPDF = 7 стр.) и `FIDUCE_AGRO_SUBMISSION.zip` (~6,28 МБ).
+- EXE пересобран после остановки старого процесса (3 295 232 Б), APK 6 271 559 Б (`C428CCE3…`), `verify_android` PASS; release_manifest = 33 отчёта.
+- Ограничения без выдуманных данных: `data_sufficiency` остаётся insufficient (нужны ≥30 наблюдений на культуру), спутник/БПЛА помечены модельными, прибыль — сценарная оценка.
