@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import json
 import os
@@ -55,6 +56,9 @@ def build_ui(out: pathlib.Path, with_bridge: bool) -> None:
     html = html.replace("LOGO_DATA", "data:image/jpeg;base64," + base64.b64encode((DATA / "logo.jpg").read_bytes()).decode())
     html = html.replace("MODEL_DATA", (DATA / "model.json").read_text(encoding="utf-8"))
     html = html.replace("KB_DATA", (DATA / "knowledge_base.json").read_text(encoding="utf-8").strip())
+    with (DATA / "regional_yield_2024.csv").open(encoding="utf-8", newline="") as stream:
+        regional = [dict(row, year=int(row["year"]), yield_t_ha=float(row["yield_t_ha"])) for row in csv.DictReader(stream, delimiter=";")]
+    html = html.replace("REGIONAL_YIELD_DATA", json.dumps(regional, ensure_ascii=False))
     if with_bridge:
         bridge = (SRC / "ui" / "bridge.js").read_text(encoding="utf-8")
         html = html.replace("<script>", f"<script>{bridge}</script>\n<script>", 1)
