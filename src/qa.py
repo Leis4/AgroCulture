@@ -2384,7 +2384,15 @@ def _qa_reference() -> int:
     OUT = ROOT / "dist" / "qa" / "reference_current"
     REPORT = ROOT / "dist" / "qa" / "reference_check.json"
     EXE = r"C:\Users\Sultan\AppData\Local\Chromium\Application\chrome.exe"
-    EXPECTED_TOTAL = {"t": 760, "a": 200, "y": 3.8, "r": 16064000, "c": 8880000, "p": 7184000}
+    EXPECTED_TOTAL = {
+        "t": 760,
+        "a": 200,
+        "y": 3.8,
+        "r": 16064000,
+        "c": 8880000,
+        "p": 7184000,
+        "profitability": 80.9009009009009,
+    }
     VIEWPORTS = [("desktop-1440x1000", 1440, 1000, False), ("mobile-390x844", 390, 844, True)]
 
     def diff(a: pathlib.Path, b: pathlib.Path) -> dict:

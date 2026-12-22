@@ -224,8 +224,8 @@ def cmd_verify_android() -> int:
     native_code = [ln for ln in badging if ln.startswith("native-code:")]
     if internet:
         failures.append("APK requests INTERNET permission")
-    if "1.0.0" not in package:
-        failures.append("version 1.0.0 not found in badging")
+    if "1.1.0" not in package:
+        failures.append("version 1.1.0 not found in badging")
     if not any("arm64-v8a" in n for n in native_code):
         failures.append("arm64-v8a native code missing")
     html = ui.read_text(encoding="utf-8") if ui.exists() else ""
@@ -255,7 +255,7 @@ def cmd_verify_android() -> int:
         "signature_schemes": {f"Verified using v{k} scheme": v for k, v in schemes.items()},
         "certificate": cert_lines,
         "internet_permission": internet,
-        "embedded_version_found": "1.0.0" in package,
+        "embedded_version_found": "1.1.0" in package,
         "desktop_ui_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest() if html else None,
         "desktop_ui_markers": markers,
         "failures": failures,
@@ -296,7 +296,7 @@ def cmd_manifest() -> int:
         checks[p.relative_to(ROOT).as_posix()] = res or "PASS"
     report = {
         "name": "Fiduce Agro",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "build_time_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "artifacts": artifacts,
         "checks": checks,
