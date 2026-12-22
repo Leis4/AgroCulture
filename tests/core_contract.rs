@@ -97,7 +97,7 @@ fn check3_missing_factor_defaults_to_one_and_warns() {
         .iter()
         .any(|i| i.code == "missing_factor" && i.severity == "warning"));
     let d = evaluate(&s);
-    assert!(d.limitations.contains("учебными"));
+    assert!(d.limitations.contains("калибр"));
 }
 
 #[test]
@@ -464,7 +464,7 @@ fn advisor_reports_risks_and_limitations() {
     let r = ask(&s, "Какие риски и ограничения?", 0);
     assert_eq!(r.intent, "risks");
     assert!(r.answer.contains("нет данных"));
-    assert!(r.answer.contains("учебная"));
+    assert!(r.answer.contains("калибровки"));
 }
 
 #[test]
@@ -640,4 +640,20 @@ fn risks_reflect_zero_cost_and_validation_errors() {
     let codes: Vec<String> = risks(&s).into_iter().map(|r| r.code).collect();
     assert!(codes.contains(&"zero_cost".to_string()));
     let _ = Task::default();
+}
+
+#[test]
+fn profitability_advice_is_quantitative_and_actionable() {
+    let s = State::demo();
+    let r = ask(&s, "Как улучшить прибыльность?", 0);
+    assert!(r.answer.contains("Прибыль хозяйства"));
+    assert!(r.answer.contains("рентабельность к затратам"));
+    assert!(r.answer.contains("Снизить затраты на 10%"));
+    assert!(r.answer.contains("Повысить урожайность на 10%"));
+    assert!(r.answer.contains("Повысить цену реализации на 5%"));
+    assert!(r.answer.contains("Лучшее поле по прибыли"));
+    assert!(r.answer.contains("Зона внимания"));
+    assert!(r.answer.contains("Порядок действий"));
+    assert!(!r.answer.contains("Учебная выручка"));
+    assert!(r.answer.lines().count() >= 7);
 }

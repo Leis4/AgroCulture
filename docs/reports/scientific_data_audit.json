@@ -5,17 +5,17 @@
   "synthetic_or_non_yield_files": [
     {
       "file": "ml/datasets/advisor_intents_ru.json",
-      "bytes": 105021,
+      "bytes": 106959,
       "purpose": "намерения советника, не урожайность"
     },
     {
       "file": "ml/evaluation/holdout.json",
-      "bytes": 7097,
+      "bytes": 7235,
       "purpose": "намерения советника, не урожайность"
     },
     {
       "file": "ml/evaluation/independent_test_ru.json",
-      "bytes": 29406,
+      "bytes": 30554,
       "purpose": "намерения советника, не урожайность"
     }
   ],

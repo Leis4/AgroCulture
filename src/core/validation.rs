@@ -153,7 +153,7 @@ pub fn validate_field(f: &Field) -> Vec<Issue> {
                         ),
                     );
                 } else if !(0.4..=1.6).contains(&x) {
-                    push(&mut out, id, "unusual_factor", "warning", format!("Поле «{}»: коэффициент «{}» {:.2} вне типичного учебного диапазона 0,40…1,60.", f.name, factor_label(k), x));
+                    push(&mut out, id, "unusual_factor", "warning", format!("Поле «{}»: коэффициент «{}» {:.2} вне типичного справочного диапазона 0,40…1,60.", f.name, factor_label(k), x));
                 }
             }
         }

@@ -1,0 +1,92 @@
+"""Проверка Fiduce Intelligence 3.0 и математической типографики (офлайн HTML).
+
+Сценарий:
+- естественный вопрос «Как улучшить прибыльность?» даёт количественный разбор:
+  прибыль/выручку/затраты/рентабельность, три рычага с суммами, лучшее поле
+  и зону внимания, порядок действий;
+- вопрос про NDVI/формулы отвечает без технического шума и содержит ссылку
+  на источники; страница «Формулы и источники» содержит три MathML-блока;
+- подпись советника не называет шаблоны генеративной LLM.
+
+Отчёт: docs/reports/intelligence.json.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+HTML = ROOT / "fiduce-agro" / "FiduceAgro.html"
+OUT = ROOT / "docs" / "reports" / "intelligence.json"
+
+
+def main() -> int:
+    errors: list[str] = []
+    checks: dict[str, object] = {}
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        errs: list[str] = []
+        page.on("pageerror", lambda e: errs.append(str(e)))
+        page.goto(HTML.resolve().as_uri())
+        page.wait_for_timeout(150)
+        page.evaluate("() => go('assistant')")
+        page.wait_for_timeout(50)
+        page.locator('input[name="q"]').fill("Как улучшить прибыльность?")
+        page.locator("form.chatinput button").first.click()
+        page.wait_for_timeout(120)
+        answer = page.evaluate("() => state.chat.at(-1)?.a || ''")
+        checks["answer"] = answer
+        required = [
+            "Прибыль хозяйства", "выручка", "затраты", "рентабельность",
+            "Снизить затраты на 10%", "Повысить урожайность на 10%",
+            "Повысить цену реализации на 5%", "Лучшее поле по прибыли",
+            "Зона внимания", "Порядок действий",
+        ]
+        for part in required:
+            if part not in answer:
+                errors.append(f"answer missing {part!r}")
+        if len(answer) < 400:
+            errors.append(f"answer too short: {len(answer)}")
+        intro = page.evaluate("() => document.querySelector('#screen h1')?.parentElement?.textContent || ''")
+        checks["intro"] = intro
+        if "Fiduce Intelligence" not in intro or "Локальный расчёт" not in intro or "ML-модель" in intro:
+            errors.append(f"advisor intro wrong: {intro[:160]}")
+        page.evaluate("() => go('formulas')")
+        page.wait_for_timeout(50)
+        math = page.evaluate("""() => ({
+          blocks: document.querySelectorAll('math.mathblock').length,
+          labels: [...document.querySelectorAll('math.mathblock')].map(m => m.getAttribute('aria-label') || ''),
+          display: [...document.querySelectorAll('math.mathblock')].map(m => getComputedStyle(m).display),
+          hasFrac: !!document.querySelector('math.mathblock mfrac'),
+          hasSum: !!document.querySelector('math.mathblock msum, math.mathblock munder'),
+          copy: document.body.textContent.includes('контрольные значения для проверки формулы'),
+          noise: /коэффициенты[^.]*учебн|Учебная динамика модели/.test(document.getElementById('screen').textContent)
+        })""")
+        checks["formulas"] = math
+        if math["blocks"] != 3 or any(not x for x in math["labels"]):
+            errors.append(f"math blocks wrong: {math}")
+        if not math["hasFrac"] or not math["hasSum"]:
+            errors.append(f"math structure wrong: {math}")
+        if not math["copy"] or math["noise"]:
+            errors.append(f"formula copy/noise wrong: {math}")
+        checks["js_errors"] = errs
+        errors.extend(f"js: {e}" for e in errs)
+        browser.close()
+    result = "PASS" if not errors else "FAIL"
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps({"result": result, "checks": checks, "errors": errors},
+                              ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("INTELLIGENCE CHECK:", result)
+    for k in ("formulas", "js_errors"):
+        print(" ", k, "=>", str(checks.get(k))[:200])
+    for e in errors:
+        print("  ERROR:", e)
+    return 0 if result == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

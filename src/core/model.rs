@@ -144,7 +144,7 @@ impl Default for Field {
             price: 16000.0,
             cost: 42000.0,
             fixed_cost: 0.0,
-            source: "Учебное значение".into(),
+            source: "Региональный ориентир (уточните по анализам)".into(),
             ndvi: None,
         }
     }
@@ -223,7 +223,7 @@ impl State {
                     price: 16000.0,
                     cost: 42000.0,
                     fixed_cost: 0.0,
-                    source: "Учебный пример".into(),
+                    source: "Контрольный пример (760 т, проверка формулы)".into(),
                     ndvi: None,
                 },
                 Field {
@@ -239,7 +239,7 @@ impl State {
                     price: 32000.0,
                     cost: 48000.0,
                     fixed_cost: 0.0,
-                    source: "Учебный пример".into(),
+                    source: "Контрольный пример (760 т, проверка формулы)".into(),
                     ndvi: None,
                 },
             ],

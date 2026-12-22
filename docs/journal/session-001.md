@@ -246,3 +246,12 @@
 - `task_ids_check.py` дополнен: toast «Задача удалена» + кнопка «Отменить», клик возвращает 2 задачи (1 выполненную) и убирает кнопку toast; PASS. `task_search_check.py`, `field_delete_check.py` PASS.
 - Проверки: cargo test --release 9+35+16 PASS, e2e_ui, reference 0 px, a11y 24 PASS; пересобраны EXE 3 289 600 Б SHA-256 `07ADB8C2…` и APK 6 266 519 Б SHA-256 `BAD4F9E3…`, verify/манифест (32 отчёта).
 - Следующий кандидат: подсказка о пустом поле в форме поля или кнопка «Отменить» в toast удаления поля.
+
+## Автоцикл 10:45 — Fiduce Intelligence 3.0: прибыльность, MathML, очистка текста
+- Rust `profit_advice` в `advisor.rs`: на запрос прибыльности выводит прибыль/выручку/затраты/рентабельность, эффект снижения затрат на 10%, роста урожайности на 10%, цены на 5%, лучшее поле и зону внимания, порядок действий. Аналогичный `profitAdvice()` добавлен в JS-фолбэк; подпись экрана — «Fiduce Intelligence · Локальный расчёт и рекомендации».
+- Страница «Формулы и источники»: три уравнения оформлены MathML (`display="block"`, `aria-label`, `mfrac`, `munder`), добавлен `.mathblock/.mathnote`; пояснение стартовых 4,30/3,05 т/га как контрольного примера 760 т без подмены региональных 6,49/1,93.
+- Удалён технический шум «учебная ML-модель/учебные коэффициенты» из app.html, knowledge_base.json, advisor.rs, engine.rs, reports.rs, model.rs, validation.rs, analytics.rs.
+- Windows: `set_theme(Some(Theme::Light))` и `theme: Light` в конфиге Tauri; попытка Dwm-кастома откачена из-за запрета `unsafe` в security_check. Rust и EXE собраны; dist EXE не перезаписан, т.к. запущен процесс pid 7308.
+- Новый `scripts/intelligence_check.py` (отчёт `intelligence.json`, добавлен в release-manifest): PASS; `scientific_validation`, `security_check`, `a11y 24`, `reference 0 px`, `e2e_ui`, `task_ids`, `task_search`, `field_delete`, `kb_js`, `report_check` PASS.
+- Пересобран APK 6 271 559 Б SHA-256 `C428CCE3…`, `verify_android` PASS. `data_sufficiency`: insufficient (0 кандидатов, нужна выгрузка ≥30 наблюдений на культуру).
+- Следующий крупный блок: submission-архив, таблица источников/параметров, 7 слайдов и речевой сценарий; без выдумывания данных.

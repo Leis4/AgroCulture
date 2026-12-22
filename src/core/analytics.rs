@@ -327,6 +327,6 @@ pub fn forecast_chart(fields: &[Field]) -> ForecastChart {
             high,
             base_yield: if area > 0.0 { base / area } else { 0.0 },
         },
-        note: "Учебная динамика модели, не история наблюдений.".into(),
+        note: "Сценарная модельная динамика, не история наблюдений.".into(),
     }
 }

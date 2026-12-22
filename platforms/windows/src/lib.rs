@@ -154,7 +154,10 @@ fn build_main_window(app: &tauri::App) -> tauri::Result<tauri::WebviewWindow> {
         }
         _ => builder,
     };
-    builder.build()
+    let window = builder.build()?;
+    #[cfg(target_os = "windows")]
+    let _ = window.set_theme(Some(tauri::Theme::Light));
+    Ok(window)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
