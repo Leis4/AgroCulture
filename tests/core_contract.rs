@@ -178,6 +178,27 @@ fn ndvi_must_be_in_range() {
 }
 
 #[test]
+fn field_readings_and_checklist_survive_state_round_trip() {
+    let mut value = serde_json::to_value(State::demo()).unwrap();
+    value["fields"][0]["moisture"] = serde_json::json!(0);
+    value["fields"][1].as_object_mut().unwrap().remove("moisture");
+    value["tasks"][0]["field_id"] = serde_json::json!(1);
+    value["tasks"][0]["checklist_action"] = serde_json::json!("Повторить замер влажности почвы");
+    value["chat"] = serde_json::json!([
+        {"q": "Чек-лист", "a": "Уточните поле", "awaiting_field": true},
+        {"q": "Поле 1", "a": "Чек-лист готов", "task_ids": [value["tasks"][0]["id"].clone()]}
+    ]);
+    let state: State = serde_json::from_value(value).unwrap();
+    assert_eq!(state.fields[0].moisture, Some(0.0));
+    assert_eq!(state.fields[1].moisture, None);
+    assert_eq!(state.chat[0].awaiting_field, Some(true));
+    assert_eq!(state.chat[1].task_ids, vec![state.tasks[0].id]);
+    assert!(state.tasks[0].checklist_action.is_some());
+    let round_trip: State = serde_json::from_str(&serde_json::to_string(&state).unwrap()).unwrap();
+    assert_eq!(round_trip, state);
+}
+
+#[test]
 fn rounding_and_formatting() {
     assert_eq!(fmt_ru(760.0, 2), "760");
     assert_eq!(fmt_ru(1032.0, 2), "1\u{00A0}032");
