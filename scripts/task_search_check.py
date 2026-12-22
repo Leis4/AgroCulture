@@ -10,7 +10,10 @@
 - запрос без совпадений показывает «Нет задач по запросу» и «Найдено: 0 из 2»;
 - фильтр «Выполненные (1)» + поиск «купить» → 1 из 1;
 - фильтр «Выполненные (1)» + поиск «влажн» → 0 из 1, пустое состояние;
-- очистка поиска возвращает выполненную задачу; «Все (2)» → обе.
+- очистка поиска возвращает выполненную задачу; «Все (2)» → обе;
+- запрос сохраняется в sessionStorage `fiduce-task-query`, после перезагрузки
+  поле и фильтрация восстанавливаются с тем же счётчиком; кнопка «Очистить
+  поиск» очищает поле, счётчик и ключ sessionStorage.
 
 Отчёт: docs/reports/task_search.json.
 """
@@ -46,13 +49,13 @@ def main() -> int:
           go('tasks');
           const snap = () => {
             const rows = [...document.querySelectorAll('#taskList .taskrow')];
-            const vis = rows.filter(r => !r.hidden);
+            const vis = rows.filter(r => getComputedStyle(r).display !== 'none');
             const empty = document.getElementById('taskEmpty');
             return {
               visible: vis.map(r => r.querySelector('label').textContent),
               total: rows.length,
               info: document.getElementById('taskFilterInfo')?.textContent || '',
-              emptyShown: !!(empty && !empty.hidden),
+              emptyShown: !!(empty && empty.hidden === false && getComputedStyle(empty).display !== 'none'),
               emptyText: empty?.textContent || '',
               focus: document.activeElement?.id || '',
               clearShown: (() => { const b = document.getElementById('taskSearchClear');
@@ -82,8 +85,33 @@ def main() -> int:
           const doneClear = snap();
           setTaskFilter('all');
           const allBack = snap();
-          return {queryHit, queryClear, queryMiss, doneAll, doneHit, doneMiss, doneClear, allBack};
+          const input3 = document.getElementById('taskSearch');
+          input3.value = 'купить'; input3.dispatchEvent(new Event('input'));
+          const savedQuery = sessionStorage.getItem('fiduce-task-query');
+          return {queryHit, queryClear, queryMiss, doneAll, doneHit, doneMiss, doneClear, allBack, savedQuery};
         }""")
+        page.reload()
+        page.wait_for_timeout(150)
+        restored = page.evaluate("""() => {
+          go('tasks');
+          const input = document.getElementById('taskSearch');
+          const rows = [...document.querySelectorAll('#taskList .taskrow')]
+            .filter(r => getComputedStyle(r).display !== 'none')
+            .map(r => r.querySelector('label').textContent);
+          const b = document.getElementById('taskSearchClear');
+          return {stored: sessionStorage.getItem('fiduce-task-query'), value: input?.value || '',
+                  visible: rows, info: document.getElementById('taskFilterInfo')?.textContent || '',
+                  clearShown: !!(b && b.style.display !== 'none')};
+        }""")
+        cleared = page.evaluate("""() => {
+          document.getElementById('taskSearchClear').click();
+          return {stored: sessionStorage.getItem('fiduce-task-query'),
+                  value: document.getElementById('taskSearch')?.value || '',
+                  rows: [...document.querySelectorAll('#taskList .taskrow')].filter(r => getComputedStyle(r).display !== 'none').length,
+                  info: document.getElementById('taskFilterInfo')?.textContent || ''};
+        }""")
+        res["restored_after_reload"] = restored
+        res["cleared_after_reload"] = cleared
         checks.update(res)
         qh, qc, qm = res["queryHit"], res["queryClear"], res["queryMiss"]
         if (qh["visible"] != ["Проверить влажность поля 2"] or qh["info"] != "Найдено: 1 из 2"
@@ -106,6 +134,14 @@ def main() -> int:
             errors.append(f"done clear wrong: {res['doneClear']}")
         if res["allBack"]["visible"] != ["Проверить влажность поля 2", "Купить семена подсолнечника"]:
             errors.append(f"all back wrong: {res['allBack']}")
+        if res["savedQuery"] != "купить":
+            errors.append(f"query not saved: {res['savedQuery']}")
+        if res["restored_after_reload"] != {"stored": "купить", "value": "купить",
+                                            "visible": ["Купить семена подсолнечника"],
+                                            "info": "Найдено: 1 из 2", "clearShown": True}:
+            errors.append(f"query restore wrong: {res['restored_after_reload']}")
+        if res["cleared_after_reload"] != {"stored": None, "value": "", "rows": 2, "info": ""}:
+            errors.append(f"query clear after reload wrong: {res['cleared_after_reload']}")
         checks["js_errors"] = errs
         errors.extend(f"js: {e}" for e in errs)
         browser.close()

@@ -89,6 +89,22 @@
       "focus": "",
       "clearShown": false
     },
+    "savedQuery": "купить",
+    "restored_after_reload": {
+      "stored": "купить",
+      "value": "купить",
+      "visible": [
+        "Купить семена подсолнечника"
+      ],
+      "info": "Найдено: 1 из 2",
+      "clearShown": true
+    },
+    "cleared_after_reload": {
+      "stored": null,
+      "value": "",
+      "rows": 2,
+      "info": ""
+    },
     "js_errors": []
   },
   "errors": []

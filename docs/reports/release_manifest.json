@@ -2,7 +2,7 @@
   "name": "Fiduce Agro",
   "version": "0.9.0-rc.1",
   "channel": "release-candidate",
-  "build_time_utc": "2026-12-22T00:37:59+00:00",
+  "build_time_utc": "2026-12-22T00:44:00+00:00",
   "source_base_commit": "46cba4b",
   "source_branch": "overnight/ultimate-lab",
   "platforms": [
@@ -14,32 +14,32 @@
     {
       "path": "dist/windows/FiduceAgro.exe",
       "bytes": 3289088,
-      "sha256": "a03f62c42bbb99245ce21f21f3ef6b6cc714df0041517a1c05e4cf0cabef5856"
+      "sha256": "daf8c59b6f043eb18db1b641d18c327baaca53b658fcbf7eafed3e05b69d5efc"
     },
     {
       "path": "dist/android/FiduceAgro.apk",
-      "bytes": 6266071,
-      "sha256": "a4f668e2b906b245ff67d7342d42411e4f701d91445fcb9c696aa8dd0df41411"
+      "bytes": 6266135,
+      "sha256": "ec9996f7d9141d3d71d14112bfc98ba836565692125f072bedc9681053764eb5"
     },
     {
       "path": "dist/desktop/index.html",
-      "bytes": 263126,
-      "sha256": "a78bad4eb9dd6361c2b7a32400b9be930042957670777c8898a130b482b1498a"
+      "bytes": 263572,
+      "sha256": "cd3f6f7818ef66b9f29d94177a7897438cc51ee1edf669be38bf546425212ef1"
     },
     {
       "path": "fiduce-agro/FiduceAgro.html",
-      "bytes": 262066,
-      "sha256": "eec389ae42d933ba5fd2cddf0c3982dcf0b4dee894566e661a617c84bf713d3a"
+      "bytes": 262512,
+      "sha256": "b12d768856746f60287fc254fdd41e5550e50b2a3f95ede1e18afd94d4ff9e6b"
     },
     {
       "path": "fiduce-agro/FiduceAgro.apk",
-      "bytes": 6266071,
-      "sha256": "a4f668e2b906b245ff67d7342d42411e4f701d91445fcb9c696aa8dd0df41411"
+      "bytes": 6266135,
+      "sha256": "ec9996f7d9141d3d71d14112bfc98ba836565692125f072bedc9681053764eb5"
     },
     {
       "path": "fiduce-agro/app.html",
-      "bytes": 91356,
-      "sha256": "c64343d5273f667cfd14d41b34683334fd32492af7888dd4d3f9690ce206eb75"
+      "bytes": 91803,
+      "sha256": "ab9977fbc34540bd10921123fd58aea597600572efe508a5c6184cf631fe587b"
     },
     {
       "path": "fiduce-agro/model.json",
