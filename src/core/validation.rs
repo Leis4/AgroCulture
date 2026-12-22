@@ -240,6 +240,17 @@ pub fn validate_field(f: &Field) -> Vec<Issue> {
             );
         }
     }
+    if let Some(v) = f.moisture {
+        if !v.is_finite() || !(0.0..=200.0).contains(&v) {
+            push(
+                &mut out,
+                id,
+                "moisture_range",
+                "error",
+                format!("Поле «{}»: проверьте влажность (0–200 % НВ).", f.name),
+            );
+        }
+    }
     out
 }
 

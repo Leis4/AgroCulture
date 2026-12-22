@@ -382,6 +382,7 @@ pub fn add_task(state: &mut State, text: &str, seed_id: u64) -> Option<u64> {
         field_id: None,
         due: None,
         priority: None,
+        checklist_action: None,
     });
     Some(id)
 }

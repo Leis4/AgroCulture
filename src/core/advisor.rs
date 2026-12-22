@@ -1584,6 +1584,7 @@ pub fn ask(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
         out.state.chat.push(ChatMsg {
             q: question.trim().to_string(),
             a: out.answer.clone(),
+            ..ChatMsg::default()
         });
         let len = out.state.chat.len();
         if len > TASK_MAX_HISTORY {
@@ -1671,6 +1672,7 @@ fn ask_impl(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
             field_id,
             due: due.clone(),
             priority: priority.clone(),
+            checklist_action: None,
         };
         add_task_full(&mut working, task, now.max(1));
         task_added = true;
@@ -2009,6 +2011,7 @@ fn ask_impl(state: &State, question: &str, now_ms: u64) -> AdvisorReply {
     working.chat.push(ChatMsg {
         q: q.to_string(),
         a: answer.clone(),
+        ..ChatMsg::default()
     });
     let len = working.chat.len();
     if len > TASK_MAX_HISTORY {

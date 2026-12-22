@@ -634,6 +634,7 @@ fn state_json_roundtrip_keeps_empty_coefficients_as_empty_strings() {
     assert_eq!(f.soil, None);
     assert_eq!(f.weather, Some(0.9));
     assert_eq!(f.ndvi, None);
+    assert_eq!(f.moisture, None);
     f.id = 2;
     let _ = f;
 }
