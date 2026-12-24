@@ -1,3 +1,5 @@
 034b9d2caee5610269bd8d08607ef9ca1b0a52936addea3e99f7fa55554e306f  FiduceAgro-Setup.exe
 14a62f13ae4a2d3bc21fa1bf9e9b16f267b2ee8eceeb97019838e980262a763f  FiduceAgro-Full.apk
 b2f9f5e397ae81e7a81b7d7dba13ea56b96edf7381b1abed870d33b61093fedc  FiduceAgro.html
+294d0549eeec5787f4fb21fecba0b9f9d1a2ce217c747403a1101361c617ea9f  fiduce-agro_1.1.1_amd64.deb
+783f9298c4d0b7bc1c3eed5aaf2110f325a1de5fa95328b8ebbd632c8176b3b9  FiduceAgro-Linux-1.1.1-x86_64.tar.gz
