@@ -2,6 +2,7 @@
 
 Команды:
     python src/build.py ui              # dist/desktop/index.html + dist/FiduceAgro.html
+    python src/build.py linux           # Native Linux x86-64 build -> dist/linux
     python src/build.py windows         # Tauri release exe -> dist/windows
     python src/build.py android         # подписанный ARM64 APK -> dist/android
     python src/build.py verify-android  # проверка APK -> dist/qa/android_verification.json
@@ -88,6 +89,22 @@ def cmd_ui() -> int:
         gen_assets.mkdir(parents=True, exist_ok=True)
         shutil.copy2(DIST / "FiduceAgro.html", gen_assets / "index.html")
         print("Synced Android asset")
+    return 0
+
+
+def cmd_linux() -> int:
+    if not sys.platform.startswith("linux"):
+        print("linux: build on a Linux host")
+        return 2
+    cmd_ui()
+    target = pathlib.Path(os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target"))).resolve()
+    subprocess.run([
+        "cargo", "build", "--locked", "--manifest-path", str(ROOT / "platforms" / "Cargo.toml"),
+        "--release", "--target-dir", str(target),
+    ], check=True)
+    out = DIST / "linux"
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(target / "release" / "FiduceAgro", out / "FiduceAgro")
     return 0
 
 
@@ -369,6 +386,7 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     actions = {
         "ui": cmd_ui,
+        "linux": cmd_linux,
         "windows": cmd_windows,
         "android": cmd_android,
         "prepare-android": lambda: prepare_android() or 0,

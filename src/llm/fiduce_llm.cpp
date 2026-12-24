@@ -194,7 +194,7 @@ FIDUCE_API int fiduce_llm_generate(
     llama_batch_ext * batch = llama_batch_ext_init(h->ctx);
     if (!batch) { llama_sampler_free(smpl); return -4; }
 
-    const int n_batch = 256;
+    const int n_batch = static_cast<int>(llama_n_batch(h->ctx));
     int rc = 0;
     for (int off = 0; off < n_prompt; off += n_batch) {
         if (is_cancelled && is_cancelled(cancel_user)) { rc = 1; break; }

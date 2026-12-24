@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Fiduce Agro
+Comment=Offline farm planning and yield forecasts
+Comment[ru]=Офлайн-прогноз урожая и планирование хозяйства
+Exec=fiduce-agro
+Icon=fiduce-agro
+Terminal=false
+Categories=Office;

@@ -62,7 +62,7 @@ NDVI в формуле не участвует: это отдельная дем
 
 - Rust: расчётное ядро, хранение состояния, маршрутизация запросов и задачи.
 - C++: небольшая обёртка над llama.cpp с C ABI, вызывается из Rust через FFI.
-- Tauri 2: оболочки для Windows (WebView2) и Android (WebView, arm64-v8a).
+- Tauri 2: оболочки для Windows (WebView2), Linux (WebKitGTK) и Android (WebView, arm64-v8a).
 - HTML, CSS и JavaScript: автономный интерфейс без сервера.
 - Qwen2.5-1.5B-Instruct, GGUF Q4_K_M: локальная модель для свободного диалога.
 - Python: сборка, ML-проверки и QA-сценарии.
@@ -120,6 +120,36 @@ submission/     материалы конкурсной подачи и конт
    места.
 3. После подготовки локальная LLM запускается автоматически. Копировать GGUF
    вручную или ставить сторонние программы не нужно.
+
+### Linux x86-64
+
+Для Ubuntu 24.04 и Debian 13 используйте [пакет .deb](applications/fiduce-agro_1.1.1_amd64.deb).
+Менеджер пакетов установит недостающие системные библиотеки. После установки
+Fiduce Agro появится в меню приложений.
+
+```sh
+sudo apt install ./fiduce-agro_1.1.1_amd64.deb
+```
+
+Для запуска без установки распакуйте [портативный архив](applications/FiduceAgro-Linux-1.1.1-x86_64.tar.gz)
+и запустите `./FiduceAgro/FiduceAgro`. Портативной сборке нужны системные
+WebKitGTK 4.1, GTK 3 и libxdo. Обе сборки работают с тем же Rust-ядром.
+Для диалога с Qwen добавьте официальный файл модели из
+[описания интеграции](docs/LLM_INTEGRATION.md) в `~/.local/share/ru.rgau.fiduceagro/llm/model.gguf`
+(или в `llm/model.gguf` рядом с портативным приложением). Можно задать путь явно
+через `FIDUCE_LLM_MODEL`. До добавления модели доступны расчёты и встроенный советник.
+
+Собрать приложение из исходников на Ubuntu 24.04:
+
+```sh
+sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev
+python3 src/build.py linux
+python3 packaging/linux/package.py
+```
+
+Чтобы включить LLM, передайте `--runtime` с каталогом Linux-библиотек.
+Подготовка каталога и сборка полного установщика описаны в
+[документации Linux-сборки](packaging/linux/README.md).
 
 ### Браузер
 
