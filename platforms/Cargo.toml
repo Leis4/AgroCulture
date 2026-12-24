@@ -2,7 +2,7 @@
 name = "fiduce-agro-desktop"
 version = "1.1.1"
 edition = "2021"
-description = "Fiduce Agro: автономное Windows-приложение (Tauri 2 + WebView2 + Rust-ядро)"
+description = "Fiduce Agro: автономное приложение для Windows, Linux и Android (Tauri 2 + Rust)"
 
 [[bin]]
 name = "FiduceAgro"

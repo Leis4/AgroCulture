@@ -62,7 +62,7 @@ NDVI в формуле не участвует: это отдельная дем
 
 - Rust: расчётное ядро, хранение состояния, маршрутизация запросов и задачи.
 - C++: небольшая обёртка над llama.cpp с C ABI, вызывается из Rust через FFI.
-- Tauri 2: оболочки для Windows (WebView2) и Android (WebView, arm64-v8a).
+- Tauri 2: оболочки для Windows (WebView2), Linux (WebKitGTK) и Android (WebView, arm64-v8a).
 - HTML, CSS и JavaScript: автономный интерфейс без сервера.
 - Qwen2.5-1.5B-Instruct, GGUF Q4_K_M: локальная модель для свободного диалога.
 - Python: сборка, ML-проверки и QA-сценарии.
@@ -78,7 +78,7 @@ Qwen; при первом запуске приложение само пере�
 ```text
 applications/   готовые FULL-пакеты: Setup.exe, Full.apk, HTML, SHA256SUMS.txt
 src/            Rust-ядро (core/), интерфейс, скрипты сборки и QA, данные
-platforms/      Tauri-оболочка Windows/Android, MainActivity для подготовки модели
+platforms/      Tauri-оболочка Windows/Linux/Android, MainActivity для подготовки модели
 tests/          тесты Rust: контракты, качество, границы и инварианты
 docs/           технический отчёт, журнал, changelog, описание LLM, evidence.json
 packaging/      исходник Windows-установщика
@@ -140,6 +140,46 @@ python src/build.py verify-android
 Для Android-сборки нужны переменные окружения с ключом подписи. Ключи в
 репозиторий не входят. Подробности есть в `docs/LLM_INTEGRATION.md` и
 `docs/TECHNICAL_REPORT.md`.
+
+### Linux / CachyOS
+
+Нативная сборка выполняется на Linux. На CachyOS и Arch Linux сначала
+установите зависимости Tauri (полное обновление системы исключает partial upgrade):
+
+```bash
+sudo pacman -Syu --needed base-devel python git rustup pkgconf webkit2gtk-4.1 gtk3 openssl libappindicator-gtk3 librsvg xdotool appmenu-gtk-module
+rustup default stable
+```
+
+Если Rust уже установлен другим способом, достаточно рабочего актуального
+`cargo` и `rustc` (не устанавливайте второй конфликтующий Rust toolchain).
+Для Debian/Ubuntu используйте пакеты из
+[официальной инструкции Tauri](https://v2.tauri.app/start/prerequisites/).
+
+Из корня репозитория:
+
+```bash
+python3 src/build.py linux
+./dist/linux/FiduceAgro
+```
+
+Если клонируете репозиторий только ради исходников, можно не скачивать
+гигабайтные Windows/Android-артефакты Git LFS:
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/siberia-net/AgroCulture.git
+cd AgroCulture
+python3 src/build.py linux
+```
+
+Скрипт каждый раз генерирует текущий HTML без Hero-баннера, компилирует
+Rust/Tauri для архитектуры текущей Linux-системы и сохраняет ELF-файл
+`dist/linux/FiduceAgro` и `dist/linux/SHA256SUMS.txt`. Бинарник использует
+системные GTK/WebKitGTK, это не универсальный статический бинарник и не AppImage.
+Для работы калькулятора, ML-классификатора и встроенного советника интернет
+не требуется. Qwen не включается в Linux-сборку: для генеративного режима
+понадобятся совместимые Linux-библиотеки llama.cpp/обёртки и GGUF.
+Скрипт их не скачивает и не собирает автоматически.
 
 ## Данные и источники
 

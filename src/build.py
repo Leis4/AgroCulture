@@ -1,8 +1,9 @@
-"""Сборка артефактов Fiduce Agro: UI, Windows, Android, манифест.
+"""Сборка артефактов Fiduce Agro: UI, Windows, Linux, Android, манифест.
 
 Команды:
     python src/build.py ui              # dist/desktop/index.html + dist/FiduceAgro.html
     python src/build.py windows         # Tauri release exe -> dist/windows
+    python src/build.py linux           # нативный Linux ELF -> dist/linux/FiduceAgro
     python src/build.py android         # подписанный ARM64 APK -> dist/android
     python src/build.py verify-android  # проверка APK -> dist/qa/android_verification.json
     python src/build.py manifest        # dist/release_manifest.json + checksums
@@ -102,6 +103,73 @@ def cmd_windows() -> int:
     shutil.copy2(exe, out / "FiduceAgro.exe")
     data = (out / "FiduceAgro.exe").read_bytes()
     print(f"FiduceAgro.exe: {len(data)} bytes, SHA256={hashlib.sha256(data).hexdigest()}")
+    return 0
+
+
+def cmd_linux() -> int:
+    """Сборка нативного Linux-приложения из текущего UI и общего Rust-ядра."""
+    if not sys.platform.startswith("linux"):
+        print("linux: run this command on Linux (native build, not cross-compilation)")
+        return 2
+    missing = [name for name in ("cargo", "rustc", "pkg-config") if shutil.which(name) is None]
+    if missing:
+        print("linux: missing tools:", ", ".join(missing))
+        print("See README.md, Linux / CachyOS build instructions.")
+        return 2
+    packages = ("gtk+-3.0", "webkit2gtk-4.1")
+    missing = [name for name in packages
+               if subprocess.run(["pkg-config", "--exists", name]).returncode != 0]
+    if missing:
+        print("linux: missing development packages:", ", ".join(missing))
+        print("See README.md, Linux / CachyOS build instructions.")
+        return 2
+
+    # Генерируем UI заново, не используем старые EXE/APK/HTML из applications/.
+    # Linux-сборка не меняет сгенерированный Android-проект.
+    build_ui(DIST / "desktop" / "index.html", with_bridge=True)
+    build_ui(DIST / "FiduceAgro.html", with_bridge=False)
+    html = (DIST / "desktop" / "index.html").read_text(encoding="utf-8")
+    if 'class="hero"' in html or "hero-waves" in html or "home-heading" not in html:
+        print("linux: expected compact dashboard without hero banner")
+        return 1
+
+    env = os.environ.copy()
+    target = pathlib.Path(env.get("CARGO_TARGET_DIR") or str(ROOT / "target" / "linux"))
+    if not target.is_absolute():
+        target = (ROOT / target).resolve()
+    env["CARGO_TARGET_DIR"] = str(target)
+    version = subprocess.check_output(["rustc", "-vV"], text=True)
+    host = next((line.split(":", 1)[1].strip()
+                 for line in version.splitlines() if line.startswith("host:")), "")
+    if not host or "linux" not in host:
+        print("linux: unable to determine the native Linux Rust target")
+        return 2
+    subprocess.run(
+        ["cargo", "build", "--manifest-path", str(ROOT / "platforms" / "Cargo.toml"),
+         "--release", "--locked", "--bin", "FiduceAgro",
+         "--target", host, "--features", "tauri/custom-protocol"],
+        cwd=ROOT, check=True, env=env,
+    )
+    exe = target / host / "release" / "FiduceAgro"
+    if not exe.is_file():
+        print("linux: executable not found:", exe)
+        return 1
+    with exe.open("rb") as stream:
+        if stream.read(4) != b"\x7fELF":
+            print("linux: build output is not an ELF executable")
+            return 1
+    out = DIST / "linux"
+    out.mkdir(parents=True, exist_ok=True)
+    dst = out / "FiduceAgro"
+    shutil.copy2(exe, dst)
+    dst.chmod(dst.stat().st_mode | 0o111)
+    digest = _sha256(dst)
+    (out / "SHA256SUMS.txt").write_text(
+        f"{digest}  FiduceAgro\n", encoding="utf-8", newline="\n"
+    )
+    print(f"Linux ELF ({host}): {dst.stat().st_size} bytes, SHA256={digest}")
+    print(f"Run: {dst}")
+    print("LLM weights/runtime are optional and are not bundled; core advisor works offline.")
     return 0
 
 
@@ -267,7 +335,8 @@ def cmd_verify_android() -> int:
     if not any("arm64-v8a" in n for n in native_code):
         failures.append("arm64-v8a native code missing")
     html = ui.read_text(encoding="utf-8") if ui.exists() else ""
-    markers = {k: (k in html) for k in ["mHeroReveal", "--m-banner", "prefers-reduced-transparency", "heroCta"]}
+    markers = {k: (k in html) for k in ["home-heading", "prefers-reduced-transparency"]}
+    markers["hero_removed"] = bool(html) and 'class="hero"' not in html and "hero-waves" not in html
     if not all(markers.values()):
         failures.append(f"desktop UI missing markers: {markers}")
     with zipfile.ZipFile(apk) as zf:
@@ -320,7 +389,7 @@ def _sha256(p: pathlib.Path) -> str:
 
 def cmd_manifest() -> int:
     artifacts = []
-    for rel in ["dist/windows/FiduceAgro.exe", "dist/android/FiduceAgro.apk", "dist/desktop/index.html", "dist/FiduceAgro.html", "src/data/model.json", "src/data/ml.json"]:
+    for rel in ["dist/windows/FiduceAgro.exe", "dist/linux/FiduceAgro", "dist/android/FiduceAgro.apk", "dist/desktop/index.html", "dist/FiduceAgro.html", "src/data/model.json", "src/data/ml.json"]:
         p = ROOT / rel
         if p.exists():
             artifacts.append({"path": rel, "bytes": p.stat().st_size, "sha256": _sha256(p)})
@@ -341,7 +410,7 @@ def cmd_manifest() -> int:
         "build_time_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "artifacts": artifacts,
         "checks": checks,
-        "structure": "src/ (ядро, UI, ML, QA, сборка), platforms/ (Tauri Windows+Android), docs/, tests/",
+        "structure": "src/ (ядро, UI, ML, QA, сборка), platforms/ (Tauri Windows+Linux+Android), docs/, tests/",
         "next_step": "Выполнено: локальная LLM (llama.cpp, Qwen2.5-1.5B GGUF) подключена через C++/Rust FFI с потоковым ответом, отменой и fallback на расчётное ядро; Windows и Android артефакты собраны и проверены.",
     }
     DIST.mkdir(parents=True, exist_ok=True)
@@ -369,6 +438,7 @@ def main(argv: list[str] | None = None) -> int:
     actions = {
         "ui": cmd_ui,
         "windows": cmd_windows,
+        "linux": cmd_linux,
         "android": cmd_android,
         "prepare-android": lambda: prepare_android() or 0,
         "verify-android": cmd_verify_android,

@@ -227,7 +227,15 @@ fn app_info(app: tauri::AppHandle) -> AppInfo {
         model_samples: model_samples(),
         model_version: model_version(),
         storage_path: storage_path(&app).to_string_lossy().to_string(),
-        runtime: "Tauri 2 / WebView2 / Rust core".into(),
+        runtime: if cfg!(target_os = "linux") {
+            "Tauri 2 / WebKitGTK / Rust core"
+        } else if cfg!(target_os = "android") {
+            "Tauri 2 / Android WebView / Rust core"
+        } else if cfg!(target_os = "windows") {
+            "Tauri 2 / WebView2 / Rust core"
+        } else {
+            "Tauri 2 / Rust core"
+        }.into(),
         llm_available: llm::availability(),
         llm_loaded: llm::is_loaded(),
         llm_model_dir: llm::model_dir_display(),
