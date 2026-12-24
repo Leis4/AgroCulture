@@ -65,7 +65,6 @@ def install_android_llm_libs(jni: pathlib.Path) -> list[str]:
 
 def build_ui(out: pathlib.Path, with_bridge: bool) -> None:
     html = (SRC / "app.html").read_text(encoding="utf-8")
-    html = html.replace("ART_DATA", "data:image/jpeg;base64," + base64.b64encode((DATA / "field-art.jpg").read_bytes()).decode())
     html = html.replace("LOGO_DATA", "data:image/jpeg;base64," + base64.b64encode((DATA / "logo.jpg").read_bytes()).decode())
     html = html.replace("MODEL_DATA", (DATA / "model.json").read_text(encoding="utf-8"))
     html = html.replace("KB_DATA", (DATA / "knowledge_base.json").read_text(encoding="utf-8").strip())
